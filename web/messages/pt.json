@@ -88,6 +88,7 @@
       "settings": "Configurações",
       "companies": "Empresas",
       "invoices": "Notas de serviço (NFS-e)",
+      "received": "Notas recebidas (NFS-e)",
       "billing": "Plano",
       "agents": "Agentes de IA",
       "integrations": "Integrações",
@@ -779,6 +780,38 @@
       "elsewhere": "Os pagamentos e o histórico ficam na Cobrança.",
       "openBilling": "Abrir Cobrança"
     }
+  },
+  "ReceivedNfse": {
+    "title": "Notas recebidas",
+    "subtitle": "NFS-e que outras empresas emitiram para você (como tomador ou intermediário), lidas do Ambiente Nacional.",
+    "company": "Empresa",
+    "from": "De",
+    "to": "Até",
+    "loading": "Carregando notas recebidas…",
+    "error": "Não foi possível carregar as notas recebidas.",
+    "noCompanies": "Cadastre uma empresa com certificado A1 para ver as notas recebidas.",
+    "empty": "Nenhuma nota recebida neste período.",
+    "emptyHint": "As notas chegam pela leitura do Ambiente Nacional, feita pelo worker com o certificado A1 da empresa (PORTAL_SYNC_ENABLED=true), cerca de uma vez por hora.",
+    "caption": "Notas recebidas",
+    "loadMore": "Carregar mais",
+    "downloadFailed": "Não foi possível baixar o arquivo.",
+    "columns": {
+      "number": "Número",
+      "issuer": "Emitente",
+      "issuedAt": "Emissão",
+      "competence": "Competência",
+      "amount": "Valor",
+      "status": "Situação",
+      "actions": "Arquivos"
+    },
+    "role": {
+      "taker": "Tomador",
+      "intermediary": "Intermediário",
+      "other": "Outro"
+    },
+    "cancelled": "Cancelada",
+    "pdf": "PDF",
+    "xml": "XML"
   },
   "Audit": {
     "title": "Auditoria",
@@ -2566,6 +2599,7 @@
     "rtc_invalid_response": "A calculadora de tributos devolveu um resultado inválido. Tente novamente.",
     "rtc_inconsistent_result": "A calculadora de tributos devolveu um resultado inconsistente. Tente novamente.",
     "invoice_not_found": "Nota não encontrada.",
+    "received_nfse_not_found": "Nota recebida não encontrada.",
     "external_id_ambiguous": "Mais de uma nota tem esse externalId. Use o id da nota que você quer.",
     "invalid_invoice_transition": "Esta nota não pode mudar para esse estado agora.",
     "invoice_not_cancellable": "Esta nota não pode ser cancelada no estado atual.",

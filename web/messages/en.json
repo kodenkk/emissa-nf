@@ -88,6 +88,7 @@
       "settings": "Settings",
       "companies": "Companies",
       "invoices": "Service invoices (NFS-e)",
+      "received": "Received invoices (NFS-e)",
       "billing": "Plan",
       "agents": "AI agents",
       "integrations": "Integrations",
@@ -779,6 +780,38 @@
       "elsewhere": "Payments and their history live in Billing.",
       "openBilling": "Open Billing"
     }
+  },
+  "ReceivedNfse": {
+    "title": "Received invoices",
+    "subtitle": "NFS-e other companies issued to you (as the taker or the intermediary), read from the national portal.",
+    "company": "Company",
+    "from": "From",
+    "to": "To",
+    "loading": "Loading received invoices…",
+    "error": "Could not load the received invoices.",
+    "noCompanies": "Add a company with an A1 certificate to see its received invoices.",
+    "empty": "No received invoice in this period.",
+    "emptyHint": "Invoices arrive when the worker reads the national portal with the company's A1 certificate (PORTAL_SYNC_ENABLED=true), about once an hour.",
+    "caption": "Received invoices",
+    "loadMore": "Load more",
+    "downloadFailed": "Could not download the file.",
+    "columns": {
+      "number": "Number",
+      "issuer": "Issuer",
+      "issuedAt": "Issued",
+      "competence": "Competence",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Files"
+    },
+    "role": {
+      "taker": "Taker",
+      "intermediary": "Intermediary",
+      "other": "Other"
+    },
+    "cancelled": "Cancelled",
+    "pdf": "PDF",
+    "xml": "XML"
   },
   "Audit": {
     "title": "Audit",
@@ -2566,6 +2599,7 @@
     "rtc_invalid_response": "The tax calculator returned an invalid result. Try again.",
     "rtc_inconsistent_result": "The tax calculator returned an inconsistent result. Try again.",
     "invoice_not_found": "Invoice not found.",
+    "received_nfse_not_found": "Received invoice not found.",
     "external_id_ambiguous": "More than one invoice has this externalId. Use the id of the one you want.",
     "invalid_invoice_transition": "This invoice cannot move to that state right now.",
     "invoice_not_cancellable": "This invoice cannot be cancelled in its current state.",
