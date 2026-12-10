@@ -54,6 +54,8 @@ export const proxyRoutes: [RegExp, string[]][] = [
   [/^companies\/[^/]+\/accountant-package\/sends$/, ["GET"]],
   [/^companies\/[^/]+\/mei-limit$/, ["GET"]],
   [/^companies\/[^/]+\/mei-limit\/manual-revenue$/, ["PUT"]],
+  [/^companies\/[^/]+\/received-nfse$/, ["GET"]],
+  [/^companies\/[^/]+\/received-nfse\/[^/]+\/(xml|pdf)$/, ["GET"]],
   [/^companies\/[^/]+\/dps-sequence$/, ["GET", "PUT"]],
   [/^companies\/[^/]+\/dps-sequence\/(check|confirm)$/, ["POST"]],
   [/^companies\/[^/]+\/nfe-settings$/, ["GET", "PUT"]],
