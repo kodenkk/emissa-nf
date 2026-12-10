@@ -11,10 +11,11 @@ import {
   TipoAmbienteDps,
   TipoRetISSQN,
   TipoTribISSQN,
-  type BuildDpsParams,
-  type ComExterior,
+  type BuildDpsParamsBase,
+  type ComExteriorNt004,
+  type ComExteriorNt009,
   type DPS,
-  type RtcInfoIbsCbs,
+  type RtcInfoIbsCbsNt004,
 } from 'open-nfse';
 import { validateDpsXmlShared } from '@/infra/xsd/dps-xsd-validator';
 import { SPECIAL_TAX_REGIME_CODES } from '@/modules/company/domain/fiscal-profile';
@@ -37,6 +38,23 @@ import type { ForeignTrade } from '../../foreign-trade';
 import type { NationalAddress } from '../../customer-national-address';
 
 const STEP = 'DpsBuilder';
+
+/** A DPS of either layout while its optional groups are layered on. */
+interface LooseDps {
+  readonly layout: DPS['layout'];
+  readonly versao: string;
+  readonly infDPS: {
+    readonly [field: string]: unknown;
+    readonly serv: Readonly<Record<string, unknown>>;
+    readonly valores: {
+      readonly [field: string]: unknown;
+      readonly trib?: {
+        readonly [field: string]: unknown;
+        readonly tribMun: Readonly<Record<string, unknown>>;
+      };
+    };
+  };
+}
 const MAX_VIOLATIONS = 20;
 /** CPF (11) and CNPJ (14) digit runs must never reach the error details. */
 const PERSONAL_DATA_PATTERN = /\b\d{11,14}\b/g;
@@ -114,7 +132,7 @@ function resolveRegEspTrib(
 function comExteriorFor(
   trade: ForeignTrade,
   layoutId: DpsLayout['id'],
-): ComExterior {
+): ComExteriorNt004 | ComExteriorNt009 {
   const common = {
     mdPrestacao: trade.serviceMode,
     vincPrest: trade.relationship,
@@ -145,7 +163,7 @@ function comExteriorFor(
           ...(di !== undefined ? { nDI: di } : {}),
           ...(re !== undefined ? { nRE: re } : {}),
         };
-  return comExt as unknown as ComExterior;
+  return comExt as unknown as ComExteriorNt004 | ComExteriorNt009;
 }
 
 export interface DpsBuildInput {
@@ -223,9 +241,19 @@ export interface DpsBuildInput {
 const MAX_SDK_MESSAGE = 300;
 
 /** The SDK's own reason (field-level text, no secrets), digits of CPF/CNPJ size redacted and capped. */
+/**
+ * The SDK is an ES module loaded by Node's own loader, so its errors may come from another realm
+ * (Jest) and fail `instanceof Error`: they are recognized by shape.
+ */
+const isErrorLike = (error: unknown): error is Error =>
+  error instanceof Error ||
+  (typeof error === 'object' &&
+    error !== null &&
+    typeof (error as { message?: unknown }).message === 'string' &&
+    typeof (error as { name?: unknown }).name === 'string');
+
 const sdkReason = (error: unknown): string | undefined => {
-  if (!(error instanceof Error) || error.message.trim() === '')
-    return undefined;
+  if (!isErrorLike(error) || error.message.trim() === '') return undefined;
   return error.message
     .replace(PERSONAL_DATA_PATTERN, '[redacted]')
     .replace(/\s+/g, ' ')
@@ -243,7 +271,7 @@ const sdkRejectionDetails = (
   reason: string,
   error: unknown,
 ): Record<string, unknown> => {
-  if (!(error instanceof Error)) {
+  if (!isErrorLike(error)) {
     return { reason, errorName: 'unknown_error' };
   }
   const rule = (error as unknown as { readonly rule?: unknown }).rule;
@@ -319,26 +347,6 @@ export class DpsBuilder {
           category: 'UNSUPPORTED',
           step: STEP,
           details: { layout: layoutId, status: layout.status },
-        }),
-      );
-    }
-
-    // Explicit NT 009 remains restricted; auto resolves production only after
-    // the cutover.
-    if (
-      layout.id === 'nt009-r1' &&
-      input.invoice.environment === 'live' &&
-      input.invoice.sefin !== 'restricted' &&
-      configured !== 'auto'
-    ) {
-      return err(
-        fiscalError({
-          code: 'DPS_LAYOUT_UNSUPPORTED',
-          message:
-            "The DPS layout 'nt009-r1' is only enabled for the Sefin Produção Restrita",
-          category: 'UNSUPPORTED',
-          step: STEP,
-          details: { layout: layout.id, reason: 'restricted_environment_only' },
         }),
       );
     }
@@ -437,7 +445,11 @@ export class DpsBuilder {
     const ibscbsRequired =
       result.applicability.cbs.status === 'REQUIRED' ||
       result.applicability.ibs.status === 'REQUIRED';
-    let ibscbs: RtcInfoIbsCbs | undefined;
+    const xmlLayout = XML_LAYOUT[layout.id];
+    let ibscbs: RtcInfoIbsCbsNt004 | undefined;
+    let ibsCbsClassification:
+      | { cst: string; classCode: string; operationIndicator: string }
+      | undefined;
     // An IBS/CBS-only event without the IBSCBS group would carry no tax at all.
     if (ibscbsRequired || ibsCbsOnlyEvent) {
       if (
@@ -465,6 +477,7 @@ export class DpsBuilder {
           }),
         );
       }
+      ibsCbsClassification = { cst, classCode, operationIndicator };
       ibscbs = {
         finNFSe: FinalidadeNFSe.Regular,
         cIndOp: operationIndicator,
@@ -536,7 +549,8 @@ export class DpsBuilder {
       );
     }
 
-    const params: BuildDpsParams = {
+    const deduction = toDecimal(input.invoice.deductionAmount ?? '0');
+    const params: BuildDpsParamsBase = {
       emitente: {
         cnpj: input.emitente.cnpj,
         codMunicipio: input.emitente.municipalityCode,
@@ -637,9 +651,30 @@ export class DpsBuilder {
       skipCpfCnpjValidation: false,
     };
 
-    let dps: DPS;
+    let built: DPS;
     try {
-      dps = buildDps(params);
+      built =
+        xmlLayout === 'nt009'
+          ? buildDps({
+              ...params,
+              layout: 'nt009',
+              // NT 009: o ajuste da BC do ISSQN (vAjusteBC) substitui vDedRed/vDR.
+              ...(deduction.gt(0)
+                ? { ajusteBC: { issqn: { valor: deduction.toNumber() } } }
+                : {}),
+              ...(ibsCbsClassification !== undefined
+                ? {
+                    ibsCbs: {
+                      cIndOp: ibsCbsClassification.operationIndicator,
+                      classificacao: {
+                        CST: ibsCbsClassification.cst,
+                        cClassTrib: ibsCbsClassification.classCode,
+                      },
+                    },
+                  }
+                : {}),
+            })
+          : buildDps({ ...params, layout: 'nt004' });
     } catch (error: unknown) {
       return err(
         fiscalError({
@@ -652,7 +687,10 @@ export class DpsBuilder {
       );
     }
 
-    if (ibscbs !== undefined) {
+    // The two layouts share every group touched below; the DTO is edited loosely and the
+    // XSD validation at the end is what proves the result.
+    let dps = built as unknown as LooseDps;
+    if (ibscbs !== undefined && xmlLayout === 'nt004') {
       dps = { ...dps, infDPS: { ...dps.infDPS, IBSCBS: ibscbs } };
     }
     const discount = toDecimal(input.invoice.discountAmount);
@@ -668,8 +706,7 @@ export class DpsBuilder {
         },
       };
     }
-    const deduction = toDecimal(input.invoice.deductionAmount ?? '0');
-    if (deduction.gt(0)) {
+    if (deduction.gt(0) && xmlLayout === 'nt004') {
       dps = {
         ...dps,
         infDPS: {
@@ -752,7 +789,7 @@ export class DpsBuilder {
     const { foreignTrade } = input.invoice;
     if (foreignTrade !== undefined) {
       const { resultCountry } = foreignTrade;
-      const tribMun = dps.infDPS.valores.trib.tribMun;
+      const tribMun = dps.infDPS.valores.trib?.tribMun;
       dps = {
         ...dps,
         infDPS: {
@@ -779,7 +816,7 @@ export class DpsBuilder {
 
     try {
       const xmlLayout = XML_LAYOUT[layout.id];
-      const dpsXml = buildDpsXml(dps, { layout: xmlLayout });
+      const dpsXml = buildDpsXml(dps as unknown as DPS);
       const validation = await validateDpsXmlShared(dpsXml, xmlLayout);
       if (validation.valid) rememberValidatedDpsXml(dpsXml, xmlLayout);
       if (!validation.valid) {
@@ -808,6 +845,6 @@ export class DpsBuilder {
       );
     }
 
-    return ok(dps);
+    return ok(dps as unknown as DPS);
   }
 }

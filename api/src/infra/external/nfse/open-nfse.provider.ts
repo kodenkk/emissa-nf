@@ -3,6 +3,7 @@ import {
   XML_LAYOUT,
   type ConfiguredDpsLayout,
   type DpsLayoutPolicy,
+  type XmlLayout,
 } from '@/modules/invoice/domain/fiscal/dps/dps-layout';
 import { wasDpsXmlValidated } from '@/modules/invoice/domain/fiscal/dps/validated-dps-xml';
 import { Injectable, Logger, Optional } from '@nestjs/common';
@@ -262,14 +263,11 @@ export class OpenNfseProvider
       retryStore,
       // Every endpoint of the client is Sefin/ADN, so the proxy only ever sees allowlisted hosts.
       ...(dispatcher ? { dispatcher } : {}),
-      dpsLayout: this.xmlLayoutFor(payload.environment, at),
+      layout: this.xmlLayoutFor(payload.environment, at),
     });
   }
 
-  private xmlLayoutFor(
-    environment: 'test' | 'live',
-    at: Date,
-  ): 'v1.01' | 'nt009-r1' {
+  private xmlLayoutFor(environment: 'test' | 'live', at: Date): XmlLayout {
     return XML_LAYOUT[
       resolveDpsLayout({
         ...this.layoutPolicy,
@@ -425,7 +423,7 @@ export class OpenNfseProvider
         new Date(prepared.infDPS.dhEmi ?? payload.issuedAt!),
       );
       const alreadyValidated = wasDpsXmlValidated(
-        buildDpsXml(prepared, { layout: xmlLayout }),
+        buildDpsXml(prepared),
         xmlLayout,
       );
       signed = await client.emitirDpsPronta(prepared, {

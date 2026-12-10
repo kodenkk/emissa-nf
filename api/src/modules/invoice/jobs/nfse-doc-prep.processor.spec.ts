@@ -188,8 +188,12 @@ describe('NfseDocPrepProcessor', () => {
     // These tests check what is handed to the PDF library, not our own renderer.
     jest
       .spyOn(danfse, 'renderInvoicePdf')
-      .mockImplementation((nfse, libraryOptions) =>
-        gerarDanfse(nfse, libraryOptions),
+      .mockImplementation(
+        (nfse, libraryOptions) =>
+          (gerarDanfse as unknown as jest.Mock)(
+            nfse,
+            libraryOptions,
+          ) as Promise<Buffer>,
       );
 
     processor = new NfseDocPrepProcessor(

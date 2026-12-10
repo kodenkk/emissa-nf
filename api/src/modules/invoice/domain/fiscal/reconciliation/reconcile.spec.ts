@@ -1,4 +1,9 @@
-import type { NFSe, RtcIbsCbs, RtcTotalIbs, ValoresNFSe } from 'open-nfse';
+import type {
+  NFSe,
+  RtcIbsCbsNt004 as RtcIbsCbs,
+  RtcTotalIbs,
+  ValoresNFSeNt004 as ValoresNFSe,
+} from 'open-nfse';
 import type { CalculatedTaxes } from '../fiscal-calculation-result';
 import type { FiscalCalculationResult } from '../fiscal-calculation-result';
 import { Decimal } from '../money';

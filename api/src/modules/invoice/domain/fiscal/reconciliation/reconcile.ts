@@ -66,7 +66,7 @@ export function reconcile(
     {
       field: 'cbs',
       local: local.taxes.cbs?.amount ?? null,
-      authorized: ibscbs?.totCIBS.gCBS.vCBS ?? null,
+      authorized: ibscbs?.totCIBS.gCBS?.vCBS ?? null,
     },
     {
       field: 'ibs_total',
@@ -86,7 +86,7 @@ export function reconcile(
     {
       field: 'ibs_cbs_base',
       local: local.taxableAmounts.ibsCbs ?? null,
-      authorized: ibscbs?.valores.vBC ?? null,
+      authorized: ibscbs?.valores?.vBC ?? null,
     },
   ];
 

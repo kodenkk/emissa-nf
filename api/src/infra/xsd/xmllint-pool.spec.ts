@@ -163,7 +163,7 @@ describe('validateDpsXmlShared', () => {
   });
 
   it('loads the schemas of both layouts', async () => {
-    for (const layout of ['v1.01', 'nt009-r1'] as const)
+    for (const layout of ['nt004', 'nt009'] as const)
       await expect(validateDpsXmlShared('<x/>', layout)).resolves.toMatchObject(
         { valid: false },
       );
