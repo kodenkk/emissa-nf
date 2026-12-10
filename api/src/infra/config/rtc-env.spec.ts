@@ -12,24 +12,15 @@ describe('rtc environment configuration', () => {
     expect(env.FISCAL_NT009_CUTOVER_AT).toBe('2026-12-07T00:00:00-03:00');
   });
 
-  it('accepts the NT 009 release 1 layout only for the Produção Restrita', () => {
-    const env = parseEnvConfig({
-      NODE_ENV: 'test',
-      FISCAL_DPS_LAYOUT: 'nt009-r1',
-      NFSE_SEFIN_ENVIRONMENT: 'restricted',
-    });
-    expect(env.FISCAL_DPS_LAYOUT).toBe('nt009-r1');
-
-    expect(() =>
-      parseEnvConfig({ NODE_ENV: 'test', FISCAL_DPS_LAYOUT: 'nt009-r1' }),
-    ).toThrow(/NFSE_SEFIN_ENVIRONMENT=restricted/);
-    expect(() =>
-      parseEnvConfig({
+  it('accepts the NT 009 layout (versão 1.02) in both Sefin environments', () => {
+    for (const NFSE_SEFIN_ENVIRONMENT of ['restricted', 'production']) {
+      const env = parseEnvConfig({
         NODE_ENV: 'test',
         FISCAL_DPS_LAYOUT: 'nt009-r1',
-        NFSE_SEFIN_ENVIRONMENT: 'production',
-      }),
-    ).toThrow(/NFSE_SEFIN_ENVIRONMENT=restricted/);
+        NFSE_SEFIN_ENVIRONMENT,
+      });
+      expect(env.FISCAL_DPS_LAYOUT).toBe('nt009-r1');
+    }
   });
 
   it('coerces overrides and rejects invalid values', () => {

@@ -6,10 +6,13 @@ export interface DpsLayout {
   readonly status: DpsLayoutStatus;
 }
 
-/** XML layout of the open-nfse library that serializes and validates each DPS layout. */
-export const XML_LAYOUT: Record<DpsLayout['id'], 'v1.01' | 'nt009-r1'> = {
-  'rtc-v1.01': 'v1.01',
-  'nt009-r1': 'nt009-r1',
+/** XML layout of the open-nfse library (0.12+) that serializes and validates each DPS layout. */
+export type XmlLayout = 'nt004' | 'nt009';
+export const XML_LAYOUT: Record<DpsLayout['id'], XmlLayout> = {
+  // Versão 1.01 (NT 004): endpoint atual da Sefin (/SefinNacional).
+  'rtc-v1.01': 'nt004',
+  // Versão 1.02 (NT 009 releases 1 a 3): em Produção só na Sefin nova (/v2), escolhida pela lib.
+  'nt009-r1': 'nt009',
 };
 
 /**
@@ -18,8 +21,8 @@ export const XML_LAYOUT: Record<DpsLayout['id'], 'v1.01' | 'nt009-r1'> = {
  */
 export const ACTIVE_LAYOUTS: Record<string, DpsLayout> = {
   'rtc-v1.01': { id: 'rtc-v1.01', status: 'in_production' },
-  // Restricted XSD available; production XSD pending, rollout scheduled via auto.
-  'nt009-r1': { id: 'nt009-r1', status: 'restricted_and_scheduled' },
+  // Produção desde 08/12/2026 na Sefin Nacional v2 (open-nfse 0.12.1 escolhe o endpoint).
+  'nt009-r1': { id: 'nt009-r1', status: 'in_production' },
 };
 
 export const DEFAULT_NT009_CUTOVER_AT = '2026-12-07T00:00:00-03:00';

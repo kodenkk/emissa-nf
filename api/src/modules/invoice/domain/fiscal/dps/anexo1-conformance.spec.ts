@@ -127,7 +127,7 @@ describe.each(['MEI', 'SIMPLES_NACIONAL'] as const)(
 
     it('E0583: ISS is not withheld when no withholding applies', async () => {
       const dps = await build(regime);
-      expect(dps.infDPS.valores.trib.tribMun.tpRetISSQN).toBe(
+      expect(dps.infDPS.valores.trib!.tribMun.tpRetISSQN).toBe(
         TipoRetISSQN.NaoRetido,
       );
     });
@@ -135,7 +135,7 @@ describe.each(['MEI', 'SIMPLES_NACIONAL'] as const)(
     it('E0712: never sends indTotTrib for ME/EPP', async () => {
       const dps = await build(regime);
       if (!mei)
-        expect(dps.infDPS.valores.trib.totTrib).not.toHaveProperty(
+        expect(dps.infDPS.valores.trib!.totTrib).not.toHaveProperty(
           'indTotTrib',
         );
     });
@@ -143,7 +143,7 @@ describe.each(['MEI', 'SIMPLES_NACIONAL'] as const)(
     it('E0710: never sends pTotTribSN for MEI', async () => {
       const dps = await build(regime);
       if (mei)
-        expect(dps.infDPS.valores.trib.totTrib).not.toHaveProperty(
+        expect(dps.infDPS.valores.trib!.totTrib).not.toHaveProperty(
           'pTotTribSN',
         );
     });
@@ -151,7 +151,7 @@ describe.each(['MEI', 'SIMPLES_NACIONAL'] as const)(
     it('E0600 and E0534: MEI never sends aliquota or municipal benefit', async () => {
       const dps = await build(regime);
       if (mei) {
-        const serialized = JSON.stringify(dps.infDPS.valores.trib);
+        const serialized = JSON.stringify(dps.infDPS.valores.trib!);
         expect(serialized).not.toContain('pAliq');
         expect(serialized).not.toMatch(/"(BM|nBM)"/);
       }
@@ -189,7 +189,7 @@ describe('Anexo I totTrib and regApTribSN with simplesTotTrib', () => {
     });
     expect(built.ok).toBe(true);
     if (!built.ok) return;
-    const { totTrib } = built.value.infDPS.valores.trib;
+    const { totTrib } = built.value.infDPS.valores.trib!;
     expect(totTrib).toEqual({ indTotTrib: '0' });
     expect(built.value.infDPS.prest.regTrib.regApTribSN).toBeUndefined();
   });
@@ -201,7 +201,7 @@ describe('Anexo I totTrib and regApTribSN with simplesTotTrib', () => {
     });
     expect(built.ok).toBe(true);
     if (!built.ok) return;
-    const { totTrib } = built.value.infDPS.valores.trib;
+    const { totTrib } = built.value.infDPS.valores.trib!;
     expect(totTrib).toEqual({ pTotTribSN: 6.54 });
     expect(totTrib).not.toHaveProperty('indTotTrib');
     expect(String(built.value.infDPS.prest.regTrib.regApTribSN)).toBe('1');

@@ -648,7 +648,9 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
 
     const payload = await callPayload(invoice);
 
-    expect(payload.preparedDps?.infDPS.valores.vDedRed).toEqual({ vDR: 400 });
+    expect(
+      (payload.preparedDps?.infDPS.valores as { vDedRed?: unknown })?.vDedRed,
+    ).toEqual({ vDR: 400 });
   });
 
   it('sends the unconditional discount in the preparedDps', async () => {
@@ -672,7 +674,9 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
 
     const payload = await callPayload(invoice);
 
-    expect(payload.preparedDps?.infDPS.valores.vDedRed).toBeUndefined();
+    expect(
+      (payload.preparedDps?.infDPS.valores as { vDedRed?: unknown })?.vDedRed,
+    ).toBeUndefined();
   });
 
   it('rejects a declared deduction before processing when there is no fiscal snapshot and never issues', async () => {
@@ -1204,7 +1208,7 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
         simplesSnapshot(invoice.id),
       );
       const payload = await workflow('6.54').payload(invoice);
-      expect(payload.preparedDps?.infDPS.valores.trib.totTrib).toEqual({
+      expect(payload.preparedDps?.infDPS.valores.trib!.totTrib).toEqual({
         pTotTribSN: 6.54,
       });
     });
@@ -1234,7 +1238,9 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       };
       fakes.fiscalSnapshots.findByInvoiceId.mockResolvedValue(snapshot);
       const payload = await workflow('6.54', '2.01').payload(invoice);
-      expect(payload.preparedDps?.infDPS.valores.trib.tribMun.pAliq).toBe(2.01);
+      expect(payload.preparedDps?.infDPS.valores.trib!.tribMun.pAliq).toBe(
+        2.01,
+      );
       // The tomador address reaches the DPS (E0237).
       expect(payload.preparedDps?.infDPS.toma?.end).toMatchObject({
         localidade: { endNac: { cMun: '3548500', CEP: '11010000' } },
@@ -1250,7 +1256,7 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
         simplesSnapshot(invoice.id),
       );
       const payload = await workflow(null).payload(invoice);
-      expect(payload.preparedDps?.infDPS.valores.trib.totTrib).toEqual({
+      expect(payload.preparedDps?.infDPS.valores.trib!.totTrib).toEqual({
         vTotTrib: { vTotTribFed: 0, vTotTribEst: 0, vTotTribMun: 0 },
       });
     });

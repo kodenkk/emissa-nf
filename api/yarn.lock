@@ -5072,7 +5072,7 @@ fast-xml-builder@^1.3.1, fast-xml-builder@^1.3.2:
     path-expression-matcher "^1.6.2"
     xml-naming "^0.3.0"
 
-fast-xml-parser@^5.6.0:
+fast-xml-parser@^5.12.1, fast-xml-parser@^5.6.0:
   version "5.12.1"
   resolved "https://registry.yarnpkg.com/fast-xml-parser/-/fast-xml-parser-5.12.1.tgz#a0f3ebed7a1107db9456c0dd0ed233cbc00ae709"
   integrity sha512-wR8dO/fx+z8C5exuem1e7BKOWvjsuzvjS/tvA/Xu3Z1zQqJGcXrPzXbcAiaMgp2KjreEROcTkmnnisrcmJ2hYQ==
@@ -7214,7 +7214,7 @@ node-fetch@^3.3.2:
     fetch-blob "^3.1.4"
     formdata-polyfill "^4.0.10"
 
-node-forge@^1.4.0:
+node-forge@^1.4.0, node-forge@^1.4.4:
   version "1.4.4"
   resolved "https://registry.yarnpkg.com/node-forge/-/node-forge-1.4.4.tgz#4f4c87f12432a21acc61fff9a0a00803e19d46da"
   integrity sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==
@@ -7318,16 +7318,17 @@ onetime@^7.0.0:
   dependencies:
     mimic-function "^5.0.0"
 
-"open-nfse@github:corvo-technology/open-nfse#c31427ff5f8540ef8ed4f3bbe257caff06993296":
-  version "0.11.0"
-  resolved "https://codeload.github.com/corvo-technology/open-nfse/tar.gz/c31427ff5f8540ef8ed4f3bbe257caff06993296"
+open-nfse@0.12.1:
+  version "0.12.1"
+  resolved "https://registry.yarnpkg.com/open-nfse/-/open-nfse-0.12.1.tgz#ad0a05edea86f7204e2d2cba4a37706bd705ba9a"
+  integrity sha512-47VS3fgyBHfGjYpJee6iqcgwW4XtXjPgQiqstr+4F7u0CuLNcTLfvwwribv2pd2WPkVe0bmuTTCLo3Wn6oS4mA==
   dependencies:
     fast-xml-builder "^1.3.1"
-    fast-xml-parser "^5.6.0"
-    node-forge "^1.4.0"
+    fast-xml-parser "^5.12.1"
+    node-forge "^1.4.4"
     pdfkit "^0.18.0"
     qrcode "^1.5.4"
-    undici "^8.1.0"
+    undici "^8.12.3"
     xml-crypto "^6.1.2"
     xmllint-wasm "^5.2.0"
 
@@ -9158,6 +9159,11 @@ undici@^8.1.0:
   version "8.13.1"
   resolved "https://registry.yarnpkg.com/undici/-/undici-8.13.1.tgz#2bcd614161e93a4e33b25e792514a70c67d927cc"
   integrity sha512-Kt7EaPjh0s93lJH/PmW3d5rhkcpUa6fS3jqZ7+YGxNd9L7Xy/i827xe4C2uhhq+pJebM4tQOl5AgHmW11G5Skg==
+
+undici@^8.12.3:
+  version "8.14.1"
+  resolved "https://registry.yarnpkg.com/undici/-/undici-8.14.1.tgz#3f89641da088c09a0dc64d1b92b27b6fc9b55fd9"
+  integrity sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==
 
 unicode-emoji-modifier-base@^1.0.0:
   version "1.0.0"
