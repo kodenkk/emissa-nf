@@ -3,7 +3,15 @@ import { Logger } from '@nestjs/common';
 import { renderDanfse } from './danfse-renderer';
 import { buildDanfseView, type DanfseOptions } from './danfse-view';
 
-type LibraryOptions = Parameters<typeof gerarDanfse>[1];
+/**
+ * Options the callers still pass for the library fallback. Since open-nfse 0.12.1 its DANFSe
+ * (NT 008 "v2.0") takes none of them: the fallback renders the note as it is.
+ */
+interface LibraryOptions {
+  readonly ambiente?: unknown;
+  readonly urlConsultaPublica?: string;
+  readonly observacoes?: string;
+}
 
 const logger = new Logger('Danfse');
 
@@ -30,7 +38,8 @@ export async function renderInvoicePdf(
     logger.warn(
       `DANFSe NT 008/2026 rendering failed, using the library layout: ${error instanceof Error ? error.message : String(error)}`,
     );
-    return gerarDanfse(nfse, libraryOptions);
+    void libraryOptions;
+    return gerarDanfse(nfse);
   }
 }
 

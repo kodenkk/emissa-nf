@@ -101,8 +101,9 @@ describe('Offline test invoices with a prebuilt DPS (preparedDps)', () => {
     const base = buildDps({
       ...issueParams(payload),
       nDPS: String(payload.number ?? 1),
+      layout: 'nt004',
       skipCpfCnpjValidation: true,
-    });
+    } as Parameters<typeof buildDps>[0]);
     return {
       ...base,
       infDPS: {
@@ -114,7 +115,7 @@ describe('Offline test invoices with a prebuilt DPS (preparedDps)', () => {
           valores: { trib: { gIBSCBS: { CST: '000', cClassTrib: '060101' } } },
         },
       },
-    };
+    } as DPS;
   };
 
   it('issues the authorized XML from preparedDps with the IBSCBS group that parseNfseXml accepts', async () => {
@@ -129,7 +130,10 @@ describe('Offline test invoices with a prebuilt DPS (preparedDps)', () => {
     expect(xml).toContain('<cClassTrib>060101</cClassTrib>');
     const nfse = parseNfseXml(xml);
     expect(
-      nfse.infNFSe.DPS.infDPS.IBSCBS?.valores.trib.gIBSCBS.cClassTrib,
+      (
+        nfse.infNFSe.DPS.infDPS.IBSCBS?.valores.trib as
+          { gIBSCBS?: { cClassTrib?: string } } | undefined
+      )?.gIBSCBS?.cClassTrib,
     ).toBe('060101');
     expect(nfse.infNFSe.DPS.infDPS.valores.vServPrest.vServ).toBe(150.25);
     expect(nfse.infNFSe.DPS.infDPS.toma?.xNome).toBe('Cliente <Teste>');

@@ -61,7 +61,7 @@ const classification = (
   municipalServiceCode: null,
   nbsCode: '010601001',
   cst: '000',
-  classCode: '060101',
+  classCode: '000001',
   operationIndicator: '000000',
   source: 'company_service_profile',
   serviceProfileId: 'sp-1',
@@ -237,7 +237,7 @@ describe('DpsBuilder', () => {
     );
     expect(dps.infDPS.IBSCBS).toBeUndefined();
     expect(dps.infDPS.valores.vServPrest.vServ).toBe(1000);
-    expect(dps.infDPS.valores.trib.totTrib).toEqual({
+    expect(dps.infDPS.valores.trib!.totTrib).toEqual({
       vTotTrib: { vTotTribFed: 0, vTotTribEst: 0, vTotTribMun: 0 },
     });
     expect(dps.infDPS.tpAmb).toBe(TipoAmbienteDps.Homologacao);
@@ -307,8 +307,8 @@ describe('DpsBuilder', () => {
           RTC_V1_01,
         ),
       );
-      expect(dps.infDPS.valores.trib.tribMun.pAliq).toBe(2.01);
-      expect(dps.infDPS.valores.trib.tribMun.tpRetISSQN).toBe(
+      expect(dps.infDPS.valores.trib!.tribMun.pAliq).toBe(2.01);
+      expect(dps.infDPS.valores.trib!.tribMun.tpRetISSQN).toBe(
         TipoRetISSQN.RetidoPeloTomador,
       );
     });
@@ -343,7 +343,7 @@ describe('DpsBuilder', () => {
           RTC_V1_01,
         ),
       );
-      expect(dps.infDPS.valores.trib.tribMun.pAliq).toBeUndefined();
+      expect(dps.infDPS.valores.trib!.tribMun.pAliq).toBeUndefined();
     });
 
     it('keeps the regular-regime aliqIss from the calculated ISS rate regardless of simplesIssRate', async () => {
@@ -353,7 +353,7 @@ describe('DpsBuilder', () => {
           RTC_V1_01,
         ),
       );
-      expect(dps.infDPS.valores.trib.tribMun.pAliq).toBe(3);
+      expect(dps.infDPS.valores.trib!.tribMun.pAliq).toBe(3);
     });
   });
 
@@ -546,7 +546,7 @@ describe('DpsBuilder', () => {
       const required = dpsFrom(
         await new DpsBuilder().build(input(), RTC_V1_01),
       );
-      expect(required.infDPS.valores.trib.tribMun.tribISSQN).toBe(
+      expect(required.infDPS.valores.trib!.tribMun.tribISSQN).toBe(
         TipoTribISSQN.OperacaoTributavel,
       );
 
@@ -562,7 +562,7 @@ describe('DpsBuilder', () => {
           RTC_V1_01,
         ),
       );
-      expect(notApplicable.infDPS.valores.trib.tribMun.tribISSQN).toBe(
+      expect(notApplicable.infDPS.valores.trib!.tribMun.tribISSQN).toBe(
         TipoTribISSQN.OperacaoTributavel,
       );
     });
@@ -588,11 +588,12 @@ describe('DpsBuilder', () => {
     );
     const layout = XML_LAYOUT[RTC_V1_01];
 
-    expect(wasDpsXmlValidated(buildDpsXml(dps, { layout }), layout)).toBe(true);
-    const changed = { ...dps, infDPS: { ...dps.infDPS, nDPS: '999999' } };
-    expect(wasDpsXmlValidated(buildDpsXml(changed, { layout }), layout)).toBe(
-      false,
-    );
+    expect(wasDpsXmlValidated(buildDpsXml(dps), layout)).toBe(true);
+    const changed = {
+      ...dps,
+      infDPS: { ...dps.infDPS, nDPS: '999999' },
+    } as typeof dps;
+    expect(wasDpsXmlValidated(buildDpsXml(changed), layout)).toBe(false);
   });
 
   it('builds the declarative IBSCBS group with real catalog codes and passes XSD validation', async () => {
@@ -622,6 +623,7 @@ describe('DpsBuilder', () => {
       },
     });
     const validation = await validateDpsXml(buildDpsXml(dps), {
+      layout: 'nt004',
       throwOnInvalid: false,
     });
     expect(validation).toMatchObject({ valid: true });
@@ -629,12 +631,12 @@ describe('DpsBuilder', () => {
 
   it('emits versao="1.02" in nt009-r1 (Sefin 1.8.0, E1235) and keeps "1.01" in production, both schema valid', async () => {
     const cases = [
-      ['rtc-v1.01', 'v1.01', '1.01'],
-      ['nt009-r1', 'nt009-r1', '1.02'],
+      ['rtc-v1.01', 'nt004', '1.01'],
+      ['nt009-r1', 'nt009', '1.02'],
     ] as const;
     for (const [id, layout, versao] of cases) {
       const dps = dpsFrom(await new DpsBuilder().build(input(), id));
-      const xml = buildDpsXml(dps, { layout });
+      const xml = buildDpsXml(dps);
       expect(xml).toContain(`versao="${versao}"`);
       expect(xml).not.toContain(
         `<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="${versao === '1.01' ? '1.02' : '1.01'}"`,
@@ -698,7 +700,9 @@ describe('DpsBuilder', () => {
       ),
     );
 
-    expect(deducted.infDPS.valores.vDedRed).toEqual({ vDR: 400 });
+    expect((deducted.infDPS.valores as { vDedRed?: unknown }).vDedRed).toEqual({
+      vDR: 400,
+    });
     expect(deducted.infDPS).toEqual({
       ...base.infDPS,
       valores: { ...base.infDPS.valores, vDedRed: { vDR: 400 } },
@@ -714,7 +718,10 @@ describe('DpsBuilder', () => {
     );
     const xml = buildDpsXml(dps);
     expect(xml).toContain('<vDedRed><vDR>400</vDR></vDedRed>');
-    const validation = await validateDpsXml(xml, { throwOnInvalid: false });
+    const validation = await validateDpsXml(xml, {
+      layout: 'nt004',
+      throwOnInvalid: false,
+    });
     expect(validation.valid).toBe(true);
   });
 
@@ -726,8 +733,12 @@ describe('DpsBuilder', () => {
       ),
     );
     const absent = dpsFrom(await new DpsBuilder().build(input(), RTC_V1_01));
-    expect(zero.infDPS.valores.vDedRed).toBeUndefined();
-    expect(absent.infDPS.valores.vDedRed).toBeUndefined();
+    expect(
+      (zero.infDPS.valores as { vDedRed?: unknown }).vDedRed,
+    ).toBeUndefined();
+    expect(
+      (absent.infDPS.valores as { vDedRed?: unknown }).vDedRed,
+    ).toBeUndefined();
   });
 
   it('sends cTribMun when the classification has a 3-digit municipal code, in both layouts', async () => {
@@ -743,9 +754,7 @@ describe('DpsBuilder', () => {
         ),
       );
       expect(withCode.infDPS.serv.cServ.cTribMun).toBe('010');
-      const xml = buildDpsXml(withCode, {
-        layout: layout === 'nt009-r1' ? 'nt009-r1' : 'v1.01',
-      });
+      const xml = buildDpsXml(withCode);
       expect(xml).toContain('<cTribMun>010</cTribMun>');
     }
   });
@@ -802,7 +811,10 @@ describe('DpsBuilder', () => {
     const xml = buildDpsXml(dps);
     expect(xml).toContain('<xPed>PO-4521</xPed>');
     expect(xml).toContain('<xInfComp>Parcela 2 de 3</xInfComp>');
-    const validation = await validateDpsXml(xml, { throwOnInvalid: false });
+    const validation = await validateDpsXml(xml, {
+      layout: 'nt004',
+      throwOnInvalid: false,
+    });
     expect(validation.valid).toBe(true);
   });
 
@@ -870,7 +882,10 @@ describe('DpsBuilder', () => {
     const xml = buildDpsXml(dps);
     expect(xml).toContain('<NIF>12-3456789</NIF>');
     expect(xml).toContain('<cPais>US</cPais>');
-    const validation = await validateDpsXml(xml, { throwOnInvalid: false });
+    const validation = await validateDpsXml(xml, {
+      layout: 'nt004',
+      throwOnInvalid: false,
+    });
     expect(validation.valid).toBe(true);
   });
 
@@ -891,6 +906,7 @@ describe('DpsBuilder', () => {
     );
     expect(dps.infDPS.toma?.identificador).toEqual({ cNaoNIF: '1' });
     const validation = await validateDpsXml(buildDpsXml(dps), {
+      layout: 'nt004',
       throwOnInvalid: false,
     });
     expect(validation.valid).toBe(true);
@@ -961,7 +977,10 @@ describe('DpsBuilder', () => {
     });
     const xml = buildDpsXml(dps);
     expect(xml).toContain('<comExt><mdPrestacao>1</mdPrestacao>');
-    const validation = await validateDpsXml(xml, { throwOnInvalid: false });
+    const validation = await validateDpsXml(xml, {
+      layout: 'nt004',
+      throwOnInvalid: false,
+    });
     expect(validation.violations).toEqual([]);
   });
 
@@ -997,20 +1016,20 @@ describe('DpsBuilder', () => {
       mdic: '0',
       nContCambio: '987654',
     });
-    const xml = buildDpsXml(dps, { layout: 'nt009-r1' });
+    const xml = buildDpsXml(dps);
     expect(xml).toMatch(
       /<comExt><mdPrestacao>5<\/mdPrestacao><vincPrest>0<\/vincPrest><tpMoeda>220<\/tpMoeda><nFatura>2026001<\/nFatura><vFatura>1500.50<\/vFatura>/,
     );
     const validation = await validateDpsXml(xml, {
-      layout: 'nt009-r1',
+      layout: 'nt009',
       throwOnInvalid: false,
     });
     expect(validation.violations).toEqual([]);
   });
 
   it.each([
-    ['rtc-v1.01', RTC_V1_01, 'v1.01', 'vServMoeda'],
-    ['nt009-r1', 'nt009-r1', 'nt009-r1', 'vFatura'],
+    ['rtc-v1.01', RTC_V1_01, 'nt004', 'vServMoeda'],
+    ['nt009-r1', 'nt009-r1', 'nt009', 'vFatura'],
   ] as const)(
     'accepts the minimal foreign trade group (no invoice, contract, DI or RE) on %s, schema valid',
     async (_name, layout, xmlLayout, amountTag) => {
@@ -1025,7 +1044,7 @@ describe('DpsBuilder', () => {
           layout,
         ),
       );
-      const xml = buildDpsXml(dps, { layout: xmlLayout });
+      const xml = buildDpsXml(dps);
       expect(xml).toContain(`<${amountTag}>0.20</${amountTag}>`);
       expect(xml).not.toContain('<nFatura>');
       const validation = await validateDpsXml(xml, {
@@ -1073,9 +1092,9 @@ describe('DpsBuilder', () => {
           layout,
         ),
       );
-      expect(dps.infDPS.valores.trib.tribMun.cPaisResult).toBe('US');
-      const xmlLayout = layout === 'nt009-r1' ? 'nt009-r1' : 'v1.01';
-      const xml = buildDpsXml(dps, { layout: xmlLayout });
+      expect(dps.infDPS.valores.trib!.tribMun.cPaisResult).toBe('US');
+      const xmlLayout = layout === 'nt009-r1' ? 'nt009' : 'nt004';
+      const xml = buildDpsXml(dps);
       expect(xml).toMatch(
         /<tribISSQN>1<\/tribISSQN><cPaisResult>US<\/cPaisResult>/,
       );
@@ -1090,7 +1109,7 @@ describe('DpsBuilder', () => {
   it('does not add comExt or cPaisResult without foreign trade data', async () => {
     const dps = dpsFrom(await new DpsBuilder().build(input(), RTC_V1_01));
     expect(dps.infDPS.serv.comExt).toBeUndefined();
-    expect(dps.infDPS.valores.trib.tribMun.cPaisResult).toBeUndefined();
+    expect(dps.infDPS.valores.trib!.tribMun.cPaisResult).toBeUndefined();
   });
 
   it('refuses invoiceNumber and exchangeContractNumber in the v1.01 layout', async () => {
@@ -1134,7 +1153,10 @@ describe('DpsBuilder', () => {
     expect(dps.infDPS).toEqual({ ...base.infDPS, subst: dps.infDPS.subst });
     const xml = buildDpsXml(dps);
     expect(xml).toContain(`<chSubstda>${ORIGINAL_KEY}</chSubstda>`);
-    const validation = await validateDpsXml(xml, { throwOnInvalid: false });
+    const validation = await validateDpsXml(xml, {
+      layout: 'nt004',
+      throwOnInvalid: false,
+    });
     expect(validation.valid).toBe(true);
   });
 
@@ -1153,17 +1175,17 @@ describe('DpsBuilder', () => {
         RTC_V1_01,
       ),
     );
-    expect(retained.infDPS.valores.trib.tribMun.tpRetISSQN).toBe(
+    expect(retained.infDPS.valores.trib!.tribMun.tpRetISSQN).toBe(
       TipoRetISSQN.RetidoPeloTomador,
     );
 
     const notRetained = dpsFrom(
       await new DpsBuilder().build(input(), RTC_V1_01),
     );
-    expect(notRetained.infDPS.valores.trib.tribMun.tpRetISSQN).toBe(
+    expect(notRetained.infDPS.valores.trib!.tribMun.tpRetISSQN).toBe(
       TipoRetISSQN.NaoRetido,
     );
-    expect(notRetained.infDPS.valores.trib.tribMun.tribISSQN).toBe(
+    expect(notRetained.infDPS.valores.trib!.tribMun.tribISSQN).toBe(
       TipoTribISSQN.OperacaoTributavel,
     );
   });
@@ -1173,7 +1195,7 @@ describe('DpsBuilder', () => {
     const dps = dpsFrom(
       await new DpsBuilder().build(input({ invoice }), 'nt009-r1'),
     );
-    const xml = buildDpsXml(dps, { layout: 'nt009-r1' });
+    const xml = buildDpsXml(dps);
     expect(xml).toContain('<vAjusteBC><vAjusteBCISSQN>10</vAjusteBCISSQN>');
     expect(xml).toMatch(/<tpEmit>1<\/tpEmit><finNFSe>0<\/finNFSe>/);
   });
@@ -1194,9 +1216,7 @@ describe('DpsBuilder', () => {
     });
     for (const layout of ['rtc-v1.01', 'nt009-r1'] as const) {
       const dps = dpsFrom(await new DpsBuilder().build(simples, layout));
-      const xml = buildDpsXml(dps, {
-        layout: layout === 'nt009-r1' ? 'nt009-r1' : 'v1.01',
-      });
+      const xml = buildDpsXml(dps);
       expect(xml).not.toContain('<IBSCBS>');
       if (layout === 'nt009-r1') expect(xml).toContain('<finNFSe>0</finNFSe>');
     }
@@ -1222,17 +1242,14 @@ describe('DpsBuilder', () => {
         emitente: { simplesTotTrib: { regApTribSN: 1, totalRate: '4.00' } },
       });
       const dps = dpsFrom(await new DpsBuilder().build(simples, 'auto'));
-      const signed = signDpsXml(
-        buildDpsXml(dps, { layout: 'nt009-r1' }),
-        certificate,
-      );
+      const signed = signDpsXml(buildDpsXml(dps), certificate);
       expect(signed).toContain('<Signature');
       // Sefin SefinNacional_1.6.0 (XSD 20261124): indDest is required in infDPS, right before serv.
       expect(signed).toMatch(/<indDest>0<\/indDest><serv>/);
       expect(signed).not.toContain('<IBSCBS>');
       const validation = await validateDpsXml(signed, {
         throwOnInvalid: false,
-        layout: 'nt009-r1',
+        layout: 'nt009',
       });
       expect(validation.violations).toEqual([]);
     }
@@ -1290,6 +1307,7 @@ describe('DpsBuilder', () => {
       CNPJ: 'ABC12345DE6777',
     });
     const validation = await validateDpsXml(buildDpsXml(dps), {
+      layout: 'nt004',
       throwOnInvalid: false,
     });
     expect(validation).toMatchObject({ valid: true });
@@ -1342,7 +1360,7 @@ describe('DpsBuilder', () => {
   });
 });
 
-describe('DpsBuilder — NT 009 release 1 (XSD 20261124, Produção Restrita)', () => {
+describe('DpsBuilder — NT 009 (versão 1.02, bundle 20261208)', () => {
   const NT009 = 'nt009-r1';
   const ibscbsClassification = (serviceCode = '010601') =>
     classification({
@@ -1358,10 +1376,10 @@ describe('DpsBuilder — NT 009 release 1 (XSD 20261124, Produção Restrita)', 
   };
 
   const validNt009Xml = async (dps: DPS): Promise<string> => {
-    const xml = buildDpsXml(dps, { layout: NT009 });
+    const xml = buildDpsXml(dps);
     const validation = await validateDpsXml(xml, {
       throwOnInvalid: false,
-      layout: NT009,
+      layout: 'nt009',
     });
     expect(validation.violations).toEqual([]);
     expect(validation.valid).toBe(true);
@@ -1413,21 +1431,44 @@ describe('DpsBuilder — NT 009 release 1 (XSD 20261124, Produção Restrita)', 
         RTC_V1_01,
       ),
     );
-    const xml = buildDpsXml(dps, { layout: 'v1.01' });
+    const xml = buildDpsXml(dps);
     expect(xml).toContain('<vDedRed>');
     expect(xml).toContain('<gIBSCBS>');
     expect(xml).not.toContain('<vAjusteBC>');
   });
 
+  // 99.03 (locação) needs gLocacao (E0937) and 99.04.01 needs bensMoveis (E0963), groups the
+  // engine does not model yet: the SDK refuses them before the Sefin would.
   it.each([
-    '990201',
-    '990301',
-    '990302',
-    '990303',
-    '990304',
-    '990305',
-    '990401',
+    ['990301', 'E0937'],
+    ['990302', 'E0937'],
+    ['990303', 'E0937'],
+    ['990304', 'E0937'],
+    ['990305', 'E0937'],
+    ['990401', 'E0963'],
   ])(
+    'refuses the IBS/CBS-only event %s without the group the NT 009 requires (%s)',
+    async (serviceCode, rule) => {
+      const error = errorFrom(
+        await new DpsBuilder().build(
+          input({
+            result: {
+              classification: ibscbsClassification(serviceCode),
+              applicability: applicability({
+                iss: na('NT 009 item 99: no ISSQN incidence'),
+              }),
+            },
+            invoice: restricted,
+          }),
+          NT009,
+        ),
+      );
+      expect(error.code).toBe('DPS_SCHEMA_VALIDATION_FAILED');
+      expect(error.message).toContain(rule);
+    },
+  );
+
+  it.each(['990201'])(
     'emits the IBS/CBS-only event %s with tribISSQN=4 and validates against the XSD',
     async (serviceCode) => {
       const dps = dpsFrom(
@@ -1445,10 +1486,10 @@ describe('DpsBuilder — NT 009 release 1 (XSD 20261124, Produção Restrita)', 
         ),
       );
       expect(dps.infDPS.serv.cServ.cTribNac).toBe(serviceCode);
-      expect(dps.infDPS.valores.trib.tribMun.tribISSQN).toBe(
+      expect(dps.infDPS.valores.trib!.tribMun.tribISSQN).toBe(
         TipoTribISSQN.NaoIncidencia,
       );
-      expect(dps.infDPS.valores.trib.tribMun.tpRetISSQN).toBe(
+      expect(dps.infDPS.valores.trib!.tribMun.tpRetISSQN).toBe(
         TipoRetISSQN.NaoRetido,
       );
       const xml = await validNt009Xml(dps);
@@ -1499,9 +1540,10 @@ describe('DpsBuilder — NT 009 release 1 (XSD 20261124, Produção Restrita)', 
     });
   });
 
-  it('never builds the NT 009 layout for a live invoice bound for production', async () => {
+  it('builds the NT 009 layout (versão 1.02) for a live invoice bound for production', async () => {
+    // Since 08/12/2026 the Sefin Nacional v2 receives 1.02 in Produção; open-nfse sends it there.
     for (const sefin of [undefined, 'production' as const]) {
-      const error = errorFrom(
+      const dps = dpsFrom(
         await new DpsBuilder().build(
           input({
             result: { classification: ibscbsClassification() },
@@ -1510,10 +1552,9 @@ describe('DpsBuilder — NT 009 release 1 (XSD 20261124, Produção Restrita)', 
           NT009,
         ),
       );
-      expect(error.code).toBe('DPS_LAYOUT_UNSUPPORTED');
-      expect(error.details).toMatchObject({
-        reason: 'restricted_environment_only',
-      });
+      expect(dps.versao).toBe('1.02');
+      expect(dps.infDPS.tpAmb).toBe(TipoAmbienteDps.Producao);
+      await validNt009Xml(dps);
     }
   });
 
@@ -1527,9 +1568,9 @@ describe('DpsBuilder — NT 009 release 1 (XSD 20261124, Produção Restrita)', 
         NT009,
       ),
     );
-    const legacy = await validateDpsXml(buildDpsXml(dps, { layout: NT009 }), {
+    const legacy = await validateDpsXml(buildDpsXml(dps), {
       throwOnInvalid: false,
-      layout: 'v1.01',
+      layout: 'nt004',
     });
     expect(legacy.valid).toBe(false);
   });
@@ -1537,9 +1578,9 @@ describe('DpsBuilder — NT 009 release 1 (XSD 20261124, Produção Restrita)', 
 
 describe('DpsBuilder auto layout per emission', () => {
   it.each([
-    ['production', '2026-12-06T23:59:59-03:00', 'v1.01'],
-    ['production', '2026-12-07T00:00:00-03:00', 'nt009-r1'],
-    ['restricted', '2026-11-30T23:59:59-03:00', 'nt009-r1'],
+    ['production', '2026-12-06T23:59:59-03:00', 'nt004'],
+    ['production', '2026-12-07T00:00:00-03:00', 'nt009'],
+    ['restricted', '2026-11-30T23:59:59-03:00', 'nt009'],
   ] as const)('%s at %s validates as %s', async (sefin, issuedAt, layout) => {
     const dps = dpsFrom(
       await new DpsBuilder().build(
@@ -1570,8 +1611,8 @@ describe('DpsBuilder auto layout per emission', () => {
         ? TipoAmbienteDps.Producao
         : TipoAmbienteDps.Homologacao,
     );
-    const xml = buildDpsXml(dps, { layout });
-    expect(xml.includes('<gIBSCBS>')).toBe(layout === 'v1.01');
+    const xml = buildDpsXml(dps);
+    expect(xml.includes('<gIBSCBS>')).toBe(layout === 'nt004');
     expect(
       (await validateDpsXml(xml, { layout, throwOnInvalid: false })).valid,
     ).toBe(true);

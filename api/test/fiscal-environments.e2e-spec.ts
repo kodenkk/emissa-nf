@@ -213,6 +213,7 @@ describe('Fiscal environments with real HTTP, PostgreSQL, Redis, S3 and worker',
             jest.spyOn(provider as any, 'client').mockImplementation(
               (payload: any, retryStore: any) =>
                 new NfseClient({
+                  layout: 'nt004',
                   ambiente: Ambiente.Producao,
                   certificado: {
                     pfx: payload.pfxBuffer,

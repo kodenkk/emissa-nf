@@ -35,8 +35,9 @@ export class FakeNfseProvider implements FiscalProvider {
       buildDps({
         ...params,
         nDPS: params.nDPS!,
+        layout: 'nt004',
         skipCpfCnpjValidation: true,
-      });
+      } as Parameters<typeof buildDps>[0]);
     const dpsXml = buildDpsXml(dps).replace(/<\?xml[^?]*\?>\s*/, '');
     const digits = createHash('sha256')
       .update(`${payload.tenantId}/${payload.invoiceId}/${dps.infDPS.Id}`)
@@ -48,7 +49,7 @@ export class FakeNfseProvider implements FiscalProvider {
     const nfseNumber = payload.number ?? 1;
     // The real Sefin returns the computed ISS; the simulation mirrors it when a rate is known.
     const issRate =
-      dps.infDPS.valores.trib.tribMun.pAliq ?? payload.valores.aliqIss;
+      dps.infDPS.valores.trib?.tribMun.pAliq ?? payload.valores.aliqIss;
     const issValues =
       issRate === undefined
         ? ''

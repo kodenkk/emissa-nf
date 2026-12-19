@@ -13,6 +13,7 @@ import {
   TimeoutError,
   parseNfseXml,
   type DPS,
+  type DpsNt004,
   type RetryStore,
 } from 'open-nfse';
 import { NfseClientFake, synthChaveAcesso, synthNfse } from 'open-nfse/testing';
@@ -216,7 +217,7 @@ describe('Ready DPS emission through OpenNfseProvider (preparedDps)', () => {
   const pfxPassword = 'prepared-dps-pfx-password';
   let db: DataSource;
   let provider: OpenNfseProvider;
-  let preparedDps: DPS;
+  let preparedDps: DpsNt004;
   let pfx: Buffer;
   let transport: InstanceType<typeof MockAgent>;
   let emitirDpsProntaCalls: jest.SpiedFunction<NfseClient['emitirDpsPronta']>;
@@ -376,7 +377,7 @@ describe('Ready DPS emission through OpenNfseProvider (preparedDps)', () => {
     );
     preparedDps = dpsFrom(
       await new DpsBuilder().build(buildInput(), RTC_V1_01),
-    );
+    ) as DpsNt004;
 
     const keys = forge.pki.rsa.generateKeyPair(2048);
     const certificate = forge.pki.createCertificate();
@@ -411,6 +412,7 @@ describe('Ready DPS emission through OpenNfseProvider (preparedDps)', () => {
       .mockImplementation(
         (clientPayload, retryStore) =>
           new NfseClient({
+            layout: 'nt004',
             ambiente: Ambiente.Producao,
             certificado: {
               pfx: clientPayload.pfxBuffer,
@@ -462,7 +464,7 @@ describe('Ready DPS emission through OpenNfseProvider (preparedDps)', () => {
   });
 
   it('the SDK fake signs in dryRun without registering any transmission', async () => {
-    const fake = new NfseClientFake();
+    const fake = new NfseClientFake({ layout: 'nt004' });
     const preview = await fake.emitirDpsPronta(preparedDps, { dryRun: true });
 
     expect(preview.dryRun).toBe(true);
@@ -529,7 +531,7 @@ describe('Ready DPS emission through OpenNfseProvider (preparedDps)', () => {
   });
 
   it('the SDK fake models the timeout as indeterminate until a status query resolves it', async () => {
-    const fake = new NfseClientFake();
+    const fake = new NfseClientFake({ layout: 'nt004' });
     fake.failNextEmit({ kind: 'transient' });
 
     await expect(fake.emitirDpsPronta(preparedDps)).rejects.toBeInstanceOf(
@@ -645,7 +647,7 @@ describe('Ready DPS emission through OpenNfseProvider (preparedDps)', () => {
     if (result.xmlAuthorized === undefined)
       throw new Error('expected the authorized XML');
     const authorized = parseNfseXml(result.xmlAuthorized);
-    expect(authorized.infNFSe.IBSCBS?.totCIBS.gCBS.vCBS).toBe(9);
+    expect(authorized.infNFSe.IBSCBS?.totCIBS.gCBS?.vCBS).toBe(9);
     expect(authorized.infNFSe.DPS.infDPS.IBSCBS).toBeDefined();
 
     const outcome = reconcile(localCalculation, authorized, toDecimal('0.01'));

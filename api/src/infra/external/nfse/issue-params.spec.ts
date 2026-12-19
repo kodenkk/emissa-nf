@@ -30,7 +30,12 @@ const payload: IIssuePayload = {
 const dpsOf = (input: IIssuePayload) => {
   const params = issueParams(input);
   return JSON.stringify(
-    buildDps({ ...params, nDPS: params.nDPS!, skipCpfCnpjValidation: true }),
+    buildDps({
+      ...params,
+      nDPS: params.nDPS!,
+      layout: 'nt004',
+      skipCpfCnpjValidation: true,
+    } as Parameters<typeof buildDps>[0]),
   );
 };
 

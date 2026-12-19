@@ -284,7 +284,8 @@ function totalsLine(
 }
 
 function approximateTaxes(nfse: NFSe): string | undefined {
-  const total = nfse.infNFSe.DPS.infDPS.valores.trib.totTrib;
+  const total = nfse.infNFSe.DPS.infDPS.valores.trib?.totTrib;
+  if (total === undefined) return undefined;
   let parts: string[] = [];
   if ('vTotTrib' in total) {
     parts = [
@@ -339,15 +340,25 @@ function ibsCbsBlock(nfse: NFSe): GridBlock {
   const info = nfse.infNFSe;
   const dpsGroup = info.DPS.infDPS.IBSCBS;
   const group = info.IBSCBS;
-  const classification = dpsGroup?.valores.trib.gIBSCBS;
+  // nt004: CST/cClassTrib in valores/trib/gIBSCBS; nt009 (1.02): directly in valores/trib.
+  const trib = dpsGroup?.valores.trib;
+  const classification =
+    trib === undefined
+      ? undefined
+      : 'CST' in trib
+        ? trib
+        : 'gIBSCBS' in trib && trib.gIBSCBS && 'CST' in trib.gIBSCBS
+          ? trib.gIBSCBS
+          : undefined;
+  const groupValues = group?.valores;
   const place = group
     ? `${dash(dpsGroup?.cIndOp)} / ${dash(group.cLocalidadeIncid)} / ${dash(group.xLocalidadeIncid)}`
     : DASH;
   const reduction = group
-    ? `${formatPercent(group.valores.uf.pRedAliqUF ?? group.valores.mun.pRedAliqMun)} / ${formatPercent(group.valores.fed.pRedAliqCBS)}`
+    ? `${formatPercent(groupValues?.uf.pRedAliqUF ?? groupValues?.mun.pRedAliqMun)} / ${formatPercent(groupValues?.fed.pRedAliqCBS)}`
     : DASH;
   const rate = group
-    ? `${formatPercent(group.valores.uf.pIBSUF)} / ${formatPercent(group.valores.mun.pIBSMun)}`
+    ? `${formatPercent(groupValues?.uf.pIBSUF)} / ${formatPercent(groupValues?.mun.pIBSMun)}`
     : DASH;
   return {
     kind: 'grid',
@@ -371,12 +382,19 @@ function ibsCbsBlock(nfse: NFSe): GridBlock {
       [
         cell(
           'Exclusões e Reduções da Base de Cálculo',
-          number(group?.valores.vCalcReeRepRes),
+          number(
+            groupValues === undefined
+              ? undefined
+              : ((groupValues as { readonly vCalcReeRepRes?: number })
+                  .vCalcReeRepRes ??
+                  (groupValues as { readonly vCalcAjusteBCIBSCBS?: number })
+                    .vCalcAjusteBCIBSCBS),
+          ),
           0,
         ),
         cell(
           'Base de Cálculo Após Exclusões e Reduções',
-          number(group?.valores.vBC),
+          number(groupValues?.vBC),
           1,
         ),
         cell('Red. Alíquota IBS / Red. Alíquota CBS', reduction, 2),
@@ -385,38 +403,38 @@ function ibsCbsBlock(nfse: NFSe): GridBlock {
       [
         cell(
           'Alíq. Efetiva Municipal - IBS',
-          formatPercent(group?.valores.mun.pAliqEfetMun),
+          formatPercent(groupValues?.mun.pAliqEfetMun),
           0,
         ),
         cell(
           'Valor Apurado Municipal - IBS',
-          number(group?.totCIBS.gIBS.gIBSMunTot.vIBSMun),
+          number(group?.totCIBS.gIBS?.gIBSMunTot.vIBSMun),
           1,
         ),
         cell(
           'Alíq. Efetiva Estadual - IBS',
-          formatPercent(group?.valores.uf.pAliqEfetUF),
+          formatPercent(groupValues?.uf.pAliqEfetUF),
           2,
         ),
         cell(
           'Valor Apurado Estadual - IBS',
-          number(group?.totCIBS.gIBS.gIBSUFTot.vIBSUF),
+          number(group?.totCIBS.gIBS?.gIBSUFTot.vIBSUF),
           3,
         ),
       ],
       [
         cell(
           'Valor Total Apurado - IBS',
-          number(group?.totCIBS.gIBS.vIBSTot),
+          number(group?.totCIBS.gIBS?.vIBSTot),
           0,
         ),
-        cell('Alíquota - CBS', formatPercent(group?.valores.fed.pCBS), 1),
+        cell('Alíquota - CBS', formatPercent(groupValues?.fed.pCBS), 1),
         cell(
           'Alíquota Efetiva - CBS',
-          formatPercent(group?.valores.fed.pAliqEfetCBS),
+          formatPercent(groupValues?.fed.pAliqEfetCBS),
           2,
         ),
-        cell('Valor Total Apurado - CBS', number(group?.totCIBS.gCBS.vCBS), 3),
+        cell('Valor Total Apurado - CBS', number(group?.totCIBS.gCBS?.vCBS), 3),
       ],
     ],
   };
@@ -425,8 +443,8 @@ function ibsCbsBlock(nfse: NFSe): GridBlock {
 function municipalBlock(nfse: NFSe, places: Places): Block {
   const info = nfse.infNFSe;
   const dps = info.DPS.infDPS;
-  const municipal = dps.valores.trib.tribMun;
-  if (String(municipal.tribISSQN) === '4') {
+  const municipal = dps.valores.trib?.tribMun;
+  if (municipal === undefined || String(municipal.tribISSQN) === '4') {
     return {
       kind: 'message',
       message: 'TRIBUTAÇÃO MUNICIPAL (ISSQN) - OPERAÇÃO NÃO SUJEITA AO ISSQN',
@@ -481,10 +499,14 @@ function municipalBlock(nfse: NFSe, places: Places): Block {
   }
   const values = info.valores;
   const discount = dps.valores.vDescCondIncond?.vDescIncond;
+  // nt004 vCalcDR (dedução/redução); nt009 vCalcAjusteBCISSQN (ajuste da BC).
+  const baseAdjustment =
+    (values as { readonly vCalcDR?: number }).vCalcDR ??
+    (values as { readonly vCalcAjusteBCISSQN?: number }).vCalcAjusteBCISSQN;
   if (
     values.tpBM !== undefined ||
     values.vCalcBM !== undefined ||
-    values.vCalcDR !== undefined ||
+    baseAdjustment !== undefined ||
     discount !== undefined
   ) {
     rows.push([
@@ -494,7 +516,7 @@ function municipalBlock(nfse: NFSe, places: Places): Block {
         0,
       ),
       cell('Cálculo do BM', number(values.vCalcBM), 1),
-      cell('Total Deduções/Reduções', number(values.vCalcDR), 2),
+      cell('Total Deduções/Reduções', number(baseAdjustment), 2),
       cell('Desconto Incondicionado', number(discount), 3),
     ]);
   }
@@ -509,7 +531,7 @@ function municipalBlock(nfse: NFSe, places: Places): Block {
 
 function federalBlock(nfse: NFSe): GridBlock {
   const dps = nfse.infNFSe.DPS.infDPS;
-  const federal = dps.valores.trib.tribFed;
+  const federal = dps.valores.trib?.tribFed;
   const rows: Row[] = [
     [
       cell('IRRF', number(federal?.vRetIRRF), 1),
@@ -618,9 +640,18 @@ export function buildDanfseView(
     })(),
   };
 
-  const recipient = dps.IBSCBS?.dest;
+  // nt009 moved dest/indDest/finNFSe from IBSCBS to the root of infDPS.
+  const rootDps = dps as {
+    readonly dest?: typeof recipientLegacy;
+    readonly indDest?: unknown;
+  };
+  const legacyGroup = dps.IBSCBS as
+    { readonly dest?: unknown; readonly indDest?: unknown } | undefined;
+  const recipientLegacy =
+    dps.IBSCBS && 'dest' in dps.IBSCBS ? dps.IBSCBS.dest : undefined;
+  const recipient = rootDps.dest ?? recipientLegacy;
   const recipientIsTaker =
-    String(dps.IBSCBS?.indDest) === '0' ||
+    String(rootDps.indDest ?? legacyGroup?.indDest) === '0' ||
     (recipient !== undefined &&
       dps.toma !== undefined &&
       personId(recipient.identificador) !== DASH &&
@@ -648,7 +679,8 @@ export function buildDanfseView(
       : `País ${place.cPaisPrestacao}`;
   const taxes = dps.valores.vDescCondIncond;
   const ibsTotal = info.IBSCBS
-    ? info.IBSCBS.totCIBS.gIBS.vIBSTot + info.IBSCBS.totCIBS.gCBS.vCBS
+    ? (info.IBSCBS.totCIBS.gIBS?.vIBSTot ?? 0) +
+      (info.IBSCBS.totCIBS.gCBS?.vCBS ?? 0)
     : undefined;
 
   return {
@@ -697,9 +729,20 @@ export function buildDanfseView(
         cell('Situação da NFS-e', SITUACAO[info.cStat] ?? dash(info.cStat), 1, {
           caps: true,
         }),
-        cell('Finalidade', FINALIDADE[String(dps.IBSCBS?.finNFSe)] ?? DASH, 2, {
-          caps: true,
-        }),
+        cell(
+          'Finalidade',
+          FINALIDADE[
+            String(
+              (dps as { readonly finNFSe?: unknown }).finNFSe ??
+                (dps.IBSCBS as { readonly finNFSe?: unknown } | undefined)
+                  ?.finNFSe,
+            )
+          ] ?? DASH,
+          2,
+          {
+            caps: true,
+          },
+        ),
       ],
     ],
     qrUrl: `${QR_BASE_URL}${info.chaveAcesso}`,
