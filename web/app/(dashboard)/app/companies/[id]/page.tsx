@@ -11,6 +11,9 @@ import { CompanyCertificateCard } from "@/components/office/company-certificate-
 import { CompanySeriesCard } from "@/components/office/company-series-card";
 import { useAuth } from "@/lib/auth";
 import type { Company, Certificate } from "@/lib/types";
+import { individualKind } from "@/lib/issuer-kind";
+import { CnpjGuide } from "@/components/individual/cnpj-guide";
+import { IndividualInvoice } from "@/components/dashboard/individual-invoice";
 import { CompanyForm } from "@/components/dashboard/company-form";
 import { DpsSequenceCard } from "@/components/companies/dps-sequence-card";
 import { MeiLimitCard } from "@/components/companies/mei-limit-card";
@@ -33,6 +36,7 @@ export default function CompanyDetailPage() {
   const t = useTranslations("CompanyDetail"); const tc = useTranslations("Companies"); const locale = useLocale();
   const apiError = useApiErrorText();
   const { can } = useAuth();
+  const ti = useTranslations("Individual");
   const [company, setCompany] = useState<Company | null>(null); const [certs, setCerts] = useState<Certificate[]>([]);
   const [error, setError] = useState<string | null>(null); const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState(false); const [uploading, setUploading] = useState(false);
@@ -62,11 +66,35 @@ export default function CompanyDetailPage() {
     finally { setBusy(false); }
   }
   if (!company || company.id !== id) return error ? <div className="flex flex-col gap-4"><p role="alert">{error}</p><Button onClick={() => setRevision((value) => value + 1)}>{t("retry")}</Button></div> : <DetailSkeleton label={t("loading")} />;
+  const individual = individualKind(company.issuerKind);
   const setup = companySetup(company);
   const date = (value: string) => new Date(value).toLocaleDateString(locale === "pt" ? "pt-BR" : "en-US");
   return <div className="flex max-w-[900px] flex-col gap-6">
-    <PageHeader title={company.tradeName || company.legalName} subtitle={`${company.taxId} · ${tc(`status.${company.status}`)}`} actions={can("nfse.companies.manage") && <><Button onClick={() => setEditing(true)}>{t("edit")}</Button><Button variant="danger" onClick={() => setConfirmation({ kind: "company", id })}>{t("delete")}</Button></>} />
+    <PageHeader title={company.tradeName || company.legalName} subtitle={`${company.taxId} · ${individual ? ti("registered") : tc(`status.${company.status}`)}`} actions={can("nfse.companies.manage") && <><Button onClick={() => setEditing(true)}>{individual ? ti("edit") : t("edit")}</Button><Button variant="danger" onClick={() => setConfirmation({ kind: "company", id })}>{individual ? ti("delete") : t("delete")}</Button></>} />
     {error && <p role="alert" className="banner banner-danger">{error}</p>}
+    {individual ? <>
+      {can(individual === "prpf" ? "nfe.documents.issue" : "nfse.invoices.issue") && <IndividualInvoice key={company.id + company.environment} company={company} />}
+      <Card className="grid gap-5 p-5 sm:grid-cols-2">
+        <div><p className="eyebrow">{ti("activity")}</p><p>{ti(individual)}</p></div>
+        <div><p className="eyebrow">{ti("taxId")}</p><p className="font-mono">{company.taxId} · {individual === "prpf" ? "PRPF 412-0" : "PFAE 413-8"}</p></div>
+        <div><p className="eyebrow">{t("municipality")}</p><p>{[company.address.city, company.address.state, company.municipalityCode].filter(Boolean).join(" · ")}</p></div>
+        <div><p className="eyebrow">{t("environment")}</p><p>{t(`env.${company.environment}`)}</p></div>
+        {company.municipalReg && <div><p className="eyebrow">{t("municipalReg")}</p><p>{company.municipalReg}</p></div>}
+        {company.defaultServiceCode && <div><p className="eyebrow">{t("defaultServiceCode")}</p><p>{company.defaultServiceCode}</p></div>}
+      </Card>
+      {certificateView && <Card id="certificado" className="space-y-3 p-5">
+        <h2 className="font-medium">{ti("certificate")}</h2>
+        {certs.map(cert=><p key={cert.id} className="break-words text-sm">{cert.serialNumber} · {cert.status}</p>)}
+        {can("nfse.certificates.manage") && <Button onClick={()=>setUploading(true)}>{t("upload")}</Button>}
+      </Card>}
+      {individual === "prpf" && can("nfe.documents.view") && <NfeSettingsForm rural companyId={id} state={company.address?.state} canManage={can("nfe.documents.manage")} />}
+      <Card className="space-y-3 p-5">
+        <h2 className="font-medium">{ti("prepare")}</h2>
+        <p className="text-sm text-text-2">{ti("guide." + individual)}</p>
+        <p className="text-sm text-text-3">{ti("limit")}</p>
+        <CnpjGuide kind={individual} />
+      </Card>
+    </> : <>
     <Card className="grid gap-4 p-5 sm:grid-cols-2"><div><p className="eyebrow">{t("legalName")}</p><p>{company.legalName}</p></div><div><p className="eyebrow">{t("taxRegime")}</p><p>{company.taxRegime ?? "—"}</p></div><div><p className="eyebrow">{t("municipalReg")}</p><p>{company.municipalReg || "—"}</p></div><div><p className="eyebrow">{t("municipality")}</p><p>{company.municipalityCode || "—"} · {company.address.city} {company.address.state}</p></div>{can("nfe.documents.view") && <div><p className="eyebrow">{t("stateRegistration")}</p><p className="font-mono" data-testid="company-ie">{stateRegistration || "—"}</p></div>}<div><p className="eyebrow">{t("defaultServiceCode")}</p><p className="font-mono">{company.defaultServiceCode || "—"}</p></div><div><p className="eyebrow">{t("environment")}</p><p>{t(`env.${company.environment}`)}</p></div></Card>
     <MunicipalityAgreementNotice municipalityCode={company.municipalityCode} taxRegime={company.taxRegime} agreement={company.municipalityAgreement} />
     {company.status === "ready" && <p className="banner banner-ok"><Check size={16} aria-hidden className="mt-0.5 flex-none text-accent" />{t("setup.complete")}</p>}
@@ -98,13 +126,16 @@ export default function CompanyDetailPage() {
     <details id="fiscal" className="group scroll-mt-24"><summary className="cursor-pointer text-sm underline">{t("fiscalAdvanced")}</summary><div className="mt-4"><CompanyFiscalSetup company={company} /></div></details>
     {certificateView && <Card id="certificado" className={`flex scroll-mt-24 flex-col gap-4 p-5`}><div className="flex items-center justify-between gap-4"><h2 className="text-base font-medium">{t("certificates")}</h2>{can("nfse.certificates.manage") && <Button onClick={() => setUploading(true)}>{t("upload")}</Button>}</div>{certs.length === 0 ? <p className="text-sm text-text-3">{t("noCertificates")}</p> : certs.map((cert) => <div key={cert.id} className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4"><div><p>{cert.subject}</p><p className="font-mono text-xs text-text-3">{cert.serialNumber}</p><p className="text-sm text-text-3">{t("validUntil")}: {date(cert.validUntil)} · {t(new Date(cert.validUntil).getTime() < now ? "expired" : cert.status)}</p>{new Date(cert.validUntil).getTime() >= now && new Date(cert.validUntil).getTime() - now < 30 * 86400000 && <p className="text-[12.5px] text-warn">{t("expiresSoon")}</p>}</div>{can("nfse.certificates.manage") && <Button variant="danger" onClick={() => setConfirmation({ kind: "certificate", id: cert.id })}>{t(cert.purpose === "proxy" ? "detach" : "revoke")}</Button>}</div>)}</Card>}
     {can("nfe.documents.view") && <NfeSettingsForm nfce companyId={id} state={company.address?.state} canManage={can("nfe.documents.manage")} onSettings={(value) => setStateRegistration(value.stateRegistration)} />}
-    <Modal open={editing} onClose={() => setEditing(false)} title={t("edit")} wide><CompanyForm company={company} onCancel={() => setEditing(false)} onSave={async (input) => { setCompany(await companies.update(id, input)); setEditing(false); }} /></Modal>
+    </>}
+    <Modal open={editing} onClose={() => setEditing(false)} title={individual ? ti("edit") : t("edit")} wide><CompanyForm company={company} onCancel={() => setEditing(false)} onSave={async (input) => { setCompany(await companies.update(id, input)); setEditing(false); }} /></Modal>
+    {!individual && <>
     {proxyMode && certificateView && <CompanyCertificateCard company={company} office={office} officeFailed={officeFailed} ownCertificates={certs} canManage={can("nfse.companies.manage") && can("nfse.certificates.manage")} onChanged={setCompany} onUploadOwn={() => setUploading(true)} />}
     {proxyMode && can("nfse.companies.manage") && <CompanySeriesCard key={company.dpsSeries} company={company} onChanged={setCompany} />}
     <DpsSequenceCard key={company.dpsSeries} companyId={id} canManage={can("nfse.companies.manage")} environment={company.environment} />
     {company.taxRegime === "MEI" && <MeiLimitCard companyId={id} canManage={can("nfse.companies.manage")} />}
     <AccountantPackageCard companyId={id} canManage={can("nfse.companies.manage")} environment={company.environment} />
+    </>}
     <Modal open={uploading} onClose={() => setUploading(false)} title={t("upload")}><CertificateUpload companyId={id} onUploaded={(cert) => { setCerts([cert]); setUploading(false); setRevision((value) => value + 1); reloadOffice(); }} /></Modal>
-    <Modal open={confirmation !== null} onClose={() => { if (!busy) setConfirmation(null); }} title={t("confirmTitle")}><p className="mb-5 text-sm text-text-3">{t(confirmation?.kind === "company" ? "confirmCompany" : confirmingShared ? "confirmDetach" : "confirmCertificate")}</p><Button variant="danger" loading={busy} onClick={remove}>{t("confirm")}</Button></Modal>
+    <Modal open={confirmation !== null} onClose={() => { if (!busy) setConfirmation(null); }} title={t("confirmTitle")}><p className="mb-5 text-sm text-text-3">{individual ? ti("confirmDelete") : t(confirmation?.kind === "company" ? "confirmCompany" : confirmingShared ? "confirmDetach" : "confirmCertificate")}</p><Button variant="danger" loading={busy} onClick={remove}>{t("confirm")}</Button></Modal>
   </div>;
 }

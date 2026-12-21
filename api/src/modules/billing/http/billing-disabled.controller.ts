@@ -1,5 +1,6 @@
 import { All, Controller, NotFoundException } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import { ASAAS_WEBHOOK_ONLY } from '@/shared/deployment-mode';
 import { PublicRoute } from '@/modules/auth/application/public-route.decorator';
 
 /**
@@ -7,7 +8,13 @@ import { PublicRoute } from '@/modules/auth/application/public-route.decorator';
  * (`DEPLOYMENT_MODE=self_hosted`), so those routes answer 404 `BILLING_DISABLED` instead of
  * the generic "not found" or, worse, a login prompt.
  */
-@Controller(['billing', 'credits', 'webhooks/stripe', 'webhooks/woovi'])
+@Controller([
+  'billing',
+  'credits',
+  'webhooks/stripe',
+  'webhooks/woovi',
+  ...(ASAAS_WEBHOOK_ONLY ? [] : ['webhooks/asaas']),
+])
 @PublicRoute()
 @ApiExcludeController()
 export class BillingDisabledController {

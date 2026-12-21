@@ -13,6 +13,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useAuth } from "@/lib/auth";
 import { apiErrorMessage, errorCodeKey, fieldIssues, mapIssues } from "@/lib/api-errors";
 import { ApiError, companies as companiesApi, invoices as invoicesApi, schedules as schedulesApi, type CreateScheduleInput } from "@/lib/api";
+import { IndividualLinks } from "@/components/dashboard/individual-links";
+import { businessIssuer } from "@/lib/issuer-kind";
 import { firstRecurringDate, todayInSaoPaulo } from "@/lib/recurrence";
 import type { ScheduleFrequency } from "@/lib/types";
 import { isValidCnpj, isValidCpf, maskCurrency, maskDigits, maskState, cleanTaxId, maskTaxId, parseCurrency } from "@/lib/masks";
@@ -64,6 +66,7 @@ export default function NewInvoicePage() {
   const locale = useLocale();
   const router = useRouter();
   const { fiscalEnvironment } = useAuth();
+  const [profiles, setProfiles] = useState<Company[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -160,7 +163,8 @@ export default function NewInvoicePage() {
       .list({ limit: 100 })
       .then((data) => {
         if (cancelled) return;
-        const list = data.items;
+        setProfiles(data.items.filter(item=>item.issuerKind === "pfae_rental" || item.issuerKind === "pfae_services"));
+        const list = data.items.filter(businessIssuer);
         setCompanies(list);
         setNextCursor(data.hasMore ? data.nextCursor : null);
         // Coming back to the form (e.g. after leaving to fix something) restores what was typed; a copy (?from=) starts fresh.
@@ -208,7 +212,8 @@ export default function NewInvoicePage() {
     setLoadingMore(true);
     try {
       const page = await companiesApi.list({ limit: 100, cursor: nextCursor });
-      setCompanies((previous) => [...previous, ...page.items]);
+      setProfiles(previous=>[...previous,...page.items.filter(item=>item.issuerKind === "pfae_rental" || item.issuerKind === "pfae_services")]);
+      setCompanies((previous) => [...previous, ...page.items.filter(businessIssuer)]);
       setNextCursor(page.hasMore ? page.nextCursor : null);
     } catch { setError(t("fields.companiesFailed")); }
     finally { setLoadingMore(false); }
@@ -402,9 +407,11 @@ export default function NewInvoicePage() {
   const [moreState, setMoreState] = useState<"auto" | "open" | "closed">("auto");
   const moreOpen = moreState === "open" || (moreState === "auto" && needsMore);
 
+  if (!loading && profiles.length && !companies.length && !nextCursor) return <IndividualLinks profiles={profiles} />;
   return (
     <div className="flex flex-col gap-7">
       <PageHeader title={t("newTitle")} subtitle={t("newSubtitle")} />
+      <IndividualLinks profiles={profiles} />
       {copiedFrom && <p role="status" className="banner banner-accent">{t("copyBanner", { name: copiedFrom })}</p>}
       {copyFailed && <p role="alert" className="banner banner-warn">{t("copyFailed")}</p>}
 

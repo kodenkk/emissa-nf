@@ -53,7 +53,7 @@ export function formatBRLPerNote(cents: number): string {
 function CycleToggle({ cycle, onChange }: { cycle: BillingCycle; onChange: (c: BillingCycle) => void }) {
   const t = useTranslations("Pricing");
   return (
-    <div role="radiogroup" aria-label={t("cycle.label")} className="mx-auto inline-flex rounded-full border border-white/10 p-1">
+    <div role="radiogroup" aria-label={t("cycle.label")} className="mx-auto inline-flex rounded-full border border-border p-1">
       {(["monthly", "annual"] as const).map((value) => (
         <button
           key={value}
@@ -64,7 +64,7 @@ function CycleToggle({ cycle, onChange }: { cycle: BillingCycle; onChange: (c: B
           onClick={() => onChange(value)}
           className={cn(
             "flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] transition-colors",
-            cycle === value ? "bg-accent text-[#0a0a0a]" : "text-text-2 hover:text-text"
+            cycle === value ? "bg-accent text-bg" : "text-text-2 hover:text-text"
           )}
         >
           {t(`cycle.${value}`)}
@@ -140,7 +140,7 @@ function FeaturedOption({
         {plan && BADGED_PLANS.has(plan.slug) && (
           <span className="whitespace-nowrap rounded-full border border-accent/60 px-2 py-0.5 font-mono text-[10px] font-semibold text-accent">{t(`plans.${plan.slug}.badge`)}</span>
         )}
-        {isCurrent && (<span className="shrink-0 whitespace-nowrap rounded-full bg-accent px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#0a0a0a]">
+        {isCurrent && (<span className="shrink-0 whitespace-nowrap rounded-full bg-accent px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-bg">
           {t("currentPlan")}
         </span>)}
       </div>
@@ -157,7 +157,7 @@ function FeaturedOption({
       {plan && cycle === "annual" && <p className="mt-1 text-[13px] text-text-3">{t("billedOnce", { total: formatBRL(chargeTotalCents(plan, cycle)) })}</p>}
 
       <div className="mt-6">
-        <div className="flex h-2 overflow-hidden rounded-full bg-white/[0.09]">
+        <div className="flex h-2 overflow-hidden rounded-full bg-track">
           <div className="h-full bg-accent" style={{ width: `${planPct}%` }} />
           <div className="h-full bg-warn/70" style={{ width: `${100 - planPct}%` }} />
         </div>
@@ -177,9 +177,9 @@ function FeaturedOption({
         </ul>
       </div>
 
-      {!plan && <p className="mt-8 border-t border-white/10 pt-6 text-[14px] text-text-2">{t("featured.avulsoCompanies")}</p>}
+      {!plan && <p className="mt-8 border-t border-border pt-6 text-[14px] text-text-2">{t("featured.avulsoCompanies")}</p>}
       {plan && (
-        <ul className="mt-8 grid gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-[14px] text-text-2 @lg:grid-cols-2">
+        <ul className="mt-8 grid gap-x-6 gap-y-2 border-t border-border pt-6 text-[14px] text-text-2 @lg:grid-cols-2">
           {INCLUDES.map((key) => (
             <li key={key} className="flex items-center gap-2.5">
               <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -202,9 +202,9 @@ function Ladder({ activeKey, cycle, currentSlug, onPick }: { activeKey: string; 
   const locale = useLocale();
   const nf = new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-US");
   const rowCls = (on: boolean) =>
-    cn("flex w-full items-center justify-between gap-4 rounded-[12px] border px-5 py-4 text-left transition-colors", on ? "border-accent/30 bg-white/[0.04]" : "border-transparent hover:bg-white/[0.03]");
+    cn("flex w-full items-center justify-between gap-4 rounded-[12px] border px-5 py-4 text-left transition-colors", on ? "border-accent/30 bg-surface-alt" : "border-transparent hover:bg-hover");
   return (
-    <div className="rounded-[16px] border border-white/10 p-4 @lg:p-6">
+    <div className="rounded-[16px] border border-border p-4 @lg:p-6">
       <p className="px-2 pb-3 font-mono text-[11px] tracking-[0.14em] text-text-3">{t("featured.allPlans")}</p>
       <div className="flex flex-col gap-1">
         <button type="button" data-plan="avulso" aria-current={activeKey === "avulso"} onClick={() => onPick(SLIDER_MIN)} className={rowCls(activeKey === "avulso")}>
@@ -236,10 +236,12 @@ function Ladder({ activeKey, cycle, currentSlug, onPick }: { activeKey: string; 
 }
 
 export function PlanPicker({
+  initialNotes,
   currentSlug,
   currentCycle,
   renderAction,
 }: {
+  initialNotes?: number;
   /** Plan the account is on today: the picker opens on it. */
   currentSlug?: string;
   /** Cycle that plan is paid on (defaults to the annual one when unknown). */
@@ -252,7 +254,7 @@ export function PlanPicker({
     // An account that already has a plan opens on it; everyone else on 100 notes, annual.
   const currentPlan = PLANS.find((p) => p.slug === currentSlug);
   const [cycle, setCycle] = useState<BillingCycle>(currentPlan ? (currentCycle ?? DEFAULT_CYCLE) : DEFAULT_CYCLE);
-  const [notes, setNotes] = useState(currentPlan ? currentPlan.credits : DEFAULT_NOTES);
+  const [notes, setNotes] = useState(initialNotes ?? currentPlan?.credits ?? DEFAULT_NOTES);
   const [draft, setDraft] = useState<string | null>(null);
   const zones = useMemo(() => buildZones(cycle), [cycle]);
   const result = recommendForNotes(notes, cycle)!;
@@ -291,7 +293,7 @@ export function PlanPicker({
             onBlur={() => setDraft(null)}
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
             style={{ width: `${Math.max(2, shown.length + 0.5)}ch` }}
-            className="border-b border-dashed border-white/15 bg-transparent text-center text-[56px] font-semibold leading-none tracking-[-0.045em] text-text tabular-nums transition-colors focus:border-accent focus:outline-none"
+            className="border-b border-dashed border-border-strong bg-transparent text-center text-[56px] font-semibold leading-none tracking-[-0.045em] text-text tabular-nums transition-colors focus:border-accent focus:outline-none"
           />
           <span className="text-[15px] text-text-3">{t("calculator.unit")}</span>
         </div>
@@ -303,7 +305,7 @@ export function PlanPicker({
               const r = thumbOffset(z.endPos);
               const filled = Math.min(Math.max((pos / 1000 - z.startPos) / (z.endPos - z.startPos), 0), 1);
               return (
-                <div key={zoneKey(z.slug)} data-zone={zoneKey(z.slug)} className="absolute top-0 h-full overflow-hidden rounded-full bg-white/[0.09]" style={{ left: l, width: `calc(${r} - ${l} - ${i + 1 < zones.length ? 3 : 0}px)` }}>
+                <div key={zoneKey(z.slug)} data-zone={zoneKey(z.slug)} className="absolute top-0 h-full overflow-hidden rounded-full bg-track" style={{ left: l, width: `calc(${r} - ${l} - ${i + 1 < zones.length ? 3 : 0}px)` }}>
                   <div className="h-full bg-accent" style={{ width: `${filled * 100}%` }} />
                 </div>
               );
@@ -321,7 +323,7 @@ export function PlanPicker({
               setDraft(null);
               setNotes(posToNotes(parseInt(e.target.value, 10)));
             }}
-            className="corvo-range relative w-full"
+            className="notapf-range relative w-full"
           />
           <div className="relative mt-4 hidden h-11 sm:block">
             {zones.map((z, i) => {
@@ -345,7 +347,7 @@ export function PlanPicker({
                 style={{ left: thumbOffset(m.pos) }}
                 className={cn("absolute top-[18px] flex flex-col gap-1 font-mono text-[10px] tabular-nums text-text-4", m.edge === "start" ? "items-start" : m.edge === "end" ? "-translate-x-full items-end" : "-translate-x-1/2 items-center")}
               >
-                <i className="block h-1.5 w-px bg-white/20" />
+                <i className="block h-1.5 w-px bg-border-strong" />
                 {m.label}
               </span>
             ))}

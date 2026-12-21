@@ -1,5 +1,6 @@
 import { Index as ManagedIndex } from 'typeorm';
 import type { MunicipalityAgreementAnswer } from '../domain/municipality-agreement';
+import type { IssuerKind } from '../domain/company';
 import {
   ForeignKey,
   Index,
@@ -13,6 +14,10 @@ import {
 } from 'typeorm';
 
 @Entity('nfse_companies')
+@Check(
+  'ck_company_issuer_kind',
+  "issuer_kind IN ('company','pfae_services','pfae_rental','prpf')",
+)
 @Unique('uq_nfse_companies_id_tenant', ['id', 'tenantId'])
 @ForeignKey('TenantOrmEntity', ['tenantId'], ['id'], {
   name: 'fk_nfse_companies_tenant',
@@ -77,6 +82,14 @@ export class CompanyOrmEntity {
 
   @Column({ name: 'legal_name', type: 'varchar', length: 200 })
   legalName!: string;
+
+  @Column({
+    name: 'issuer_kind',
+    type: 'varchar',
+    length: 16,
+    default: 'company',
+  })
+  issuerKind!: IssuerKind;
 
   @Column({ name: 'trade_name', type: 'varchar', length: 200, nullable: true })
   tradeName?: string;

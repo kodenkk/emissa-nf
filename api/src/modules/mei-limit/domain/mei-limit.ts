@@ -158,7 +158,7 @@ export function warningForNote(input: {
 
 /** The sentence that goes with the figures: what is not counted and why. */
 export const MEI_LIMIT_NOTE =
-  'NF-e and NFC-e issued outside Corvo are only counted if you type them in as revenue billed outside Corvo: the SEFAZ has no way to list the notes a company issued elsewhere.';
+  'NF-e and NFC-e issued outside NotaPF are only counted if you type them in as revenue billed outside NotaPF: the SEFAZ has no way to list the notes a company issued elsewhere.';
 
 /** `now` as the calendar year the limit is counted in (America/Sao_Paulo). */
 export function currentYear(now: Date = new Date()): number {

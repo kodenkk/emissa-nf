@@ -544,6 +544,32 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       'rejectBeforeProcessing',
     );
 
+  it('uses the individual calculation without a corporate profile or fallback DPS', async () => {
+    const invoice = createInvoice();
+    fakes.companies.findById.mockResolvedValue({
+      ...company,
+      issuerKind: 'pfae_services',
+    });
+    fakes.profiles.findEffective.mockResolvedValue(null);
+    const saved = fiscalSnapshot(invoice.id);
+    fakes.fiscalSnapshots.findByInvoiceId.mockResolvedValue({
+      ...saved,
+      result: {
+        ...saved.result,
+        taxRegime: 'OUTRO_REGIME',
+        applicability: {
+          ...saved.result.applicability,
+          strategy: 'pfae_services',
+        },
+      },
+    });
+    const payload = await callPayload(invoice);
+    expect(payload.preparedDps).toBeDefined();
+    expect(fakes.profiles.findEffective).not.toHaveBeenCalled();
+    fakes.fiscalSnapshots.findByInvoiceId.mockResolvedValue(null);
+    await expect(callPayload(invoice)).rejects.toThrow();
+  });
+
   it.each([
     ['restricted', '2'],
     [undefined, '1'],

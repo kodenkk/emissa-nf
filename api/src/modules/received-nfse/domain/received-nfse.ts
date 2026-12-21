@@ -1,3 +1,4 @@
+import { isDate } from 'node:util/types';
 import { parseNfseXml } from 'open-nfse';
 
 /** How the company appears on a note someone else issued. */
@@ -92,13 +93,13 @@ function amount(value: unknown): number | null {
 }
 
 function isoDateTime(value: unknown): string | null {
-  if (value instanceof Date)
+  if (isDate(value))
     return Number.isNaN(value.getTime()) ? null : value.toISOString();
   return text(value);
 }
 
 function isoDate(value: unknown): string | null {
-  if (value instanceof Date)
+  if (isDate(value))
     return Number.isNaN(value.getTime())
       ? null
       : value.toISOString().slice(0, 10);

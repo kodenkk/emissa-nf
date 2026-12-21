@@ -6,14 +6,14 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
-import { auth, ApiError, type MagicLinkChallenge, type OAuthProvider, type OAuthProviders } from "@/lib/api";
+import { auth, ApiError, type MagicLinkChallenge } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useCookieConsent } from "@/lib/consent";
 import { markPendingCompleteRegistration } from "@/lib/complete-registration";
 import { safeNextPath } from "@/lib/safe-next";
 import { cn } from "@/lib/utils";
 import { trackMeta } from "@/components/MetaPixel";
-import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { NotaPFWordmark } from "@/components/ui/notapf-logo";
 import { useApiErrorText } from "@/lib/use-api-error";
 
 const posthogConfigured = Boolean(
@@ -23,10 +23,10 @@ const posthogConfigured = Boolean(
 type Mode = "signup" | "login";
 type Step = "email" | "code";
 
-const PERK_KEYS = ["nfse", "multiCompany", "automation", "simpleApi"] as const;
+const PERK_KEYS = ["nfse", "multiCompany", "automation"] as const;
 
-const socialBtn =
-  "group relative flex items-center justify-center gap-2.5 w-full rounded-[10px] border border-white/[0.09] bg-white/[0.03] px-4 py-3 text-[14px] font-medium text-text transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:border-white/20 hover:bg-white/[0.06] active:scale-[0.99] cursor-pointer";
+const googleBtn =
+  "group relative flex items-center justify-center gap-2.5 w-full rounded-[10px] border border-border-strong bg-surface px-4 py-3 text-[14px] font-medium text-text transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:border-accent hover:bg-hover active:scale-[0.99] cursor-pointer";
 
 function ErrorBox({ message }: { message: string }) {
   return (
@@ -34,7 +34,7 @@ function ErrorBox({ message }: { message: string }) {
       role="alert"
       initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mb-4 flex w-full items-start gap-2.5 rounded-[10px] border border-[#3a2218] bg-[#1c1210] px-4 py-3"
+      className="mb-4 flex w-full items-start gap-2.5 rounded-[10px] border border-danger-border bg-danger-surface px-4 py-3"
     >
       <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-danger/20 text-[10px] font-bold text-danger">
         !
@@ -61,7 +61,7 @@ function LoginPageContent() {
     const code = searchParams.get("error");
     return code && OAUTH_ERRORS.has(code) ? t(`errors.${code}`) : "";
   });
-  const [providers, setProviders] = useState<OAuthProviders>({ google: false, github: false });
+  const [googleEnabled, setGoogleEnabled] = useState(false);
   const [loading, setLoading] = useState(false);
   const codeInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -82,14 +82,14 @@ function LoginPageContent() {
     return () => clearInterval(timer);
   }, []);
   useEffect(() => { if (isAuthenticated) router.replace(afterLogin); }, [isAuthenticated, router, afterLogin]);
-  // Social buttons only work when the server has the provider configured.
+  // Keep email available even if the provider check fails.
   useEffect(() => {
     let cancelled = false;
-    auth.oauthProviders().then((value) => { if (!cancelled) setProviders(value); }).catch(() => undefined);
+    auth.oauthProviders().then((value) => { if (!cancelled) setGoogleEnabled(value.google); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
-  const startSocial = (provider: OAuthProvider) => {
-    window.location.assign(auth.oauthStartUrl(provider, afterLogin === "/app" ? undefined : afterLogin));
+  const startGoogle = () => {
+    window.location.assign(auth.oauthStartUrl("google", afterLogin === "/app" ? undefined : afterLogin));
   };
   const showError = (cause: unknown) => {
     if (cause instanceof ApiError && cause.status === 429) {
@@ -154,9 +154,9 @@ function LoginPageContent() {
   const subtitle =
     step === "code"
       ? t("magicLink.codeSent", { email })
-      : mode === "signup"
-        ? t("signupSubtitle")
-        : t("loginSubtitle");
+      : googleEnabled
+        ? t("googleSubtitle")
+        : t(mode === "signup" ? "signupSubtitle" : "loginSubtitle");
 
   return (
     <div className="grid min-h-screen grid-cols-1 bg-bg font-sans text-text lg:grid-cols-[1fr_480px]">
@@ -168,7 +168,7 @@ function LoginPageContent() {
           className="pointer-events-none absolute inset-0 opacity-60"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
+              "linear-gradient(rgba(19,81,180,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(19,81,180,0.035) 1px, transparent 1px)",
             backgroundSize: "44px 44px",
             maskImage: "radial-gradient(ellipse 60% 55% at 50% 42%, black, transparent 75%)",
             WebkitMaskImage: "radial-gradient(ellipse 60% 55% at 50% 42%, black, transparent 75%)",
@@ -177,13 +177,13 @@ function LoginPageContent() {
 
         <div className="relative flex w-full max-w-[400px] flex-col items-center">
           <Link href="/" aria-label={tCommon("brand")} className="mb-9 transition-opacity hover:opacity-80">
-            <CorvoWordmark size={17} variant="green" />
+            <NotaPFWordmark width={144} />
           </Link>
 
-          <div className="w-full rounded-2xl border border-white/[0.07] bg-[#0c0c0c] p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+          <div className="w-full rounded-2xl border border-border bg-surface p-6 shadow-[0_8px_32px_rgba(7,29,65,0.09)] sm:p-8">
             {/* Mode switch */}
             {step === "email" && (
-              <div className="relative mb-7 grid grid-cols-2 rounded-full border border-white/[0.07] bg-[#101010] p-1">
+              <div className="relative mb-7 grid grid-cols-2 rounded-full border border-border bg-surface-alt p-1">
                 {(["signup", "login"] as const).map((m) => (
                   <button
                     key={m}
@@ -192,14 +192,14 @@ function LoginPageContent() {
                     disabled={loading}
                     className={cn(
                       "relative rounded-full py-2 text-[13px] font-medium transition-colors cursor-pointer",
-                      mode === m ? "text-text" : "text-text-3 hover:text-text-2"
+                      mode === m ? "text-white" : "text-text-3 hover:text-text-2"
                     )}
                   >
                     {mode === m && (
                       <motion.span
                         layoutId="auth-mode"
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-[#1d1d1d] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                        className="absolute inset-0 rounded-full bg-accent"
                       />
                     )}
                     <span className="relative">
@@ -227,46 +227,30 @@ function LoginPageContent() {
 
                 {step === "email" && (
                   <>
-                    {/* Social buttons */}
-                    <div className="mb-6 flex w-full flex-col gap-2.5">
-                      <button
-                        type="button"
-                        disabled={!providers.google}
-                        title={providers.google ? undefined : t("socialUnavailable")}
-                        onClick={() => startSocial("google")}
-                        className={cn(socialBtn, !providers.google && "opacity-40 cursor-not-allowed")}
-                      >
-                        <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden>
-                          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
-                          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-                          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-                        </svg>
-                        {mode === "signup" ? t("signUpWithGoogle") : t("signInWithGoogle")}
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={!providers.github}
-                        title={providers.github ? undefined : t("socialUnavailable")}
-                        onClick={() => startSocial("github")}
-                        className={cn(socialBtn, !providers.github && "opacity-40 cursor-not-allowed")}
-                      >
-                        <svg className="h-4 w-4 fill-text" viewBox="0 0 24 24" aria-hidden>
-                          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                        </svg>
-                        {mode === "signup" ? t("signUpWithGitHub") : t("signInWithGitHub")}
-                      </button>
-                    </div>
-
-                    {/* Divider */}
-                    <div className="mb-6 flex w-full items-center gap-4">
-                      <div className="h-px flex-1 bg-white/[0.07]" />
-                      <span className="font-mono text-[11px] tracking-wide text-text-5">
-                        {tCommon("or")}
-                      </span>
-                      <div className="h-px flex-1 bg-white/[0.07]" />
-                    </div>
+                    {googleEnabled && (
+                      <div className="mb-6 flex w-full flex-col gap-2.5">
+                        <button
+                          type="button"
+                          onClick={startGoogle}
+                          className={googleBtn}
+                        >
+                          <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden>
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+                          </svg>
+                          {mode === "signup" ? t("signUpWithGoogle") : t("signInWithGoogle")}
+                        </button>
+                        <div className="mt-3.5 flex items-center gap-4">
+                          <div className="h-px flex-1 bg-border" />
+                          <span className="font-mono text-[11px] tracking-wide text-text-5">
+                            {tCommon("or")}
+                          </span>
+                          <div className="h-px flex-1 bg-border" />
+                        </div>
+                      </div>
+                    )}
 
                     <input
                       type="email"
@@ -281,7 +265,7 @@ function LoginPageContent() {
                           handleSendCode();
                         }
                       }}
-                      className="mb-4 w-full rounded-[10px] border border-white/[0.09] bg-[#101010] px-4 py-3 text-[14.5px] text-text outline-none transition-[border-color,box-shadow,background-color] placeholder:text-text-5 focus:border-accent/60 focus:shadow-[0_0_0_4px_rgba(52,211,153,0.08)]"
+                      className="mb-4 w-full rounded-[10px] border border-border-strong bg-surface px-4 py-3 text-[14.5px] text-text outline-none transition-[border-color,box-shadow,background-color] placeholder:text-text-5 focus:border-accent/60 focus:shadow-[0_0_0_4px_rgba(19,81,180,0.12)]"
                     />
 
                     {error && <ErrorBox message={error} />}
@@ -290,7 +274,7 @@ function LoginPageContent() {
                       type="button"
                       onClick={handleSendCode}
                       disabled={loading || !email.trim() || waitSeconds > 0}
-                      className="w-full cursor-pointer rounded-[10px] bg-[#ededec] p-3 text-center text-[14.5px] font-medium text-[#0a0a0a] shadow-[inset_0_-1px_0_rgba(0,0,0,0.15)] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="w-full cursor-pointer rounded-[10px] bg-accent p-3 text-center text-[14.5px] font-medium text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.15)] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {loading ? t("magicLink.sending") : t("magicLink.sendCode")}
                     </button>
@@ -312,12 +296,12 @@ function LoginPageContent() {
                             <div
                               key={i}
                               className={cn(
-                                "flex h-14 items-center justify-center rounded-[10px] border bg-[#101010] font-mono text-[22px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow]",
+                                "flex h-14 items-center justify-center rounded-[10px] border bg-surface font-mono text-[22px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow]",
                                 current
-                                  ? "border-accent/70 shadow-[0_0_0_4px_rgba(52,211,153,0.08)]"
+                                  ? "border-accent/70 shadow-[0_0_0_4px_rgba(19,81,180,0.12)]"
                                   : filled
-                                    ? "border-white/20"
-                                    : "border-white/[0.09]"
+                                    ? "border-accent"
+                                    : "border-border-strong"
                               )}
                             >
                               {code[i] ?? (
@@ -351,7 +335,7 @@ function LoginPageContent() {
                       type="button"
                       onClick={() => void handleVerifyCode()}
                       disabled={loading || code.length !== 6 || expired || cookieIssued}
-                      className="mb-4 w-full cursor-pointer rounded-[10px] bg-[#ededec] p-3 text-center text-[14.5px] font-medium text-[#0a0a0a] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="mb-4 w-full cursor-pointer rounded-[10px] bg-accent p-3 text-center text-[14.5px] font-medium text-white transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {loading ? t("magicLink.sending") : t("magicLink.verifyCode")}
                     </button>
@@ -397,12 +381,12 @@ function LoginPageContent() {
       </div>
 
       {/* Right column -- value panel */}
-      <div className="relative hidden flex-col justify-center gap-8 overflow-hidden border-l border-border bg-surface-alt p-12 lg:flex">
+      <div className="relative hidden flex-col justify-center gap-8 overflow-hidden border-l border-border bg-accent-surface p-12 lg:flex">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-50"
           style={{
-            backgroundImage: "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(rgba(19,81,180,0.14) 1px, transparent 1px)",
             backgroundSize: "20px 20px",
             maskImage: "linear-gradient(to bottom, black, transparent 60%)",
             WebkitMaskImage: "linear-gradient(to bottom, black, transparent 60%)",
@@ -443,28 +427,6 @@ function LoginPageContent() {
                 </div>
               </motion.div>
             ))}
-          </div>
-
-          {/* Code snippet */}
-          <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#0d0d0d]">
-            <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5">
-              <span className="h-2 w-2 rounded-full bg-accent" />
-              <span className="font-mono text-[10px] tracking-[0.12em] text-text-4">
-                {t("afterSignup")}
-              </span>
-            </div>
-            <div className="px-4 py-3.5 font-mono text-[12px] leading-[1.85]">
-              <div>
-                <span className="text-text-2">CORVO_API_KEY=</span>
-                <span className="text-[#8fd6a0]">&lt;sua-chave-de-integração&gt;</span>
-              </div>
-              <div className="mt-1.5 text-text-3">
-                <span className="text-text">curl</span> -X POST api.corvo.tech/v1/invoices \
-              </div>
-              <div className="pl-4 text-text-3">
-                -H <span className="text-[#8fd6a0]">&quot;x-api-key: $CORVO_API_KEY&quot;</span>
-              </div>
-            </div>
           </div>
 
           <p className="text-[13px] leading-relaxed text-text-4">{t("footerNote")}</p>

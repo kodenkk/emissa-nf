@@ -26,6 +26,9 @@ export interface NfeRecipientInput {
 }
 
 export interface NfeItemTaxInput {
+  regularIndividual?: boolean;
+  classCode?: string;
+  icmsRate?: number;
   origin?: number;
   csosn?: string;
   pisCst?: string;

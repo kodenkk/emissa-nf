@@ -1,4 +1,5 @@
 import type { InvoiceOriginKind } from "@/lib/invoice-origin";
+import { productionOnly } from "./fiscal-mode";
 import type { ProductFavorite, ProductFavoriteInput, CustomerPatch, ServiceFavorite, ServiceFavoriteInput, ForeignCustomer, SavedCustomer, CustomerRegistryInfo, ImportJob, ImportRow, ImportStart, ImportStatus, InvoiceSchedule, ScheduleFrequency, ScheduleRun, PaymentRecord, PixSubscription, ApiKey, ApiKeyCreated, CreditBalance, CreditTransaction, PlanSlug, Company, Certificate, Invoice, InvoiceStatus, CancellationReasonCode, InvoiceEvent, BillingPlan, BillingUsage, CreateCompanyInput, CompanyFormInput, InvoiceCalculation, CompanyFiscalProfile, FiscalProfileInput, CompanyServiceTaxProfile, ServiceTaxProfileInput, UpdateCompanyInput, CreateInvoiceInput, PlanQuote, WebhookEndpoint, WebhookDelivery, WebhookDeliveriesQuery, WebhookEvent, DeliveryStats } from "./types";
 import type { AuditActorFilter, AuditEvent } from "./audit";
 import type { NfeCreateInput } from "./nfe";
@@ -51,11 +52,12 @@ export function isCompanyLimitError(cause: unknown): boolean {
 export type FiscalEnvironment = "test" | "live";
 const FISCAL_ENV_KEY = "corvo_fiscal_environment";
 export function getFiscalEnvironment(): FiscalEnvironment {
+  if (productionOnly) return "live";
   if (typeof window === "undefined") return "test";
   return (localStorage.getItem(FISCAL_ENV_KEY) as FiscalEnvironment) ?? "test";
 }
 export function setFiscalEnvironment(env: FiscalEnvironment): void {
-  if (typeof window === "undefined") return;
+  if (productionOnly || typeof window === "undefined") return;
   localStorage.setItem(FISCAL_ENV_KEY, env);
   // Notify other tabs
   try { window.dispatchEvent(new StorageEvent("storage", { key: FISCAL_ENV_KEY, newValue: env })); } catch {}
@@ -178,6 +180,7 @@ export const credits = {
 export const plans = { list: async (cycle: "monthly" | "annual" = "monthly", params: PageParams = {}) => toPage(await request<ListBody<PlanQuote>>(`/plans${query({ cycle, ...params })}`)) };
 /** Public registry data of a CNPJ (same shape the API returns), used to pre-fill forms. */
 export interface CnpjProfile {
+  legalNatureCode?: string;
   legalName: string; tradeName: string;
   address: { zip: string; street: string; number: string; complement: string; district: string; city: string; state: string };
   municipalityCode: string | null; simples: boolean | null; mei: boolean | null; active: boolean; situation: string;
@@ -217,7 +220,7 @@ export const companies = {
   setDpsSequence: async (id: string, lastNumber: number) => unwrap(await request<Envelope<DpsSequence>>(`/companies/${idPath(id)}/dps-sequence`, json({ lastNumber }, "PUT"))),
   list: async (params: PageParams & { proxyStatus?: "problem" } = {}, signal?: AbortSignal): Promise<Page<Company>> => { const page = toPage(await request<ListBody<CompanyWire>>(`/companies${query(params)}`, { signal })); return { ...page, items: page.items.map(adaptCompany) }; },
   get: async (id: string, signal?: AbortSignal) => adaptCompany(unwrap(await request<Envelope<CompanyWire>>(`/companies/${idPath(id)}`, { signal }))),
-  create: async (data: CompanyFormInput & Pick<CreateCompanyInput, "taxId" | "taxRegime">) => adaptCompany(unwrap(await request<Envelope<CompanyWire>>("/companies", json(data)))),
+  create: async (data: CompanyFormInput & Pick<CreateCompanyInput, "taxId">) => adaptCompany(unwrap(await request<Envelope<CompanyWire>>("/companies", json(data)))),
   update: async (id: string, data: UpdateCompanyInput) => adaptCompany(unwrap(await request<Envelope<CompanyWire>>(`/companies/${idPath(id)}`, json(data, "PATCH")))),
   delete: async (id: string) => (await request<Envelope<null>>(`/companies/${idPath(id)}`, { method: "DELETE" })).data,
 };
@@ -329,7 +332,14 @@ export function adaptBilling(wire: BillingWire): BillingPlan {
   const u = wire.usage;
   return { slug: wire.plan.slug, name: wire.plan.name, monthlyPriceCents: wire.plan.monthly_price_cents, subscription: { status: wire.subscription?.status ?? "none", paidUntil: wire.subscription?.paid_until ?? null, cancelAtPeriodEnd: wire.subscription?.cancel_at_period_end ?? false, scheduledPlan: wire.subscription?.scheduled_plan ?? null, blocked: wire.subscription?.blocked ?? false, pixSubscription: wire.subscription?.pix_subscription ?? null, stripePortalAvailable: wire.subscription?.stripe_portal_available ?? false, stripeSubscription: wire.subscription?.stripe_subscription ?? false }, usage: { creditsUsed: u.credits_used, creditsReserved: u.credits_reserved, creditsRemaining: u.credits_remaining, monthlyAllowance: u.monthly_allowance, dailyUsage: u.daily_usage, dailyLimit: u.daily_limit, activeCompanies: u.active_companies, maxActiveCompanies: u.max_active_companies, periodStart: u.period_start ?? "", periodEnd: u.period_end ?? "", avulsoBalance: u.avulso_balance ?? 0 } };
 }
+export type AsaasOffer = { enabled: false; legacy: boolean } | {
+  enabled: true; sandbox: boolean; legacy: boolean; notes: number; amount: number;
+  status: "available" | "pending" | "active" | "blocked";
+};
 export const billing = {
+  asaas: async (signal?: AbortSignal) => unwrap(await request<Envelope<AsaasOffer>>("/billing/asaas", { signal })),
+  subscribeAsaas: async (key: string) => unwrap(await request<Envelope<{ url: string }>>("/billing/asaas/checkout", { ...json({}), headers: { "idempotency-key": key } })),
+  cancelAsaas: async () => unwrap(await request<Envelope<{ cancelled: boolean }>>("/billing/asaas/cancel", json({}))),
   plan: async (signal?: AbortSignal) => adaptBilling(unwrap(await request<Envelope<BillingWire>>("/billing/plan", { signal }))),
   usage: async () => unwrap(await request<Envelope<BillingUsage>>("/billing/usage")),
   plans: plans.list,
@@ -343,7 +353,7 @@ export const billing = {
     return unwrap(await request<Envelope<PurchaseResult>>("/billing/checkout", { ...json(body), headers: { "idempotency-key": idempotencyKey } }));
   },
   payments: async (signal?: AbortSignal): Promise<PaymentRecord[]> => {
-    const rows = unwrap(await request<Envelope<Array<{ id: string; kind: "plan" | "avulso"; plan_slug: string | null; cycle: "monthly" | "annual" | null; units: number | null; amount_cents: number; provider: "woovi" | "stripe"; paid_at: string | null }>>>("/billing/payments", { signal }));
+    const rows = unwrap(await request<Envelope<Array<{ id: string; kind: "plan" | "avulso"; plan_slug: string | null; cycle: "monthly" | "annual" | null; units: number | null; amount_cents: number; provider: "woovi" | "stripe" | "asaas"; paid_at: string | null }>>>("/billing/payments", { signal }));
     return rows.map((r) => ({ id: r.id, kind: r.kind, planSlug: r.plan_slug, cycle: r.cycle, units: r.units, amountCents: r.amount_cents, provider: r.provider, paidAt: r.paid_at }));
   },
   /** How one Pix payment stands (the screen asks this while the QR is open). */

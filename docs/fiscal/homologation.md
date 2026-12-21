@@ -1,7 +1,7 @@
 # Homologação — Calculadora RTC (IBS/CBS)
 
 Registro das versões da Calculadora RTC (Calculadora de Tributos do IBS/CBS,
-`deploy/Dockerfile.rtc`) homologadas contra o contrato da Corvo
+`deploy/Dockerfile.rtc`) homologadas contra o contrato da NotaPF
 (`docs/fiscal/rtc/README.md` + fixtures).
 
 ## Versões homologadas
@@ -24,7 +24,7 @@ subir a versão nova.
 | --- | --- | --- | --- |
 | 2026-10-15 | `OpenNfseProvider` com `preparedDps` (open-nfse `0.11.0`) | `yarn jest --config ./test/jest-fiscal.json test/fiscal-dps-emission` — SDK nativo, `MockAgent` no lugar da Sefin, `NfseClientFake`, Postgres local | PASS (9/9): assina em `dryRun` sem transmitir; timeout deixa resultado indeterminado e o `issue` seguinte consulta o status antes de reenviar (mesmo `infDPS.Id`, mesma assinatura); `Retry-After` do 429 é respeitado; rejeição permanente devolve a mensagem da Sefin; DPS inválida no XSD falha antes de transmitir; conciliação do XML autorizado contra o snapshot |
 
-**Este teste automatizado NÃO é homologação na Sefin.** O transporte é simulado. As notas de teste da API (`corvo_test_`, `NFSE_TEST_PROVIDER=sefin`) são emitidas de verdade na Produção Restrita, mas sem roteiro registrado aqui.
+**Este teste automatizado NÃO é homologação na Sefin.** O transporte é simulado. As notas de teste da API (`emissa_test_`, `NFSE_TEST_PROVIDER=sefin`) são emitidas de verdade na Produção Restrita, mas sem roteiro registrado aqui.
 
 ## Produção Restrita da Sefin
 

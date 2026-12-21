@@ -2,6 +2,7 @@ import { SeverityNumber } from "@opentelemetry/api-logs";
 import { isIP } from "node:net";
 import { after, NextRequest, NextResponse } from "next/server";
 import { proxyRoutes } from "@/lib/proxy-routes";
+import { productionOnly } from "@/lib/fiscal-mode";
 import { loggerProvider, posthogConfigured, posthogLog } from "@/instrumentation";
 
 // Session plus the short-lived social sign-in state cookie.
@@ -74,9 +75,12 @@ async function limitedBody(request: NextRequest, limit: number) {
 /** A certificate is tiny, a spreadsheet may reach 10 MB (plus the multipart envelope); everything else is JSON. */
 /** The company batch looks up up to 100 CNPJs one after the other, so it gets more time than the other calls. */
 function timeoutMs(route: string): number {
+  // A live connection checks both mTLS authentication and powers of attorney.
+  if (/^companies\/[^/]+\/integra-contador(?:\/[0-9a-f-]{36}\/check)?$/.test(route)) return 60_000;
   return route === "companies/batch" ? 120_000 : 30_000;
 }
 function bodyLimit(route: string): number {
+  if (route === "questionnaire") return 2048;
   if (/\/certificates$/.test(route)) return 64 * 1024;
   return route === "imports" ? 10 * 1024 * 1024 + 64 * 1024 : 1024 * 1024;
 }
@@ -92,7 +96,10 @@ async function proxyRequest(request: NextRequest, context: { params: Promise<{ p
   const route = path.slice(1).join("/");
   if (!proxyRoutes.some(([pattern, methods]) => pattern.test(route) && methods.includes(request.method))) return routeUnavailable(route, request.method);
   const development = process.env.NODE_ENV !== "production";
-  const appOrigin = process.env.APP_ORIGIN ?? (development ? "http://localhost:4000" : undefined);
+  // Next normalizes 127.0.0.1 to localhost. Preserve the browser's loopback host in local previews.
+  const host = request.headers.get("host") ?? request.nextUrl.host;
+  const localPreview = development && route === "questionnaire" && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+  const appOrigin = localPreview ? request.nextUrl.protocol + "//" + host : process.env.APP_ORIGIN ?? (development ? "http://localhost:4000" : undefined);
   if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
     if (!appOrigin || request.headers.get("origin") !== appOrigin || (request.headers.get("sec-fetch-site") && request.headers.get("sec-fetch-site") !== "same-origin")) return failure(403, "Invalid request origin");
   }
@@ -104,6 +111,14 @@ async function proxyRequest(request: NextRequest, context: { params: Promise<{ p
     if (!["http:", "https:"].includes(backend.protocol) || backend.username || backend.password || backend.pathname !== "/" || backend.search || backend.hash) return failure(503, "API configuration invalid");
   } catch { return failure(503, "API configuration invalid"); }
   const target = new URL(`/v1/${route}`, backend); target.search = request.nextUrl.search;
+  // Never upgrade a stale sandbox request into an actual fiscal operation.
+  if (productionOnly) {
+    const selected = request.headers.get("x-corvo-environment");
+    const unscoped = /^(?:auth\/(?!api-keys)|health\/|questionnaire$|email-preferences\/)/.test(route);
+    if ((!unscoped && selected !== "live") || target.searchParams.getAll("environment").some(value => value !== "live")) {
+      return failure(403, "Production environment required. Reload the dashboard.");
+    }
+  }
   const headers = new Headers();
   for (const name of ["accept", "content-type", "origin", "sec-fetch-site", "x-csrf-token", "idempotency-key", "x-corvo-environment"]) {
     const value = request.headers.get(name); if (value) headers.set(name, value);
@@ -113,10 +128,17 @@ async function proxyRequest(request: NextRequest, context: { params: Promise<{ p
   if (proxySecret && clientIp) { headers.set("x-corvo-proxy-secret", proxySecret); headers.set("x-corvo-client-ip", clientIp); }
   // Restrict credentials to session cookies; never proxy Bearer or integration keys.
   const cookie = request.headers.get("cookie")?.split(";").filter((entry) => sessionNames.has(entry.trim().split("=", 1)[0])).map((entry) => entry.trim()).join("; ");
-  if (cookie) headers.set("cookie", cookie);
+  if (cookie && route !== "questionnaire") headers.set("cookie", cookie);
   try {
     const mutation = !["GET", "HEAD"].includes(request.method);
     const body = mutation ? await limitedBody(request, bodyLimit(route)) : undefined;
+    if (productionOnly && request.method === "POST" && ["auth/api-keys", "integrations/connections", "mcp/consent"].includes(route)) {
+      let payload;
+      try { payload = JSON.parse(new TextDecoder().decode(body)); }
+      catch { return failure(400, "Invalid JSON"); }
+      const denying = route === "mcp/consent" && payload?.decision === "deny";
+      if (!denying && payload?.environment !== "live") return failure(403, "Production environment required.");
+    }
     const upstream = await fetch(target, { method: request.method, headers, body, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(timeoutMs(route)) });
     logProxyOutcome(route, request.method, upstream.status, "completed");
     const responseHeaders = new Headers({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });

@@ -15,12 +15,20 @@ function cleanName(value: string): string {
 
 export type CompanyEnvironment = ExecutionEnvironment;
 export type CompanyStatus = 'pending_setup' | 'ready' | 'blocked';
+export const ISSUER_KINDS = [
+  'company',
+  'pfae_services',
+  'pfae_rental',
+  'prpf',
+] as const;
+export type IssuerKind = (typeof ISSUER_KINDS)[number];
 export type TaxRegime =
   'MEI' | 'Simples Nacional' | 'Lucro Presumido' | 'Lucro Real';
 
 // ─── Props ──────────────────────────────────────────────────────────────────
 
 export interface CompanyProps {
+  issuerKind?: IssuerKind;
   id: string;
   tenantId: string;
   legalName: string;
@@ -76,11 +84,12 @@ export interface CompanyRegimeInput {
 export type ProxyStatus = 'unknown' | 'ok' | 'problem';
 
 export type CreateCompanyInput = {
+  issuerKind?: IssuerKind;
   /** Series of the DPS numbering; defaults to '1'. */
   dpsSeries?: string;
   legalName: string;
   taxId: string;
-  taxRegime: TaxRegime;
+  taxRegime?: TaxRegime;
   tradeName?: string;
   municipalReg?: string;
   sendMunicipalReg?: boolean;
@@ -149,6 +158,7 @@ export class Company {
     const normalizedTaxId = normalizeTaxID(input.taxId) ?? input.taxId.trim();
     return new Company({
       id: randomUUID(),
+      issuerKind: input.issuerKind ?? 'company',
       tenantId,
       legalName: cleanName(input.legalName),
       tradeName:
@@ -195,6 +205,10 @@ export class Company {
 
   get legalName(): string {
     return this.props.legalName;
+  }
+
+  get issuerKind(): IssuerKind {
+    return this.props.issuerKind ?? 'company';
   }
 
   get tradeName(): string | undefined {

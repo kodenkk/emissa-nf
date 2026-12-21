@@ -123,6 +123,28 @@ export class CompanyDomainService {
     const issues: FiscalIssue[] = [];
 
     this.validateFiscalDefaults(input, issues, true);
+    if ((input.issuerKind ?? 'company') !== 'company') {
+      if (
+        input.taxRegime !== undefined ||
+        input.simpleNational ||
+        input.simplesRate != null ||
+        input.simplesIssRate != null ||
+        input.specialRegime != null
+      ) {
+        issues.push({
+          field: 'taxRegime',
+          code: 'invalid',
+          message:
+            'An individual registration cannot declare a company tax regime or Simples rates',
+        });
+      }
+    } else if (!input.taxRegime) {
+      issues.push({
+        field: 'taxRegime',
+        code: 'required',
+        message: 'A company requires a tax regime',
+      });
+    }
     // The Simples Nacional rate is asked at registration; a MEI has none (ignored if sent).
     const simples = input.taxRegime === 'Simples Nacional';
     if (simples && !input.simplesRate?.trim())

@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import { PUBLISHED_DOC_SLUGS } from "./lib/docs/slugs";
 import { SITE_URL } from "./lib/seo";
+import { activityLinks } from "./lib/activity-links";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -55,6 +56,7 @@ const RETIRED_DOC_SLUGS: Record<string, string> = {
 };
 
 const publicPaths = new Set([
+  ...activityLinks.map(({ slug }) => "/" + slug),
   "/",
   "/login",
   "/app",
@@ -65,6 +67,9 @@ const publicPaths = new Set([
   "/api-docs",
   "/brand",
   "/dpa",
+  "/questionario",
+  "/plano-emissao",
+  "/empresas",
   "/integrations",
   "/nf-e",
   "/nfc-e",
@@ -114,7 +119,7 @@ const isPublicPath = (logicalPath: string) =>
 const stripTrailingSlash = (pathname: string) =>
   pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 
-/** A page we actually serve (after locale redirect), so a slash or apex hit can move there in one hop. */
+/** A page we actually serve (after locale redirect), so a slash or www alias hit can move there in one hop. */
 const servesContent = (pathname: string) => {
   if (pathname === "/" || pathname === "/v1" || pathname.startsWith("/v1/")) return false;
   const logical = pathname.replace(/^\/(en|pt)(\/|$)/, "/") || "/";
@@ -136,15 +141,15 @@ const gone = () =>
   new NextResponse("Gone", { status: 410, headers: { "content-type": "text/plain; charset=utf-8" } });
 
 /**
- * One hop to `pathname` on the request host. An apex request is sent to SITE_URL in the same
- * response, so we never 301 to `https://corvo.tech/...` and then again to www.
- * Query string is kept (canonical tags already omit it). The apex host is not a canonical.
+ * One hop to `pathname` on the request host. An www alias request is sent to SITE_URL in the same
+ * response, so we never 301 to `https://www.emissa.kodenk.com.br/...` and then again to the canonical host.
+ * Query string is kept (canonical tags already omit it). The www alias host is not a canonical.
  */
-function redirectTo(request: NextRequest, pathname: string, status: 301 | 308) {
+function redirectTo(request: NextRequest, pathname: string, status: 301 | 307 | 308) {
   const target = new URL(request.url);
   target.pathname = pathname;
   target.hash = "";
-  if (target.hostname === "corvo.tech") {
+  if (target.hostname === "www.emissa.kodenk.com.br") {
     const canonical = new URL(SITE_URL);
     target.protocol = canonical.protocol;
     target.hostname = canonical.hostname;
@@ -156,13 +161,13 @@ function redirectTo(request: NextRequest, pathname: string, status: 301 | 308) {
   return NextResponse.redirect(target, status);
 }
 
-/** Rewrites a redirect Location that next-intl built on the apex host. */
-function retargetApex(request: NextRequest, response: NextResponse) {
-  if (request.nextUrl.hostname !== "corvo.tech") return response;
+/** Rewrites a redirect Location that next-intl built on the www alias host. */
+function retargetAlias(request: NextRequest, response: NextResponse) {
+  if (request.nextUrl.hostname !== "www.emissa.kodenk.com.br") return response;
   const location = response.headers.get("location");
   if (!location) return response;
   const target = new URL(location, request.url);
-  if (target.hostname !== "corvo.tech") return response;
+  if (target.hostname !== "www.emissa.kodenk.com.br") return response;
   const canonical = new URL(SITE_URL);
   target.protocol = canonical.protocol;
   target.hostname = canonical.hostname;
@@ -174,16 +179,31 @@ function retargetApex(request: NextRequest, response: NextResponse) {
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const bare = stripTrailingSlash(pathname);
-  const onApex = request.nextUrl.hostname === "corvo.tech";
+  const onAlias = request.nextUrl.hostname === "www.emissa.kodenk.com.br";
 
   if (GONE_PATHS.has(bare)) return gone();
+
+  // The individual CNPJ landing is only available in Portuguese.
+  if (bare === "/en/questionario" || bare === "/questionario") return redirectTo(request, "/pt/questionario", 308);
+  if (bare === "/en/plano-emissao" || bare === "/plano-emissao") return redirectTo(request, "/pt/plano-emissao", 308);
+  const guide = activityLinks.find(({ slug }) => bare === "/" + slug || bare === "/en/" + slug);
+  if (guide) return redirectTo(request, "/pt/" + guide.slug, 308);
+  if (bare === "/en") return redirectTo(request, "/pt", 308);
+  if (pathname === "/") {
+    if (isBot(request.headers.get("user-agent"))) return redirectTo(request, "/pt", 308);
+    const response = redirectTo(request, "/pt", 307);
+    if (!request.cookies.has("NEXT_LOCALE")) {
+      response.cookies.set("NEXT_LOCALE", "pt", { path: "/", sameSite: "lax" });
+    }
+    return response;
+  }
 
   const cookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
   const pathLocale = bare.match(/^\/(en|pt)/)?.[1];
   const locale = resolveLocale(pathLocale || cookieLocale);
 
   const send = (target: string, status: 301 | 308) => {
-    if (target === pathname && !onApex) return null;
+    if (target === pathname && !onAlias) return null;
     return redirectTo(request, target, status);
   };
 
@@ -225,21 +245,21 @@ export function proxy(request: NextRequest) {
   const blogMatch = bare.match(/^(?:\/en)?(\/blog(?:\/.*)?)$/);
   if (blogMatch) return redirectTo(request, `/pt${blogMatch[1]}`, 301);
 
-  // Leftover trailing slash (/terms/ is already handled above). One hop, including to www.
+  // Leftover trailing slash (/terms/ is already handled above). One hop, including the host change.
   if (bare !== pathname) {
     if (!servesContent(bare)) return notFound(request, locale);
     return redirectTo(request, bare, 301);
   }
 
-  // Apex request for a URL we serve: 301 straight to www. Cloudflare already does this on the
-  // public edge; this covers a request that still reaches the app, without pointing canonicals at the apex.
-  if (onApex && servesContent(bare)) return redirectTo(request, bare, 301);
+  // Alias request for a URL we serve: 301 to the canonical domain. Cloudflare already does this on the
+  // public edge; this covers a request that still reaches the app, without pointing canonicals at the www alias.
+  if (onAlias && servesContent(bare)) return redirectTo(request, bare, 301);
 
   // Skip i18n routing for paths outside [locale] (e.g., /login, /api)
   const hasLocalePrefix = /^\/(en|pt)(\/|$)/.test(pathname);
   const isNonLocalePath = !hasLocalePrefix && pathname !== "/";
 
-  // The public API lives on api.corvo.tech; /v1/* on the site is a plain 404, not a redirect to home.
+  // The public API lives on emissa-api.kodenk.com.br; /v1/* on the site is a plain 404, not a redirect to home.
   if (pathname === "/v1" || pathname.startsWith("/v1/")) {
     return notFound(request, locale);
   }
@@ -256,12 +276,6 @@ export function proxy(request: NextRequest) {
     return notFound(request, locale);
   }
 
-  // Crawlers have no language to detect: the root goes to the default locale with one permanent hop.
-  if (pathname === "/" && isBot(request.headers.get("user-agent"))) {
-    return redirectTo(request, `/${routing.defaultLocale}`, 308);
-  }
-
-  // i18n routing for locale-prefixed paths and root. "/" stays a 307 so Accept-Language is not cached.
   const response = handleI18nRouting(request);
   if (isBot(request.headers.get("user-agent"))) {
     response.headers.delete("set-cookie");
@@ -274,14 +288,14 @@ export function proxy(request: NextRequest) {
 
   // Access control — skip if site is open
   if (process.env.SITE_ACCESS_MODE === "open") {
-    return retargetApex(request, response);
+    return retargetAlias(request, response);
   }
 
   // Strip locale prefix to get the logical path
   const logicalPath = pathname.replace(/^\/(en|pt)(\/|$)/, "/") || "/";
 
   if (isPublicPath(logicalPath)) {
-    return retargetApex(request, response);
+    return retargetAlias(request, response);
   }
 
   // Non-public or unknown paths answer 404 instead of redirecting to home (soft 404).

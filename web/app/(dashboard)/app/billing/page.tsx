@@ -6,6 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import posthog from "posthog-js";
 import { ApiError, billing as billingApi, type CheckoutPlan } from "@/lib/api";
 import type { BillingPlan } from "@/lib/types";
+import { useProfiles } from "@/components/individual/profile-context";
+import { IssuancePlanPreview } from "@/components/individual/issuance-plan-preview";
+import { AsaasOfferCard, useAsaasOffer } from "@/components/billing/asaas-offer";
 import { PlanPicker, PLANS, type PlanSlug } from "@/components/pricing/plan-picker";
 import { BillingSummary } from "@/components/billing/billing-summary";
 import { PaymentHistory } from "@/components/billing/payment-history";
@@ -31,6 +34,9 @@ function paidCycle(paidUntil: string | null): "monthly" | "annual" {
 
 export default function BillingPage() {
   const t = useTranslations("Billing");
+  const profiles = useProfiles();
+  const person = profiles?.current;
+  const tb=useTranslations("Book");
   const apiError = useApiErrorText();
   const tCommon = useTranslations("Common");
   const locale = useLocale();
@@ -45,7 +51,13 @@ export default function BillingPage() {
   const { can, fiscalEnvironment } = useAuth();
   const { success, error: toastError } = useToast();
   const canManage = can("billing.manage");
+  const showIndividualOffer = person || (profiles && !profiles.loading && !profiles.failed && !profiles.business && can("nfse.companies.manage"));
   const billingEnabled = fiscalEnvironment === "live";
+  const refreshBilling = () => {
+    void billingApi.plan().then(setBilling).catch(() => setFailed(true));
+    void billingApi.payments().then(setPayments).catch(() => setPaymentsFailed(true));
+  };
+  const { offer, refresh } = useAsaasOffer(refreshBilling);
 
   useEffect(() => {
     let cancelled = false;
@@ -92,7 +104,7 @@ export default function BillingPage() {
     catch (cause) { fail(cause); setBusy(null); }
   };
 
-  const header = <PageHeader title={t("title")} subtitle={t("subtitle")} />;
+  const header = <PageHeader title={person?tb("plans"):t("title")} subtitle={person?tb("plansHint"):t("subtitle")} />;
 
   if (failed) {
     return (
@@ -115,14 +127,19 @@ export default function BillingPage() {
   }
 
   const sub = billing.subscription;
+  const showLegacy = offer?.legacy === true;
+  // Accounts created before billing have no subscription or failed payment.
+  const unmeteredAccount = billing.slug === "self-hosted" && sub.status === "none" && billing.usage.avulsoBalance === 0;
 
   return (
     <div className="flex max-w-[1000px] flex-col gap-6">
       {header}
 
-      {!billingEnabled && <p role="status" className="banner banner-info">{t("liveOnly")}</p>}
+      {!billingEnabled && !(offer?.enabled && offer.sandbox) && <p role="status" className="banner banner-info">{t("liveOnly")}</p>}
 
-      <BillingSummary
+      {offer?.enabled && <AsaasOfferCard offer={offer} redirect={redirect} onRefresh={() => { refresh(); refreshBilling(); }} />}
+
+      {!unmeteredAccount && <BillingSummary
         billing={billing}
         canManage={canManage}
         billingEnabled={billingEnabled}
@@ -133,19 +150,24 @@ export default function BillingPage() {
           setResume({ brCode: pix.brCode, paymentLinkUrl: pix.paymentLinkUrl ?? "", paymentId: pix.paymentId });
           setTarget({ kind: "plan", slug: pix.planSlug as CheckoutPlan, cycle: "monthly" });
         }}
-        onBuyNotes={() => document.getElementById("plans-heading")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-      />
+        onBuyNotes={showLegacy ? () => document.getElementById("plans-heading")?.scrollIntoView({ behavior: "smooth", block: "start" }) : undefined}
+      />}
 
-      <section aria-labelledby="plans-heading" className="dash-in dash-in-3 flex flex-col gap-4">
+      {showIndividualOffer && !offer?.enabled && <IssuancePlanPreview />}
+
+      {showLegacy && <section aria-labelledby="plans-heading" className="dash-in dash-in-3 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <h2 id="plans-heading" className="text-[14.5px] font-medium text-text">{t("plans")}</h2>
         </div>
+        {person && <p className="text-sm text-text-2">{tb("plan_"+person.issuerKind)}</p>}
         <PlanPicker
+          key={person?.id}
+          initialNotes={person && !PLANS.some(plan=>plan.slug===billing.slug) ? (person.issuerKind==="pfae_rental"?3:person.issuerKind==="prpf"?10:20) : undefined}
           currentSlug={billing.slug as PlanSlug}
           currentCycle={paidCycle(billing.subscription.paidUntil)}
           renderAction={({ plan, cycle, avulsoUnits, isCurrent }) => {
             if (isCurrent) return <span className="inline-flex min-h-10 items-center text-[14px] text-accent">{t("currentPlan")}</span>;
-            if (!canManage) return null;
+            if (!canManage || (plan && offer?.enabled && ["active", "pending"].includes(offer.status))) return null;
             if (!plan)
               return (
                 <Button variant="accent" size="lg" disabled={!billingEnabled} onClick={() => setTarget({ kind: "avulso", units: avulsoUnits })}>{t("avulso.buy")}</Button>
@@ -161,7 +183,7 @@ export default function BillingPage() {
             );
           }}
         />
-      </section>
+      </section>}
 
       <PaymentHistory payments={payments} failed={paymentsFailed} />
 

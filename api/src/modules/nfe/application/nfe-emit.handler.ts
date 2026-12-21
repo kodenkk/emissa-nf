@@ -1,3 +1,4 @@
+import { assertIssuanceAvailable } from '@/modules/company/domain/issuer-kind';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { endpointTpEmis } from '@/infra/external/nfe/sefaz/endpoints';
@@ -125,6 +126,11 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
     const company = await this.companies.findById(
       doc.companyId,
       tenantId,
+      environment,
+    );
+    assertIssuanceAvailable(
+      company,
+      doc.toSnapshot().model === 55 ? 'nfe' : 'nfce',
       environment,
     );
     const settings = await this.settingsRepository.find(

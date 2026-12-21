@@ -1,4 +1,6 @@
 "use client";
+import { IndividualLinks } from "@/components/dashboard/individual-links";
+import { businessIssuer } from "@/lib/issuer-kind";
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -31,6 +33,7 @@ function NewNfe() {
   const resubmitId = params.get("resubmit") ?? undefined;
   const copyId = resubmitId ? undefined : (params.get("from") ?? undefined);
   const sourceId = resubmitId ?? copyId;
+  const [profiles, setProfiles] = useState<Company[]>([]);
   const [companies, setCompanies] = useState<Company[] | null>(null);
   const [doc, setDoc] = useState<NfeDocument | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -45,7 +48,8 @@ function NewNfe() {
     ])
       .then(([rows, found]) => {
         if (abort.signal.aborted) return;
-        setCompanies(rows);
+        setProfiles(rows.filter(item => item.issuerKind === "prpf"));
+        setCompanies(rows.filter(businessIssuer));
         setDoc(found);
         setLoaded(true);
       })
@@ -66,9 +70,11 @@ function NewNfe() {
     ? (resubmitId ? tc("resubmitSubtitle") : copyId ? tc("copySubtitle") : tc("subtitle"))
     : resubmitId ? t("resubmitSubtitle") : copyId ? t("copySubtitle") : t("subtitle");
 
+  if (loaded && kind === "nfe" && profiles.length && !companies?.length) return <IndividualLinks profiles={profiles} />;
   return (
     <div className="flex max-w-[900px] flex-col gap-6">
       <PageHeader title={title} subtitle={subtitle} />
+      {kind === "nfe" && !sourceId && <IndividualLinks profiles={profiles} />}
       {chooser && (
         <div role="radiogroup" aria-label={tc("typeTitle")} className="flex flex-wrap gap-3">
           {(["nfe", "nfce"] as const).map((value) => (

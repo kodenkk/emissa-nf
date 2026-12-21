@@ -21,7 +21,7 @@ export class PaymentFulfillmentService {
     private readonly audit: AccountAuditRecorder,
   ) {}
 
-  async apply(intent: PaymentIntent): Promise<void> {
+  async apply(intent: PaymentIntent, periodStart?: Date): Promise<void> {
     if (intent.kind === 'avulso') {
       const granted = await this.credits.grantAvulso(
         intent.tenantId,
@@ -39,7 +39,12 @@ export class PaymentFulfillmentService {
       if (granted.creditsGranted > 0) await this.confirmed(intent);
       return;
     }
-    await this.activatePlan(intent.tenantId, intent.planSlug!, intent.cycle!);
+    await this.activatePlan(
+      intent.tenantId,
+      intent.planSlug!,
+      intent.cycle!,
+      periodStart,
+    );
     await this.confirmed(intent);
   }
 
@@ -52,7 +57,7 @@ export class PaymentFulfillmentService {
       target: { type: 'payment', id: intent.id },
       metadata: {
         provider: intent.provider,
-        method: intent.provider === 'stripe' ? 'card' : 'pix',
+        method: intent.provider === 'woovi' ? 'pix' : 'card',
         kind: intent.kind,
         units: intent.units,
         amount_cents: intent.amountCents,
@@ -64,10 +69,10 @@ export class PaymentFulfillmentService {
     tenantId: string,
     planSlug: string,
     cycle: BillingCycle,
+    now = new Date(),
   ): Promise<void> {
     const plan = await this.billing.plan(planSlug);
     if (!plan) throw new Error(`Unknown plan ${planSlug}`);
-    const now = new Date();
     let from: string | null = null;
     await this.billing.locked(tenantId, async () => {
       from = (await this.billing.current(tenantId)).plan.slug;

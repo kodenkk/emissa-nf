@@ -34,11 +34,11 @@ export class MeiLimitRepository extends IMeiLimitRepository {
   }
 
   /**
-   * A. Notes Corvo issued: authorized (a cancelled one is not), live, emitted in the year
+   * A. Notes NotaPF issued: authorized (a cancelled one is not), live, emitted in the year
    *    (America/Sao_Paulo). NFS-e by its service value, NF-e and NFC-e by `vNF`.
-   * B. NFS-e the portal feed shows the company issued, that are not Corvo's (by access key) and that
+   * B. NFS-e the portal feed shows the company issued, that are not NotaPF's (by access key) and that
    *    the portal did not cancel later.
-   * C. What the MEI typed as billed outside Corvo.
+   * C. What the MEI typed as billed outside NotaPF.
    */
   revenue(
     tenantId: string,

@@ -1,4 +1,26 @@
-import { code128Widths, encodeCode128C } from './code128c';
+import { code128Widths, encodeCode128C, encodeDanfeKey } from './code128c';
+
+it('round trips an alphanumeric test key while keeping live numeric encoding unchanged', () => {
+  const key = '512612TESTEAGR000100550010000000011864432800';
+  const symbols = encodeDanfeKey(key, true);
+  expect(symbols.slice(0, 5)).toEqual([105, 51, 26, 12, 100]);
+  expect(symbols[17]).toBe(99);
+  const decoded =
+    symbols
+      .slice(5, 17)
+      .map((v) => String.fromCharCode(32 + v))
+      .join('') +
+    symbols
+      .slice(18, -2)
+      .map((v) => String(v).padStart(2, '0'))
+      .join('');
+  expect('512612' + decoded).toEqual(key);
+  expect(() => encodeDanfeKey(key, false)).toThrow();
+  expect(() => encodeDanfeKey(key + '0', true)).toThrow();
+  const numeric = key.replace(/[A-Z]/g, '1');
+  expect(encodeDanfeKey(numeric, true)).toEqual(encodeCode128C(numeric));
+  expect(encodeDanfeKey(numeric, false)).toEqual(encodeCode128C(numeric));
+});
 
 describe('encodeCode128C', () => {
   it('starts in subset C, ends with the check symbol and the stop', () => {

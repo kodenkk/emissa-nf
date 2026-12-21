@@ -264,7 +264,7 @@ export class InvoiceResponseDto {
     type: String,
     nullable: true,
     description:
-      'Rejection or failure code of the last attempt: an `E`-prefixed Sefin rule (E0014) or one of Corvo (DPS_NUMBER_ALREADY_USED, DPS_NUMBER_BELOW_CURRENT, ...).',
+      'Rejection or failure code of the last attempt: an `E`-prefixed Sefin rule (E0014) or one of NotaPF (DPS_NUMBER_ALREADY_USED, DPS_NUMBER_BELOW_CURRENT, ...).',
   })
   lastErrorCode!: string | null;
 

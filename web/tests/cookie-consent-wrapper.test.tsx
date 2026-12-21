@@ -17,6 +17,13 @@ vi.mock("@/components/ui/cookie-consent", () => ({ CookieConsent: () => <div dat
 afterEach(() => { cleanup(); state.consent = null; });
 
 describe("optional cookie consent", () => {
+  it("keeps analytics out of the CNPJ questionnaire even with prior consent", () => {
+    state.pathname = "/pt/questionario";
+    state.consent = "accepted";
+    const { container } = render(<CookieConsentWrapper />);
+    expect(container.childElementCount).toBe(0);
+  });
+
   it.each([
     "/login", "/app", "/app/invoices", "/pt/terms", "/en/terms",
     "/pt/privacy", "/en/privacy", "/pt/dpa", "/en/dpa",

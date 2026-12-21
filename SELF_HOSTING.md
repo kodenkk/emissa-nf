@@ -1,6 +1,6 @@
-# Self-hosting Corvo NFS-e
+# Self-hosting NotaPF NFS-e
 
-Run Corvo on your own infrastructure with Docker Compose. Use the local stack to explore the application, then configure production with your domains and external services.
+Run NotaPF on your own infrastructure with Docker Compose. Use the local stack to explore the application, then configure production with your domains and external services.
 
 ## Choose an environment
 
@@ -19,8 +19,8 @@ The local containers use `NODE_ENV=development` so browser sessions work over HT
 Install Docker with Compose v2 and Node.js 24. Yarn is optional for Docker; install Yarn 1.22.22 if you want to use the root command shortcuts.
 
 ```bash
-git clone https://github.com/corvo-technology/corvo-nfse.git
-cd corvo-nfse
+git clone https://github.com/kodenkk/emissa-nf.git
+cd emissa-nf
 node scripts/setup-env.mjs
 ```
 
@@ -57,7 +57,7 @@ Local services can start with the generated configuration. To send login codes a
 EMAIL_PROVIDER=resend
 RESEND_API_KEY=your_email_provider_api_key
 RESEND_BASE_URL=https://api.millionsend.com
-EMAIL_FROM=Corvo <noreply@yourdomain.com>
+EMAIL_FROM=NotaPF <noreply@yourdomain.com>
 ```
 
 **SMTP relay.** Set `EMAIL_PROVIDER=smtp` and supply your relay's URL.
@@ -65,10 +65,10 @@ EMAIL_FROM=Corvo <noreply@yourdomain.com>
 ```dotenv
 EMAIL_PROVIDER=smtp
 SMTP_URL=smtp://user:password@smtp.example.com:587
-EMAIL_FROM=Corvo <noreply@yourdomain.com>
+EMAIL_FROM=NotaPF <noreply@yourdomain.com>
 ```
 
-Use `smtp://` for required STARTTLS (default port 587) or `smtps://` for implicit TLS (default port 465). Percent-encode special characters in the username and password. Omit both credentials if your relay accepts unauthenticated connections. SMTP may deliver another copy if the connection drops after the relay accepts the message and Corvo retries.
+Use `smtp://` for required STARTTLS (default port 587) or `smtps://` for implicit TLS (default port 465). Percent-encode special characters in the username and password. Omit both credentials if your relay accepts unauthenticated connections. SMTP may deliver another copy if the connection drops after the relay accepts the message and NotaPF retries.
 
 In `self_hosted` mode there is no billing to test. The Stripe placeholder values are ignored.
 
@@ -101,24 +101,23 @@ The setup already generates PostgreSQL passwords, session/OTP signing secrets, a
 
 ### Social sign-in (optional)
 
-The login screen offers Google and GitHub when the API has all three values of a provider: `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` and `<PROVIDER>_REDIRECT_URL`. Without them the buttons stay disabled and the email code still works.
+The login and signup screens offer Google when the API has `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URL` configured. Email codes remain available if Google is unavailable.
 
 The redirect URL goes through the dashboard, so the session cookie belongs to the dashboard origin. Register exactly this URL in the provider console:
 
 | Provider | Redirect (callback) URL |
 | --- | --- |
 | Google | `https://<WEB_DOMAIN>/api/proxy/v1/auth/oauth/google/callback` |
-| GitHub | `https://<WEB_DOMAIN>/api/proxy/v1/auth/oauth/github/callback` |
 
 Only a verified provider email signs a user in or links an existing account.
 
 ### Fiscal environments: test, live and the DPS layout
 
-A `corvo_test_` key and a `corvo_live_` key never see each other's data. Where each one emits is set by these variables (put them in `deploy/.env`; Compose passes the whole file to the api and the worker):
+A `emissa_test_` key and a `emissa_live_` key never see each other's data. Where each one emits is set by these variables (put them in `deploy/.env`; Compose passes the whole file to the api and the worker):
 
 | Variable | Values (default first) | What it does |
 | --- | --- | --- |
-| `NFSE_TEST_PROVIDER` | `sefin`, `fake` | Where **test** NFS-e go. `sefin` is the recommended setting and the one Corvo cloud uses: the Sefin Produção Restrita (no fiscal value), signed with the company's A1 certificate, so a test company needs an active certificate (without it the API refuses the note before queueing). `fake`: an in-process simulation; nothing is sent to the Receita and no certificate is needed. |
+| `NFSE_TEST_PROVIDER` | `sefin`, `fake` | Where **test** NFS-e go. `sefin` is the recommended setting and the one NotaPF cloud uses: the Sefin Produção Restrita (no fiscal value), signed with the company's A1 certificate, so a test company needs an active certificate (without it the API refuses the note before queueing). `fake`: an in-process simulation; nothing is sent to the Receita and no certificate is needed. |
 | `NFSE_SEFIN_ENVIRONMENT` | `production`, `restricted` | Where **live** NFS-e go. `restricted` sends even live notes to the Produção Restrita (useful to validate a real certificate before going live). |
 | `FISCAL_DPS_LAYOUT` | `rtc-v1.01`, `nt009-r1`, `auto` | XML layout of the DPS. The Produção Restrita rejects `rtc-v1.01` since 2026-12-01 (error `E1235`), so set it to `rtc-v1.01` only if you need the old layout. The default `auto` uses `nt009-r1` on the Produção Restrita and switches production at `FISCAL_NT009_CUTOVER_AT` (default 2026-12-07). `nt009-r1` alone is accepted only with `NFSE_SEFIN_ENVIRONMENT=restricted`. |
 | `FISCAL_NT009_CUTOVER_AT` | ISO-8601 with offset; default `2026-12-07T00:00:00-03:00` | With `auto`: the Produção Restrita (every test note) uses `nt009-r1`; production uses `rtc-v1.01` until this instant and `nt009-r1` from it on, decided by each note's `dhEmi`. |
@@ -127,7 +126,7 @@ Recommended for a self-hosted instance that emits test notes on the Sefin: `FISC
 
 ### NF-e and NFC-e
 
-NF-e and NFC-e are open to every workspace in test (homologação), with nothing to release. `NFE_PRODUCTION_ENABLED=false` (the default) keeps production blocked; turn it on only when you are ready for live notes. `NFE_ENABLED` no longer exists. `NFE_TEST_PROVIDER` (`sefaz`, the default, sends test notes to the SEFAZ homologation; `fake` simulates them in-process) and `NFE_SEFAZ_TIMEOUT_MS` tune the homologation transport. Items use CSOSN 102, 101, 400 or 500; the credit of CSOSN 101 and the approximate taxes (`vTotTrib`, from the IBPT table, which may be unavailable) are calculated by Corvo. Compose passes `NFE_PRODUCTION_ENABLED` to the api, the worker and the web (the web reads it at runtime, no rebuild).
+NF-e and NFC-e are open to every workspace in test (homologação), with nothing to release. `NFE_PRODUCTION_ENABLED=false` (the default) keeps production blocked; turn it on only when you are ready for live notes. `NFE_ENABLED` no longer exists. `NFE_TEST_PROVIDER` (`sefaz`, the default, sends test notes to the SEFAZ homologation; `fake` simulates them in-process) and `NFE_SEFAZ_TIMEOUT_MS` tune the homologation transport. Items use CSOSN 102, 101, 400 or 500; the credit of CSOSN 101 and the approximate taxes (`vTotTrib`, from the IBPT table, which may be unavailable) are calculated by NotaPF. Compose passes `NFE_PRODUCTION_ENABLED` to the api, the worker and the web (the web reads it at runtime, no rebuild).
 
 ### Worker settings
 
@@ -160,7 +159,7 @@ The frontend reaches the backend internally through `http://api:3000` (plain Com
 
 ### Government portal pause and certificates
 
-The shared pause (circuit breaker) for the government portal opens only when failures come from at least `NFSE_PORTAL_BREAKER_MIN_TENANTS` different accounts (default `2`), so one account with a bad certificate cannot stop everybody. If you run Corvo for a single account, set it to `1`. Certificate upload only accepts A1 certificates issued by an ICP-Brasil authority.
+The shared pause (circuit breaker) for the government portal opens only when failures come from at least `NFSE_PORTAL_BREAKER_MIN_TENANTS` different accounts (default `2`), so one account with a bad certificate cannot stop everybody. If you run NotaPF for a single account, set it to `1`. Certificate upload only accepts A1 certificates issued by an ICP-Brasil authority.
 
 ### Dokploy
 
@@ -196,7 +195,7 @@ Email login codes and invoice e-mails use your email provider. Invoice e-mails c
 
 ## Using the SDKs and the CLI with your instance
 
-The official SDKs and the `corvo` CLI call `https://api.corvo.tech` by default. To use them with your own server, change the base URL and use an API key from your own dashboard (**API keys**; `corvo_test_...` for test, `corvo_live_...` for live).
+Set `CORVO_BASE_URL=https://emissa-api.kodenk.com.br` to use the SDKs and CLI with NotaPF. To use them with your own server, change the base URL and use an API key from your own dashboard (**API keys**; `emissa_test_...` for test, `emissa_live_...` for live).
 
 The base URL is your API domain **without `/v1`** (the SDKs add `/v1` themselves): for example `https://api.yourdomain.com`, or `http://localhost:3000` on the local stack. Plain `http://` is accepted only for localhost and private addresses.
 
@@ -204,7 +203,7 @@ Every SDK reads two environment variables, so this works in any language:
 
 ```bash
 export CORVO_BASE_URL=https://api.yourdomain.com
-export CORVO_API_KEY=corvo_test_your_key
+export CORVO_API_KEY=emissa_test_your_key
 ```
 
 You can also set the base URL in code:
@@ -227,15 +226,15 @@ You can also set the base URL in code:
 npm install -g corvo-nfse-node
 
 # one-off, with flags
-corvo --base-url https://api.yourdomain.com --api-key corvo_test_your_key <command>
+corvo --base-url https://api.yourdomain.com --api-key emissa_test_your_key <command>
 
 # or with environment variables
 export CORVO_BASE_URL=https://api.yourdomain.com
-export CORVO_API_KEY=corvo_test_your_key
+export CORVO_API_KEY=emissa_test_your_key
 
 # or save them once in ~/.config/corvo/config.json
 corvo config set baseUrl https://api.yourdomain.com
-corvo config set apiKey corvo_test_your_key
+corvo config set apiKey emissa_test_your_key
 ```
 
 Precedence: flags, then environment variables, then the saved file. Run `corvo --help` to see the commands.

@@ -20,7 +20,7 @@ import { DetailSkeleton } from "@/components/ui/detail-skeleton";
 import { Modal } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
 
-/** Looks again while the SEFAZ or Corvo is still working; slower when it is only waiting to check. */
+/** Looks again while the SEFAZ or NotaPF is still working; slower when it is only waiting to check. */
 const pollMs = (nfe: NfeDocument) => (nfe.status === "reconciliation_required" ? 30000 : 5000);
 
 export default function NfeDetailPage() {
@@ -62,7 +62,9 @@ export default function NfeDetailPage() {
         setNfe(value);
         if (entries) setTimeline(entries);
         setError(null);
-        if (isNfePending(value.status) && !document.hidden) timer = setTimeout(load, pollMs(value));
+        // Authorization and file rendering finish in separate worker jobs.
+        const preparing = !value.documentsReady && (value.status === "authorized" || value.status === "cancelled");
+        if ((isNfePending(value.status) || preparing) && !document.hidden) timer = setTimeout(load, pollMs(value));
       } catch (cause) { if (!abort.signal.aborted) setError(apiError(cause, t("failed"))); }
       finally { running = false; }
     }

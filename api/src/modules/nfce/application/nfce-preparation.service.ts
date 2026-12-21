@@ -1,3 +1,4 @@
+import { assertIssuanceAvailable } from '@/modules/company/domain/issuer-kind';
 import { Inject, Injectable } from '@nestjs/common';
 import { ICertificateRepository } from '@/modules/certificate/domain/certificate.repository';
 import { CompanyService } from '@/modules/company/application/company.service';
@@ -42,6 +43,7 @@ export class NfcePreparation {
       tenantId,
       environment,
     );
+    assertIssuanceAvailable(company);
     const settings = await this.settingsRepository.find(
       input.companyId,
       tenantId,

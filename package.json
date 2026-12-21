@@ -1,9 +1,9 @@
 {
-  "name": "corvo-nfse",
+  "name": "notapf",
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "description": "Corvo NFS-e platform monorepo: web, API, and worker.",
+  "description": "NotaPF NFS-e platform monorepo: web, API, and worker.",
   "packageManager": "yarn@1.22.22",
   "engines": {
     "node": ">=24 <26",

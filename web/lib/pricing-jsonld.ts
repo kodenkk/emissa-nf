@@ -13,7 +13,7 @@ export function paidPlanOffers(locale: "pt" | "en") {
         locale === "pt" ? `${nf.format(plan.credits)} notas por mês incluídas` : `${nf.format(plan.credits)} invoices a month included`,
       price,
       priceCurrency: "BRL",
-      url: pageUrl(locale),
+      url: pageUrl(locale, "/empresas"),
       priceSpecification: [
         {
           "@type": "UnitPriceSpecification",

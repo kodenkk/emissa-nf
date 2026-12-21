@@ -1,8 +1,9 @@
 /** Pages the login screen may send the user back to (never an arbitrary URL). */
-const ALLOWED_NEXT_PATHS = new Set(["/mcp/authorize", "/accept-invite"]);
+const ALLOWED_NEXT_PATHS = new Set(["/mcp/authorize", "/accept-invite", "/app/companies"]);
 
 /** Returns `next` only when it is a same-site path on the allowlist, else null. */
 export function safeNextPath(next: string | null | undefined): string | null {
+  if (next === "/app/billing?plano=emissao") return next;
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return null;
   try {
     const url = new URL(next, "http://localhost");

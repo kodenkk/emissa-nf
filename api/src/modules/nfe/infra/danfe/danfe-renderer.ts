@@ -4,7 +4,7 @@ import type {
   DocumentRenderer,
   RenderOptions,
 } from '@/modules/fiscal-core/domain/ports/renderer.port';
-import { code128Widths, encodeCode128C } from './code128c';
+import { code128Widths, encodeDanfeKey } from './code128c';
 import { toDanfeView, type DanfeItem, type DanfeView } from './danfe-view';
 
 /**
@@ -103,13 +103,15 @@ function section(doc: Doc, y: number, title: string): number {
 
 function drawBarcode(
   doc: Doc,
-  digits: string,
+  view: { accessKey: string; homologation: boolean },
   x: number,
   y: number,
   w: number,
   h: number,
 ): void {
-  const widths = code128Widths(encodeCode128C(digits));
+  const widths = code128Widths(
+    encodeDanfeKey(view.accessKey, view.homologation),
+  );
   const modules = widths.reduce((sum, width) => sum + width, 0);
   const unit = cm(w) / modules;
   let at = cm(x);
@@ -230,7 +232,7 @@ function drawHeader(doc: Doc, view: DanfeView, y: number): number {
 
   const keyX = titleX + titleW;
   doc.rect(cm(keyX), cm(y), cm(keyW), cm(h)).stroke(LINE);
-  drawBarcode(doc, view.accessKey, keyX + 0.3, y + 0.2, keyW - 0.6, 1.2);
+  drawBarcode(doc, view, keyX + 0.3, y + 0.2, keyW - 0.6, 1.2);
   doc.fillColor(MUTED).font('bold').fontSize(5.5);
   doc.text('CHAVE DE ACESSO', cm(keyX) + cm(PAD), cm(y) + cm(1.5), {
     lineBreak: false,
@@ -356,7 +358,7 @@ function drawItem(doc: Doc, item: DanfeItem, y: number, h: number): void {
 function drawFooter(doc: Doc, y: number): void {
   doc.fillColor('#8a9096').font('regular').fontSize(5.5);
   doc.text(
-    'DANFE gerado por Corvo - documento auxiliar da NF-e',
+    'DANFE gerado por NotaPF - documento auxiliar da NF-e',
     cm(LEFT),
     cm(y),
     { width: cm(WIDTH), align: 'center', lineBreak: false },
@@ -542,8 +544,8 @@ export async function renderDanfe(
     bufferPages: true,
     info: {
       Title: `DANFE NF-e ${view.number}`,
-      Author: 'Corvo',
-      Producer: 'Corvo NF-e',
+      Author: 'NotaPF',
+      Producer: 'NotaPF NF-e',
     },
   });
   doc.registerFont('regular', FONT_REGULAR);

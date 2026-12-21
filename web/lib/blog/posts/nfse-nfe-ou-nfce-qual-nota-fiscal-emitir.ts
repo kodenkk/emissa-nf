@@ -22,7 +22,7 @@ export const post: BlogPost = {
   blocks: [
     {
       kind: "p",
-      text: "Três siglas parecidas, três notas diferentes. A pergunta que decide tudo é simples: **o que você vende e para quem?** Este texto ajuda você a chegar na resposta e mostra o que a Corvo emite de cada uma.",
+      text: "Três siglas parecidas, três notas diferentes. A pergunta que decide tudo é simples: **o que você vende e para quem?** Este texto ajuda você a chegar na resposta e mostra o que a NotaPF emite de cada uma.",
     },
     { kind: "h2", text: "A resposta rápida" },
     {
@@ -44,18 +44,18 @@ export const post: BlogPost = {
         ["Quem autoriza", "A prefeitura ou o ambiente nacional da NFS-e", "A SEFAZ do estado", "A SEFAZ do estado"],
         ["Documento", "Nota de serviço em PDF", "DANFE (A4)", "Cupom com QR Code (80 mm ou A4)"],
         ["Carta de correção", "Não", "Sim, em casos limitados", "Não: cancela e emite de novo"],
-        ["Na Corvo hoje", "Emissão de verdade", "Teste e produção", "Teste e produção, só em SP por enquanto"],
+        ["Na NotaPF hoje", "Emissão de verdade", "Teste e produção", "Teste e produção, só em SP por enquanto"],
       ],
     },
     {
       kind: "callout",
       tone: "warn",
-      text: "A NFS-e, a NF-e e a NFC-e da Corvo têm teste e produção. No **teste (homologação)**, as notas **não têm valor fiscal**. A NFC-e começa só por São Paulo.",
+      text: "A NFS-e, a NF-e e a NFC-e da NotaPF têm teste e produção. No **teste (homologação)**, as notas **não têm valor fiscal**. A NFC-e começa só por São Paulo.",
     },
     { kind: "h2", text: "NFS-e: nota de serviço" },
     {
       kind: "p",
-      text: "É a nota de quem **presta serviço**. Hoje a emissão acontece no ambiente nacional ou na prefeitura, e a Corvo emite para MEI e Simples Nacional. Se este é o seu caso, comece pelo [guia de como emitir nota fiscal de serviço](/pt/blog/como-emitir-nota-fiscal-de-servico-nfse).",
+      text: "É a nota de quem **presta serviço**. Hoje a emissão acontece no ambiente nacional ou na prefeitura, e a NotaPF emite para MEI e Simples Nacional. Se este é o seu caso, comece pelo [guia de como emitir nota fiscal de serviço](/pt/blog/como-emitir-nota-fiscal-de-servico-nfse).",
     },
     { kind: "h2", text: "NF-e: nota de produto" },
     {
@@ -74,13 +74,13 @@ export const post: BlogPost = {
     },
     {
       kind: "p",
-      text: "Na Corvo, as três notas usam a **mesma chave de API** e o **mesmo crédito**. Você escolhe o tipo com o campo `type`: sem ele, a nota é NFS-e. Ver a [documentação da API](/pt/docs).",
+      text: "Na NotaPF, as três notas usam a **mesma chave de API** e o **mesmo crédito**. Você escolhe o tipo com o campo `type`: sem ele, a nota é NFS-e. Ver a [documentação da API](/pt/docs).",
     },
-    { kind: "h2", text: "O que a Corvo não faz" },
+    { kind: "h2", text: "O que a NotaPF não faz" },
     {
       kind: "ul",
       items: [
-        "**O CFOP, o NCM e o CSOSN você informa.** Na NF-e e na NFC-e, a Corvo calcula o crédito do Simples (CSOSN 101) e o valor aproximado dos tributos; o código de cada item é seu, como o contador orientar.",
+        "**O CFOP, o NCM e o CSOSN você informa.** Na NF-e e na NFC-e, a NotaPF calcula o crédito do Simples (CSOSN 101) e o valor aproximado dos tributos; o código de cada item é seu, como o contador orientar.",
         "**Só atende MEI e Simples Nacional.** Outros regimes ainda não são aceitos.",
         "**Não decide por você qual nota emitir.** Essa decisão fiscal é do contador.",
       ],
@@ -104,7 +104,7 @@ export const post: BlogPost = {
       a: "Tecnicamente a NF-e aceita pessoas como destinatárias, mas no varejo o comum é a NFC-e. Qual usar depende da operação e do estado. Pergunte ao seu contador.",
     },
     {
-      q: "A Corvo emite as três notas?",
+      q: "A NotaPF emite as três notas?",
       a: "Sim. Cada uma tem ambiente de teste (homologação), sem valor fiscal, e produção. A NFC-e começa só por São Paulo.",
     },
     {

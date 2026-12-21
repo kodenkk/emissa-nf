@@ -40,7 +40,7 @@ describePostgres('PlatformCreditGrantService on PostgreSQL (RLS role)', () => {
   const adminTenant = randomUUID();
   const actor = {
     authUserId: randomUUID(),
-    email: 'admin@corvo.tech',
+    email: 'admin@emissa.kodenk.com.br',
     ipHash: null,
   };
   const body = { amount: 10, reason: 'cortesia de teste', notifyUser: false };
@@ -208,7 +208,7 @@ describePostgres('PlatformCreditGrantService on PostgreSQL (RLS role)', () => {
     expect(history).not.toContain(reason);
     expect(history).not.toContain(actor.email);
     const [row] = await bonusRows(tenant);
-    expect(row.description).toBe('Notas cedidas pela Corvo');
+    expect(row.description).toBe('Notas cedidas pela NotaPF');
     expect(row.metadata ?? null).toBeNull();
   });
 

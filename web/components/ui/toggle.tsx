@@ -27,14 +27,14 @@ function Toggle({ checked, onChange, label, description, disabled }: ToggleProps
         onClick={() => onChange(!checked)}
         className={cn(
           "relative inline-flex h-[24px] w-[42px] shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
-          checked ? "bg-accent" : "bg-[#2a2a2a]"
+          checked ? "bg-accent" : "bg-border-strong"
         )}
       >
         <span
           aria-hidden
           className={cn(
             "inline-block h-[18px] w-[18px] rounded-full shadow-sm transition-transform duration-200",
-            checked ? "translate-x-[21px] bg-bg" : "translate-x-[3px] bg-text-3"
+            checked ? "translate-x-[21px] bg-bg" : "translate-x-[3px] bg-bg"
           )}
         />
       </button>

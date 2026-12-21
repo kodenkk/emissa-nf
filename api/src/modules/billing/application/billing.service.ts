@@ -181,7 +181,11 @@ export class BillingService {
     // Only a current plan counts: an account left on a retired plan (or on no plan)
     // must be able to buy one, whatever its old subscription still says.
     const { plan } = await this.repository.current(tenantId);
-    if (!(PAID_PLAN_SLUGS as string[]).includes(plan.slug)) return false;
+    if (
+      plan.slug !== 'emissao' &&
+      !(PAID_PLAN_SLUGS as string[]).includes(plan.slug)
+    )
+      return false;
     const billing = await this.repository.billing(tenantId);
     return hasPaidAccess(
       billing?.stripeStatus ?? null,
@@ -321,6 +325,13 @@ export class BillingService {
   private async applySubscription(tenantId: string, sub: ProviderSubscription) {
     const billing = await this.repository.billing(tenantId);
     if (!billing || billing.stripeCustomerId !== sub.customerId) return;
+    // Late updates from a previous Stripe contract must not revoke an Asaas period.
+    if (
+      !billing.stripeSubscriptionId &&
+      (await this.repository.current(tenantId)).plan.slug === 'emissao' &&
+      hasPaidAccess(billing.stripeStatus, billing.paidUntil)
+    )
+      return;
     if (
       billing.stripeSubscriptionId &&
       billing.stripeSubscriptionId !== sub.id

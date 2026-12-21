@@ -68,7 +68,7 @@ describe("MeiLimitCard", () => {
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
       "38",
     );
-    screen.getByText("Notas emitidas pela Corvo");
+    screen.getByText("Notas emitidas pela NotaPF");
     screen.getByText("Outras NFS-e do portal nacional");
     screen.getByText("Informado por você");
     expect(document.body.textContent).toContain("até R$");
@@ -112,7 +112,7 @@ describe("MeiLimitCard", () => {
     await screen.findByText(/Sua empresa abriu em 10\/03\/2026/);
   });
 
-  it("saves the amount typed outside Corvo and shows the answer", async () => {
+  it("saves the amount typed outside NotaPF and shows the answer", async () => {
     mocks.setManual.mockResolvedValue(
       mei({
         revenue: { total: 31000, corvo: 25000, portal: 3375, manual: 2625.5 },
@@ -121,7 +121,7 @@ describe("MeiLimitCard", () => {
     );
     wrap(<MeiLimitCard companyId="c1" canManage />);
     const input = await screen.findByLabelText(
-      "Faturado fora da Corvo neste ano",
+      "Faturado fora da NotaPF neste ano",
     );
     expect((input as HTMLInputElement).value).toBe("2.000,00");
     fireEvent.change(input, { target: { value: "262550" } });
@@ -138,7 +138,7 @@ describe("MeiLimitCard", () => {
   it("shows the error when saving fails", async () => {
     mocks.setManual.mockRejectedValue(new ApiError(500, "boom"));
     wrap(<MeiLimitCard companyId="c1" canManage />);
-    await screen.findByLabelText("Faturado fora da Corvo neste ano");
+    await screen.findByLabelText("Faturado fora da NotaPF neste ano");
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     await screen.findByText(/\S/, { selector: "p[id$='-err']" });
   });
@@ -147,7 +147,7 @@ describe("MeiLimitCard", () => {
     wrap(<MeiLimitCard companyId="c1" canManage={false} />);
     await screen.findByText("Teto do MEI em 2026");
     expect(
-      screen.queryByLabelText("Faturado fora da Corvo neste ano"),
+      screen.queryByLabelText("Faturado fora da NotaPF neste ano"),
     ).toBeNull();
   });
 });

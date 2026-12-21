@@ -110,9 +110,9 @@ function build(
   };
   const email = { enqueueNotice: jest.fn().mockResolvedValue(undefined) };
   const env: Record<string, string | undefined> = {
-    APP_URL: 'https://www.corvo.tech/app',
+    APP_URL: 'https://emissa.kodenk.com.br/app',
     PUBLIC_API_URL:
-      options.publicApi === null ? undefined : 'https://api.corvo.tech',
+      options.publicApi === null ? undefined : 'https://emissa-api.kodenk.com.br',
     AUTH_CSRF: 'unused',
   };
   const config = {
@@ -245,7 +245,7 @@ describe('LifecycleEmailsService.sendWeeklySummary', () => {
     expect(await f.service.sendWeeklySummary(tenantId, now)).toBe('sent');
     const [mail] = f.sent();
     expect(mail.to).toBe('dono@example.com');
-    expect(mail.subject).toBe('Sua semana na Corvo: 47 notas, R$ 38.420');
+    expect(mail.subject).toBe('Sua semana na NotaPF: 47 notas, R$ 38.420');
     expect(mail.html).toContain('Por tipo');
     expect(mail.html).toContain('↑ 12% nas notas');
     expect(mail.html).toContain('21/11 – 27/11');
@@ -255,7 +255,7 @@ describe('LifecycleEmailsService.sendWeeklySummary', () => {
     const f = build({ week: [], previous: [] });
     expect(await f.service.sendWeeklySummary(tenantId, now)).toBe('sent');
     const [mail] = f.sent();
-    expect(mail.subject).toBe('Sua semana na Corvo: semana tranquila');
+    expect(mail.subject).toBe('Sua semana na NotaPF: semana tranquila');
     expect(mail.html).toContain('semana parada por aqui');
     expect(mail.html).not.toContain('Por tipo');
     expect(mail.text).toContain('Sua conta está pronta para emitir');
@@ -280,19 +280,19 @@ describe('LifecycleEmailsService.sendWeeklySummary', () => {
     expect(fine.sent()[0].html).not.toContain('Pede atenção');
   });
 
-  it('sends from Pedro with reply-to and the unsubscribe headers', async () => {
+  it('sends from Equipe NotaPF with reply-to and the unsubscribe headers', async () => {
     const f = build();
     await f.service.sendWeeklySummary(tenantId, now);
     const [mail] = f.sent();
-    expect(mail.from).toBe('Pedro da Corvo <pedro@news.corvo.tech>');
-    expect(mail.replyTo).toBe('pedro@corvo.tech');
+    expect(mail.from).toBe('NotaPF <administrativo@ajesolucoestec.com.br>');
+    expect(mail.replyTo).toBe('administrativo@ajesolucoestec.com.br');
     expect(mail.headers['List-Unsubscribe-Post']).toBe(
       'List-Unsubscribe=One-Click',
     );
     expect(mail.headers['List-Unsubscribe']).toMatch(
-      /^<https:\/\/api\.corvo\.tech\/v1\/email-preferences\/weekly-summary\/unsubscribe\?token=/,
+      /^<https:\/\/emissa-api\.kodenk\.com\.br\/v1\/email-preferences\/weekly-summary\/unsubscribe\?token=/,
     );
-    expect(mail.html).toContain('https://www.corvo.tech/unsubscribe?token=');
+    expect(mail.html).toContain('https://emissa.kodenk.com.br/unsubscribe?token=');
   });
 
   it('the link in the e-mail carries a token that verifies for that reader', async () => {

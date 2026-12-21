@@ -124,7 +124,7 @@ export class StripeBillingAdapter extends BillingProvider {
         mode: 'subscription',
         ui_mode: 'hosted_page',
         customer: customerId,
-        // Collect CPF/CNPJ so the NFS-e Corvo issues on this sale has the taker's document.
+        // Collect CPF/CNPJ so the NFS-e NotaPF issues on this sale has the taker's document.
         tax_id_collection: { enabled: true, required: 'if_supported' },
         // Stripe requires this when tax_id_collection is used with an existing customer.
         customer_update: { name: 'auto' },
@@ -162,7 +162,7 @@ export class StripeBillingAdapter extends BillingProvider {
         mode: 'payment',
         ui_mode: 'hosted_page',
         customer: customerId,
-        // Collect CPF/CNPJ so the NFS-e Corvo issues on this sale has the taker's document.
+        // Collect CPF/CNPJ so the NFS-e NotaPF issues on this sale has the taker's document.
         tax_id_collection: { enabled: true, required: 'if_supported' },
         // Stripe requires this when tax_id_collection is used with an existing customer.
         customer_update: { name: 'auto' },

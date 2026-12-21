@@ -538,7 +538,7 @@ export class Invoice {
   }
 
   /**
-   * authorized → cancelled because the portal registered a cancellation Corvo did not ask for
+   * authorized → cancelled because the portal registered a cancellation NotaPF did not ask for
    * (made on the portal's own site, by the municipality, or by a substitution done elsewhere).
    */
   markCancelledOnPortal(detail: string | null): InvoiceEvent {

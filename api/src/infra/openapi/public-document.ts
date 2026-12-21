@@ -16,7 +16,7 @@ export type OpenApiDocument = OpenAPIObject;
 
 /** Version of the public contract (bump together with docs/openapi/CHANGELOG.md). */
 export const PUBLIC_API_VERSION = '0.5.0';
-export const PRODUCTION_SERVER = 'https://api.corvo.tech/v1';
+export const PRODUCTION_SERVER = 'https://emissa-api.kodenk.com.br/v1';
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'] as const;
 type Json = Record<string, any>;
@@ -64,13 +64,13 @@ const RATE_LIMIT_HEADERS = [
   'X-Request-Id',
 ];
 
-const INFO_DESCRIPTION = `The Corvo API issues Brazilian NFS-e (nota fiscal de servico eletronica) through the national system.
+const INFO_DESCRIPTION = `The NotaPF API issues Brazilian NFS-e (nota fiscal de servico eletronica) through the national system.
 
 ## Authentication
 Send your key in the \`x-api-key\` header. Keys are created in the dashboard and come in two environments:
 
-- \`corvo_test_...\` works on the **test** environment (restricted production of the Receita): invoices have no fiscal value, but the company still needs an active A1 certificate.
-- \`corvo_live_...\` works on the **live** environment: invoices are real and each one uses a credit.
+- \`emissa_test_...\` works on the **test** environment (restricted production of the Receita): invoices have no fiscal value, but the company still needs an active A1 certificate.
+- \`emissa_live_...\` works on the **live** environment: invoices are real and each one uses a credit.
 
 A key only sees the data of its own environment. Every route needs a permission (for example \`nfse.invoices.issue\`) that the key must carry; without it the answer is 403.
 
@@ -248,7 +248,7 @@ function apiErrorSchema(): Json {
         type: 'string',
         enum: ['communication', 'validation', 'configuration'],
         description:
-          'Only on NF-e errors: who has to act. `validation`: fix the fields in `details`. `configuration`: complete the company or wait for the release. `communication`: the SEFAZ did not answer; Corvo retries or checks by itself.',
+          'Only on NF-e errors: who has to act. `validation`: fix the fields in `details`. `configuration`: complete the company or wait for the release. `communication`: the SEFAZ did not answer; NotaPF retries or checks by itself.',
       },
       details: {
         description:
@@ -587,13 +587,13 @@ export function toPublicDocument(
   const document: Json = {
     openapi: '3.0.0',
     info: {
-      title: 'Corvo API',
+      title: 'NotaPF API',
       version: PUBLIC_API_VERSION,
       description: INFO_DESCRIPTION,
       contact: {
-        name: 'Corvo',
-        email: 'contato@corvo.tech',
-        url: 'https://corvo.tech',
+        name: 'NotaPF',
+        email: 'administrativo@ajesolucoestec.com.br',
+        url: 'https://emissa.kodenk.com.br',
       },
       license: {
         name: 'AGPL-3.0-only',
@@ -602,10 +602,10 @@ export function toPublicDocument(
     },
     externalDocs: {
       description: 'Guides and examples',
-      url: 'https://corvo.tech/docs',
+      url: 'https://emissa.kodenk.com.br/docs',
     },
     servers: [
-      { url: PRODUCTION_SERVER, description: 'Production (corvo.tech)' },
+      { url: PRODUCTION_SERVER, description: 'Production (emissa.kodenk.com.br)' },
       {
         url: 'https://{host}/v1',
         description:
@@ -626,7 +626,7 @@ export function toPublicDocument(
           in: 'header',
           name: 'x-api-key',
           description:
-            'Your API key: `corvo_test_...` for the test environment, `corvo_live_...` for live.',
+            'Your API key: `emissa_test_...` for the test environment, `emissa_live_...` for live.',
         },
       },
       headers: shared.headers,

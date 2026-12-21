@@ -57,6 +57,70 @@ describe('InvoiceIntakeService', () => {
     );
     expect(companies.ensureReady).not.toHaveBeenCalled();
   });
+  it.each(['pfae_services', 'pfae_rental'] as const)(
+    'normalizes and validates %s before reserving credits',
+    async (issuerKind) => {
+      const person = Company.create(
+        {
+          issuerKind,
+          legalName: 'Ana',
+          taxId: company.taxId,
+          municipalityCode: '3550308',
+        },
+        'tenant',
+      );
+      companies.findById.mockResolvedValue(person);
+      const rental = issuerKind === 'pfae_rental';
+      const request = {
+        companyId: person.id,
+        amount: 2000,
+        competenceDate: '2026-01-10',
+        customer: {
+          taxId: '12345678000195',
+          name: 'Cliente',
+          address: {
+            street: 'Rua A',
+            number: '1',
+            district: 'Centro',
+            zip: '01001000',
+            cityCode: '3550308',
+            city: 'São Paulo',
+            state: 'SP',
+          },
+        },
+        service: {
+          description: 'Operação de teste',
+          code: rental ? '990301' : '010601',
+          municipalityCode: '3550308',
+          fiscal: {
+            regularIndividual: true,
+            ...(rental
+              ? {
+                  classCode: '200027',
+                  cst: '200',
+                  propertyCib: '10203040',
+                  nbsCode: '110022000',
+                  operationIndicator: '020101',
+                }
+              : {
+                  issRate: 3,
+                  nbsCode: '115010000',
+                  operationIndicator: '100301',
+                  classCode: '000001',
+                  cst: '000',
+                }),
+          },
+        },
+      };
+      const result = await intake.prepare(request, 'tenant', 'test');
+      expect(result.normalized.service.fiscal).toEqual(request.service.fiscal);
+      request.service.fiscal.regularIndividual = false;
+      await expect(intake.prepare(request, 'tenant', 'test')).rejects.toThrow(
+        FiscalValidationError,
+      );
+    },
+  );
+
   describe('service defaults', () => {
     const withoutDefault = Company.create(
       {

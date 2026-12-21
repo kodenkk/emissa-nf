@@ -13,12 +13,20 @@ let descriptions: ReadonlyMap<string, string> | undefined;
  * Text for the DPS when the request has no description: the catalog name of the
  * service code (without the final period), or a generic phrase for unknown codes.
  */
-export function defaultServiceDescription(code: string): string {
+function catalogDescriptions(): ReadonlyMap<string, string> {
   descriptions ??= new Map(
     loadCtribnacCatalogFile().entries.map((entry) => [
       entry.code,
       entry.description.replace(/\.\s*$/, ''),
     ]),
   );
-  return descriptions.get(code) ?? GENERIC_DESCRIPTION;
+  return descriptions;
+}
+
+export function knownServiceCode(code: string): boolean {
+  return catalogDescriptions().has(code);
+}
+
+export function defaultServiceDescription(code: string): string {
+  return catalogDescriptions().get(code) ?? GENERIC_DESCRIPTION;
 }

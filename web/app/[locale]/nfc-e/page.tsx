@@ -46,7 +46,7 @@ export default async function NfcePage({ params }: Props) {
         }
         aside={
           <div className="flex justify-center">
-            <figure aria-label={t("receipt.label")} className="flex w-[300px] max-w-full flex-col gap-2.5 rounded-[6px] bg-white px-5 py-[22px] font-mono text-[11.5px] leading-[1.55] text-ink shadow-[0_24px_48px_-20px_rgba(0,0,0,0.7)]">
+            <figure aria-label={t("receipt.label")} className="flex w-[300px] max-w-full flex-col gap-2.5 rounded-[6px] bg-white px-5 py-[22px] font-mono text-[11.5px] leading-[1.55] text-ink border border-border shadow-lg">
               <p className="text-center text-[12.5px] font-bold">{t("receipt.store")}</p>
               <p className="text-center text-ink-2">{t("receipt.doc")}</p>
               <p className="flex justify-between border-t border-dashed border-ink/25 pt-2"><span>{t("receipt.item")}</span><span>15,00</span></p>

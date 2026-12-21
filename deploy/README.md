@@ -2,6 +2,27 @@
 
 This directory contains the Dockerfiles for the API, worker, and web application.
 
+## NotaPF on VPS-02
+
+The Arcane project `emissa-prod` uses [compose.vps02.yml](compose.vps02.yml). Its environment holds the application keys, database passwords, S3 credentials, SMTP URL and `EMISSA_TAG`. Preserve those values across deployments. Rotating encryption keys without migrating encrypted data can make stored documents and certificates inaccessible.
+
+Build `emissa-api` and `emissa-web` from the repository root for Linux AMD64 with the same new tag. Pass `NEXT_PUBLIC_API_URL=/api/proxy/v1` to the web build. Import both images into VPS-02 before changing `EMISSA_TAG`. The worker and migration job use the API image. The calculator has its own version pinned in Compose. No application ports are published on the host.
+
+For the hosted NotaPF dashboard also pass `--build-arg NEXT_PUBLIC_FISCAL_MODE=live`. This locks the dashboard and its proxy to production without changing existing API keys or activating any fiscal provider.
+
+For releases compatible with the current schema, `EMISSA_API_TAG` pins the API and worker independently of migrations. Keep both processes in cloud mode. Only the API receives the [Asaas subscription and webhook configuration](../docs/asaas.md). Never restart an old self-hosted worker against the subscription database, as its startup can reset plan assignments. Recreate it from the current Compose configuration.
+
+For a web-only release, import the new `emissa-web` image, set `EMISSA_WEB_TAG` in the Arcane project environment and update only the `web` service. Keep `EMISSA_TAG` unchanged. To roll back, restore the previous web tag and update just that service. Clear `EMISSA_WEB_TAG` for the next joint release so the web service uses `EMISSA_TAG` again.
+
+Arcane 3.3.1 attempts a registry pull with `updateservices`. For locally imported images, use `docker compose up -d --no-deps --pull never web` in the deployed project directory. With only the Arcane API, temporarily assign all other services to an inactive profile and omit the web dependencies. Verify that `docker compose config --services` returns only `web`. Run the project `up` action with pulls, builds and orphan removal disabled, then restore the full Compose file even if the action fails. Verify the running web image digest, the public site and the API probes.
+
+| Public hostname | HTTP origin on the existing `cloudflare-kodenk` network |
+| --- | --- |
+| emissa.kodenk.com.br | `http://emissa-web:3000` |
+| emissa-api.kodenk.com.br | `http://emissa-api:3000` |
+
+Check the migration exit code, the worker health check, the site at `/pt`, the proxy at `/api/proxy/v1/health/live` and the API at `/v1/health/ready` (JSON status `ok`). For an application rollback, restore the previous compatible image tag while retaining the project environment and volumes. Changing the tag does not roll back a database migration. Back up PostgreSQL and the private documents volume separately.
+
 | File | Purpose |
 | --- | --- |
 | `docker-compose.yml` | Production stack with external S3 storage. |
@@ -26,7 +47,7 @@ From the repository root, run `node scripts/setup-env.mjs` to generate the env f
 
 ## Data cleanup
 
-The worker runs a daily purge (04:00, São Paulo) of old data: finished outbox rows (14 days; failed ones 90; test ones 3), webhook deliveries Corvo sent to your customers (the body is erased after 30 days; final failures are deleted after 90) the notices received from sales and payment platforms (body erased after 30 days; finished sales have the buyer data erased after 90) and the invoices of the test environment (NFS-e, NF-e and NFC-e already authorized, cancelled, rejected or failed, deleted with their PDF and XML files after `TEST_INVOICE_RETENTION_DAYS`, default 30; live invoices are never touched and numbers are never reused). It starts as a dry run: with `DATA_RETENTION_ENABLED=false` (the default) it only counts and logs what it would delete (log lines with `event=data_retention`, fields `rule`, `matched`, `deleted`). After a week of logs, set `DATA_RETENTION_ENABLED=true` on the worker to delete. Rules: `api/src/modules/invoice/infra/typeorm-outbox-retention.ts` and `api/src/infra/retention/notice-retention.ts` and `api/src/modules/invoice/infra/typeorm-test-invoice-retention.ts`.
+The worker runs a daily purge (04:00, São Paulo) of old data: finished outbox rows (14 days; failed ones 90; test ones 3), webhook deliveries NotaPF sent to your customers (the body is erased after 30 days; final failures are deleted after 90) the notices received from sales and payment platforms (body erased after 30 days; finished sales have the buyer data erased after 90) and the invoices of the test environment (NFS-e, NF-e and NFC-e already authorized, cancelled, rejected or failed, deleted with their PDF and XML files after `TEST_INVOICE_RETENTION_DAYS`, default 30; live invoices are never touched and numbers are never reused). It starts as a dry run: with `DATA_RETENTION_ENABLED=false` (the default) it only counts and logs what it would delete (log lines with `event=data_retention`, fields `rule`, `matched`, `deleted`). After a week of logs, set `DATA_RETENTION_ENABLED=true` on the worker to delete. Rules: `api/src/modules/invoice/infra/typeorm-outbox-retention.ts` and `api/src/infra/retention/notice-retention.ts` and `api/src/modules/invoice/infra/typeorm-test-invoice-retention.ts`.
 
 New Redis jobs expire by themselves. Jobs created before that change stay forever; clean them once after updating (inside the running container, from the repository root). The first command is a dry run that only counts; the second deletes old finished jobs:
 

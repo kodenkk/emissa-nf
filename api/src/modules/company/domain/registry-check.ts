@@ -2,6 +2,7 @@ import type { TaxRegimeKind } from './fiscal-profile';
 
 /** What the public CNPJ registry says today about the company. `null` fields are unknown. */
 export interface RegistryInfo {
+  legalNatureCode?: string;
   optanteSimples: boolean | null;
   optanteMei: boolean | null;
   /** 7-digit IBGE code of the address registered in the CNPJ. */
@@ -12,6 +13,7 @@ export interface RegistryInfo {
 
 /** Registration data of a CNPJ, in a neutral shape any form can use to pre-fill itself. Empty text means unknown. */
 export interface CnpjProfile {
+  legalNatureCode?: string;
   legalName: string;
   tradeName: string;
   address: {

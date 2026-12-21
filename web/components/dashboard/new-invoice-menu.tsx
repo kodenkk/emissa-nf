@@ -22,9 +22,9 @@ export function NewInvoiceMenu() {
     <details className="relative">
       <summary className="btn btn-accent cursor-pointer list-none"><Plus size={15} aria-hidden />{t("newInvoice")}</summary>
       <div role="menu" aria-label={t("newChoose")} className="absolute right-0 z-10 mt-2 flex min-w-60 flex-col gap-1 rounded-[12px] border border-border bg-surface p-2 shadow-lg">
-        {service && <Link role="menuitem" href="/app/invoices/new" className="rounded-md px-3 py-2 text-sm hover:bg-white/5">{t("newService")}</Link>}
-        {product && <Link role="menuitem" href="/app/nfe/new" className="rounded-md px-3 py-2 text-sm hover:bg-white/5">{t("newProduct")}</Link>}
-        {consumer && <Link role="menuitem" href="/app/nfe/new?type=nfce" className="rounded-md px-3 py-2 text-sm hover:bg-white/5">{t("newConsumer")}</Link>}
+        {service && <Link role="menuitem" href="/app/invoices/new" className="rounded-md px-3 py-2 text-sm hover:bg-hover">{t("newService")}</Link>}
+        {product && <Link role="menuitem" href="/app/nfe/new" className="rounded-md px-3 py-2 text-sm hover:bg-hover">{t("newProduct")}</Link>}
+        {consumer && <Link role="menuitem" href="/app/nfe/new?type=nfce" className="rounded-md px-3 py-2 text-sm hover:bg-hover">{t("newConsumer")}</Link>}
       </div>
     </details>
   );

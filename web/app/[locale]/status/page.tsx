@@ -1,7 +1,7 @@
 import { use } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { NotaPFWordmark } from "@/components/ui/notapf-logo";
 import { pageMetadata, seoLocale } from "@/lib/seo";
 
 /**
@@ -32,11 +32,11 @@ const incidents = [
 const STATUS_COPY = {
   pt: {
     title: "Status do serviço",
-    description: "Veja o estado da API, dos webhooks e do painel da Corvo, e o histórico de incidentes já resolvidos.",
+    description: "Veja o estado da API, dos webhooks e do painel da NotaPF, e o histórico de incidentes já resolvidos.",
   },
   en: {
     title: "Service status",
-    description: "See the state of the Corvo API, webhooks and dashboard, and the history of incidents that were already resolved.",
+    description: "See the state of the NotaPF API, webhooks and dashboard, and the history of incidents that were already resolved.",
   },
 } as const;
 
@@ -51,7 +51,7 @@ export default function StatusPage({ params }: { params?: Promise<{ locale: stri
     <div className="min-h-screen bg-bg text-text font-sans">
       <nav className="border-b border-border-soft px-10 py-4 flex items-center justify-between">
         <Link href={home}>
-          <CorvoWordmark size={16} variant="green" />
+          <NotaPFWordmark />
         </Link>
         <Link
           href={home}
@@ -66,7 +66,7 @@ export default function StatusPage({ params }: { params?: Promise<{ locale: stri
           Status
         </h1>
         <p className="text-[15px] text-text-3 mb-10">
-          Corvo services and infrastructure components. This page does not show live metrics.
+          NotaPF services and infrastructure components. This page does not show live metrics.
         </p>
 
         {/* Services */}
@@ -77,7 +77,7 @@ export default function StatusPage({ params }: { params?: Promise<{ locale: stri
           {STATUS_SERVICES.map((name) => (
             <div
               key={name}
-              className="flex items-center justify-between px-5 py-3.5 border-b border-[#151515] last:border-b-0"
+              className="flex items-center justify-between px-5 py-3.5 border-b border-border last:border-b-0"
             >
               <span className="text-[14.5px]">{name}</span>
             </div>

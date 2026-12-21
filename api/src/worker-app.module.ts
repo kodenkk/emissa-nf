@@ -77,6 +77,7 @@ import { TypeOrmOutboxRetention } from '@/modules/invoice/infra/typeorm-outbox-r
 import { TEST_INVOICE_RETENTION } from '@/modules/invoice/domain/test-invoice-retention';
 import { TypeOrmTestInvoiceRetention } from '@/modules/invoice/infra/typeorm-test-invoice-retention';
 import { PortalSyncScheduler } from '@/modules/portal-sync/jobs/portal-sync.scheduler';
+import { IndividualFeedScheduler } from '@/modules/portal-sync/jobs/individual-feed.scheduler';
 import { IS_SELF_HOSTED } from '@/shared/deployment-mode';
 import { DpsBuilder } from '@/modules/invoice/domain/fiscal/dps/dps-builder';
 
@@ -156,6 +157,7 @@ import { DpsBuilder } from '@/modules/invoice/domain/fiscal/dps/dps-builder';
     ImportCleanupCron,
     ImportEmitRecoveryCron,
     PortalSyncScheduler,
+    IndividualFeedScheduler,
     AccountAuditRetentionScheduler,
     OutboxRetentionScheduler,
     { provide: OUTBOX_RETENTION, useClass: TypeOrmOutboxRetention },

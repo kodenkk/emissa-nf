@@ -113,6 +113,29 @@ export class NfeRecipientDto {
 }
 
 export class NfeItemTaxDto {
+  @ApiPropertyOptional({
+    description:
+      'Produtor rural pessoa física no regime regular, CST 00, sem incidência de PIS/Cofins.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  regularIndividual?: boolean;
+
+  @ApiPropertyOptional({ enum: ['000001', '200036'] })
+  @IsOptional()
+  @IsString()
+  @Matches(/^(000001|200036)$/)
+  classCode?: string;
+
+  @ApiPropertyOptional({
+    description: 'Alíquota integral de ICMS da venda interna (%).',
+  })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0.0001)
+  @Max(99.9999)
+  icmsRate?: number;
+
   @ApiPropertyOptional({ minimum: 0, maximum: 8 })
   @IsOptional()
   @NumericOption('origin', [0, 1, 2, 3, 4, 5, 6, 7, 8])
@@ -281,7 +304,7 @@ export class NfeItemDto {
 
   @ApiPropertyOptional({
     description:
-      'Approximate value of the taxes of the item (Lei 12.741/2012), up to 2 decimals. Left out, Corvo fills it from the IBPT table (by NCM and the UF of the issuer); what you send wins. If the table or the NCM is missing, vTotTrib stays out and the answer warns `IBPT_TABLE_UNAVAILABLE` or `IBPT_NCM_NOT_FOUND`.',
+      'Approximate value of the taxes of the item (Lei 12.741/2012), up to 2 decimals. Left out, NotaPF fills it from the IBPT table (by NCM and the UF of the issuer); what you send wins. If the table or the NCM is missing, vTotTrib stays out and the answer warns `IBPT_TABLE_UNAVAILABLE` or `IBPT_NCM_NOT_FOUND`.',
   })
   @IsOptional()
   @IsNumber(money)
@@ -351,7 +374,7 @@ export class NfePaymentDto {
   @ApiPropertyOptional({
     type: NfceCardDto,
     description:
-      'Cards, PIX and other electronic payments. The SEFAZ requires it with `tPag` 03, 04 and 17 (rejection 391): left out, Corvo sends `tpIntegra` 2 (not integrated).',
+      'Cards, PIX and other electronic payments. The SEFAZ requires it with `tPag` 03, 04 and 17 (rejection 391): left out, NotaPF sends `tpIntegra` 2 (not integrated).',
   })
   @IsOptional()
   @IsObject()

@@ -54,7 +54,7 @@ import {
   type WeekIssued,
 } from './weekly-summary.model';
 
-const DEFAULT_APP_URL = 'https://www.corvo.tech/app';
+const DEFAULT_APP_URL = 'https://emissa.kodenk.com.br/app';
 const HOUR_MS = 3_600_000;
 /** A purchase is reminded about from 24 hours after it started, for as long as 3 days. */
 const REMINDER_AFTER_MS = 24 * HOUR_MS;
@@ -293,7 +293,7 @@ export class LifecycleEmailsService {
               what:
                 purchase.kind === 'avulso' && purchase.units
                   ? `${purchase.units} ${purchase.units === 1 ? 'nota' : 'notas'}`
-                  : 'uma assinatura do Corvo',
+                  : 'uma assinatura da NotaPF',
               billingUrl: this.page('billing'),
             }),
           ),
@@ -528,11 +528,11 @@ export class LifecycleEmailsService {
       ...email,
       from: this.config.get<string>(
         'WEEKLY_SUMMARY_FROM',
-        'Pedro da Corvo <pedro@news.corvo.tech>',
+        'NotaPF <administrativo@ajesolucoestec.com.br>',
       ),
       replyTo: this.config.get<string>(
         'WEEKLY_SUMMARY_REPLY_TO',
-        'pedro@corvo.tech',
+        'administrativo@ajesolucoestec.com.br',
       ),
       headers: this.unsubscribeHeaders(token, unsubscribeUrl),
     };

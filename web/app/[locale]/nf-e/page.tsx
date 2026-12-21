@@ -75,10 +75,10 @@ export default async function NfePage({ params }: Props) {
           </div>
         }
         aside={
-          <figure aria-label={t("code.label")} className="min-w-0 rounded-[18px] border border-white/[0.08] bg-[#101010] p-5 font-mono text-[12.5px] leading-[1.7] text-text shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)] sm:p-6">
+          <figure aria-label={t("code.label")} className="min-w-0 rounded-[18px] border border-border bg-surface p-5 font-mono text-[12.5px] leading-[1.7] text-text shadow-sm sm:p-6">
             <p className="text-text-3">POST /v1/invoices</p>
             <pre className="mt-2 overflow-x-auto whitespace-pre text-text">{REQUEST}</pre>
-            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 border-t border-white/[0.06] pt-4">
+            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 border-t border-border pt-4">
               <span className="text-accent">202</span>
               <span className="text-text-2">{t("code.result")}</span>
             </div>
@@ -93,7 +93,7 @@ export default async function NfePage({ params }: Props) {
           <h2 id="ciclo" className="max-w-[760px] text-balance text-[clamp(28px,3.8vw,44px)] font-semibold leading-[1.06] tracking-[-0.035em] text-text">{t("lifecycle.title")}</h2>
           <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {STEPS.map(([key, code, tool]) => (
-              <li key={key} className="flex flex-col gap-2 rounded-[16px] border border-white/[0.08] bg-[#101010] p-5">
+              <li key={key} className="flex flex-col gap-2 rounded-[16px] border border-border bg-surface p-5">
                 <code className="break-words font-mono text-[11.5px] text-accent">{code}</code>
                 <code className="break-words font-mono text-[11.5px] text-text-3">MCP: {tool}</code>
                 <p className="text-[16px] font-semibold text-text">{t(`lifecycle.steps.${key}.title`)}</p>
@@ -112,7 +112,7 @@ export default async function NfePage({ params }: Props) {
         </div>
         <div className="flex flex-col items-start gap-5">
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <CtaLink href={`/${locale}#pricing`} variant="primary">{t("credit.plans")}</CtaLink>
+            <CtaLink href={`/${locale}/empresas#pricing`} variant="primary">{t("credit.plans")}</CtaLink>
             <CtaLink href={`/${locale}/nfc-e`} variant="secondary">{t("credit.other")}</CtaLink>
           </div>
           <StatusNote note={note} detail={t("hero.release")} />

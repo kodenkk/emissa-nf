@@ -16,14 +16,17 @@ export function Footer() {
             {t("brand")} · {t("license")}
           </span>
           <div className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-text-4">
+            <Link href={`/${locale}/brand`} className="hover:text-text-2 transition-colors">
+              {t("brandGuide")}
+            </Link>
             <Link
-              href={`/${locale}#agents`}
+              href={`/${locale}/empresas#features`}
               className="hover:text-text-2 transition-colors"
             >
               {t("features")}
             </Link>
             <Link
-              href={`/${locale}#pricing`}
+              href={`/${locale}/empresas#pricing`}
               className="hover:text-text-2 transition-colors"
             >
               {t("pricing")}

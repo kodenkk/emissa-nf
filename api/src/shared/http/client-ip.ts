@@ -11,7 +11,7 @@ export type HttpClientIpRequest = {
  *
  * Forwarded headers are only believed when they come from something we can
  * authenticate or that the operator explicitly declared:
- * - the Corvo web proxy, which proves itself with PROXY_SHARED_SECRET and
+ * - the NotaPF web proxy, which proves itself with PROXY_SHARED_SECRET and
  *   sends the real browser IP in `x-corvo-client-ip`;
  * - Cloudflare, only when TRUST_CF_CONNECTING_IP=true (the origin must then
  *   accept traffic from Cloudflare only).

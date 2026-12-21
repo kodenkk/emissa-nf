@@ -24,12 +24,17 @@ const settings = (overrides: Partial<NfeSettings> = {}): NfeSettings => ({
 });
 
 function setup(
-  options: { settings?: NfeSettings | null; state?: string | null } = {},
+  options: {
+    issuerKind?: string;
+    settings?: NfeSettings | null;
+    state?: string | null;
+  } = {},
 ) {
   const stored = options.settings === undefined ? settings() : options.settings;
   const service = new ProductCalculationService(
     {
       findById: jest.fn().mockResolvedValue({
+        issuerKind: options.issuerKind,
         addressState: options.state === undefined ? 'SP' : options.state,
       }),
     } as unknown as CompanyService,
@@ -54,6 +59,18 @@ const item = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe('ProductCalculationService', () => {
+  it('calculates rural ICMS before IBS/CBS, rejects CSOSN and other operations', async () => {
+    const calculate = setup({ issuerKind: 'prpf' });
+    const tax = { regularIndividual: true, icmsRate: 17, classCode: '200036' };
+    const input = item({ tax, cfop: '5101', ncm: '10059010' });
+    const result = await calculate([input, input]);
+    expect(result.totals.ibsCbs).toMatchObject({ icms: '6.80', base: '33.20' });
+    expect(result.items[0].icmsSn).toBeNull();
+    await expect(
+      calculate([{ ...input, tax: { ...tax, csosn: '102' } }]),
+    ).rejects.toThrow();
+    await expect(calculate([{ ...input, cfop: '6101' }])).rejects.toThrow();
+  });
   it('answers the contract: per item and totals, money as 2-place strings', async () => {
     const result = await setup()([item()]);
     expect(result).toEqual({
@@ -168,7 +185,7 @@ describe('ProductCalculationService', () => {
 
   it('CSOSN 101 takes the rate of the item when the company has none', async () => {
     const result = await setup()([item({ tax: { csosn: '101', pCredSN: 3 } })]);
-    expect(result.items[0].icmsSn.pCredSN).toBe('3.0000');
+    expect(result.items[0].icmsSn?.pCredSN).toBe('3.0000');
   });
 
   it('an NCM or CFOP with the wrong size is a 422 on the field, like the emission', async () => {

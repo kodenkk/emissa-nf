@@ -1,3 +1,4 @@
+import { ruralIbsCbs } from './rural.group';
 import { centsToString } from '../totals';
 import type { NfeDraftItem } from '../nfe-draft';
 import {
@@ -77,6 +78,25 @@ function icms(item: NfeDraftItem): XmlNode {
 
 /** Simples Nacional ICMS, zeroed PIS/COFINS "outras operações" and the approximate taxes of the item. */
 function imposto(item: NfeDraftItem): XmlNode {
+  const rural = item.calc?.rural;
+  if (rural)
+    return {
+      vTotTrib: item.calc?.vTotTrib ?? undefined,
+      ICMS: {
+        ICMS00: {
+          orig: 0,
+          CST: '00',
+          modBC: 3,
+          vBC: rural.icms.base,
+          pICMS: rural.icms.rate,
+          vICMS: rural.icms.amount,
+        },
+      },
+      ...(rural.year === 2026
+        ? { PIS: { PISNT: { CST: '08' } }, COFINS: { COFINSNT: { CST: '08' } } }
+        : {}),
+      IBSCBS: ruralIbsCbs(rural),
+    };
   return {
     vTotTrib: item.calc?.vTotTrib ?? undefined,
     ICMS: icms(item),
@@ -114,5 +134,6 @@ export function detGroup(ctx: BuildContext): XmlNode[] {
         : item.description,
     ),
     imposto: imposto(item),
+    ...(item.calc?.rural ? { vItem: item.calc.rural.vItem } : {}),
   }));
 }

@@ -110,8 +110,8 @@ describe('EmailProcessor', () => {
             subject: 'Assunto',
             html: '<p>Corpo</p>',
             text: 'Corpo',
-            from: 'Pedro da Corvo <pedro@news.corvo.tech>',
-            replyTo: 'pedro@corvo.tech',
+            from: 'NotaPF <administrativo@ajesolucoestec.com.br>',
+            replyTo: 'administrativo@ajesolucoestec.com.br',
             headers: { 'List-Unsubscribe': '<https://x.test/u>' },
           },
         },
@@ -125,8 +125,8 @@ describe('EmailProcessor', () => {
         subject: 'Assunto',
         html: '<p>Corpo</p>',
         text: 'Corpo',
-        from: 'Pedro da Corvo <pedro@news.corvo.tech>',
-        replyTo: 'pedro@corvo.tech',
+        from: 'NotaPF <administrativo@ajesolucoestec.com.br>',
+        replyTo: 'administrativo@ajesolucoestec.com.br',
         headers: { 'List-Unsubscribe': '<https://x.test/u>' },
       });
     });

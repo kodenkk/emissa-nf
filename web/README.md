@@ -1,4 +1,4 @@
-# Corvo NFS-e — Web
+# NotaPF — Web
 
 <p>
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000" />
@@ -6,7 +6,13 @@
   <img alt="License: AGPL-3.0-only" src="https://img.shields.io/badge/license-AGPL--3.0--only-blue" />
 </p>
 
-The Corvo website, API reference and dashboard. Part of the [Corvo monorepo](../README.md); the backend is in [`api/`](../api/README.md).
+The NotaPF website, API reference and dashboard. The backend is in [`api/`](../api/README.md).
+
+## Visual identity
+
+The footer links to the brand guide at `/pt/brand` and `/en/brand`. The [downloadable kit](public/brand/notapf.zip) includes the wordmarks, symbols and app icons.
+
+Use [NotaPFWordmark](components/ui/notapf-logo.tsx) on light surfaces. The white variant is for dark backgrounds. Use NotaPFLogo alone for compact placements. The [approved artwork](public/brand/notapf/) includes light, dark and monochrome variants. The [theme](app/globals.css) loads Instrument Sans and JetBrains Mono locally.
 
 ## 📑 Contents
 
@@ -71,9 +77,9 @@ Copy [.env.example](.env.example) to `.env.local` for development outside Docker
 | `API_BASE_URL` | Server-only upstream origin, without `/v1`. |
 | `APP_ORIGIN` | Exact browser origin, checked on mutations. Required over HTTPS in production. |
 | `SITE_ACCESS_MODE` | `open` enables login and dashboard; `coming-soon` keeps the site in prelaunch mode. |
-| `NEXT_PUBLIC_MCP_URL` | Optional. Address shown to users for the MCP server (defaults to `https://api.corvo.tech/mcp`). |
+| `NEXT_PUBLIC_MCP_URL` | Optional. Address shown to users for the MCP server (defaults to `https://emissa-api.kodenk.com.br/mcp`). |
 | `SUPPORT_WHATSAPP_NUMBER` | Optional, read at runtime. Digits with country code (e.g. `5551999999999`). Shows the "Precisa de ajuda?" WhatsApp button in the dashboard. |
-| `SUPPORT_WHATSAPP_MESSAGE` | Optional. Prefilled WhatsApp text (default: "Olá! Preciso de ajuda com a Corvo."). |
+| `SUPPORT_WHATSAPP_MESSAGE` | Optional. Prefilled WhatsApp text (default: "Olá! Preciso de ajuda com a NotaPF."). |
 | `SUPPORT_EMAIL` | Optional. Support e-mail, shown in the Ajuda menu. |
 | `COMMUNITY_WHATSAPP_URL` | Optional. Group invite, `https://chat.whatsapp.com/...` or `https://wa.me/...`. |
 | `SUPPORT_AVATAR_URL` | Optional. `https://` image shown on the help button. |
@@ -108,7 +114,7 @@ The API reference is typed content, not Markdown: `lib/docs/content/en.ts` and `
 
 ## 🔎 SEO
 
-Per-page metadata (canonical, hreflang, Open Graph, Twitter) comes from `lib/seo.ts`. Structured data is rendered with `components/seo/json-ld.tsx`. `app/sitemap.ts` and `app/robots.ts` list every public page in both languages; the dashboard, login and agent approval screens are sent with `noindex`. The share image is `public/og-corvo-1200x630.png`.
+Per-page metadata (canonical, hreflang, Open Graph, Twitter) comes from `lib/seo.ts`. Structured data is rendered with `components/seo/json-ld.tsx`. `app/sitemap.ts` and `app/robots.ts` list every public page in both languages; the dashboard, login and agent approval screens are sent with `noindex`. The share image is `public/og-notapf-1200x630.png`.
 
 ## 🧪 Testing
 

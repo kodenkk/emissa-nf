@@ -66,7 +66,7 @@ export type EnqueueSchedulePausedInput = {
   certificateLabel?: string;
 };
 
-const DEFAULT_APP_URL = 'https://www.corvo.tech/app';
+const DEFAULT_APP_URL = 'https://emissa.kodenk.com.br/app';
 
 /** APP_URL may be the site origin or already end with /app; the pages live under /app/... */
 function appPage(appUrl: string, path: string): string {

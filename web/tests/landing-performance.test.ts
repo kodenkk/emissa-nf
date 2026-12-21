@@ -9,8 +9,8 @@ describe("landing image performance", () => {
     expect((nextConfig as { images?: { formats?: string[] } }).images?.formats).toEqual(["image/avif", "image/webp"]);
   });
 
-  it("keeps the source PNG of the dashboard screenshot under 100 KB", () => {
-    expect(statSync(join(__dirname, "..", "public", "dash", "dashboard-hero-2000x1180.png")).size).toBeLessThan(100_000);
+  it.each(["notapf-pt.png", "notapf-en.png"])("keeps dashboard preview %s under 100 KB", (file) => {
+    expect(statSync(join(__dirname, "..", "public", "dash", file)).size).toBeLessThan(100_000);
   });
 
   it("caps the hero image at its rendered width instead of the 100vw default", () => {

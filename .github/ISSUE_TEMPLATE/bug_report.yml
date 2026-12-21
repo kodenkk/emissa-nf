@@ -52,7 +52,7 @@ body:
     attributes:
       label: Onde roda / Where it runs
       options:
-        - Corvo nuvem / cloud (corvo.tech)
+        - NotaPF nuvem / cloud (emissa.kodenk.com.br)
         - Self-hosted
     validations:
       required: true

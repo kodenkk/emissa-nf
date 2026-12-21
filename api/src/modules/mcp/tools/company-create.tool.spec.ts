@@ -10,7 +10,7 @@ describe('company_create', () => {
     const create = jest.fn().mockResolvedValue({
       toSnapshot: () => ({
         id: 'company-1',
-        legalName: 'Corvo Ltda',
+        legalName: 'NotaPF Ltda',
         taxId: '11222333000181',
         status: 'pending_setup',
       }),
@@ -22,7 +22,7 @@ describe('company_create', () => {
     await expect(
       handler(
         {
-          legal_name: 'Corvo Ltda',
+          legal_name: 'NotaPF Ltda',
           tax_id: '11.222.333/0001-81',
           tax_regime: 'simple_national',
           simples_rate: '6.54',
@@ -41,7 +41,7 @@ describe('company_create', () => {
     });
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
-        legalName: 'Corvo Ltda',
+        legalName: 'NotaPF Ltda',
         taxId: '11.222.333/0001-81',
         taxRegime: 'Simples Nacional',
         simplesRate: '6.54',
@@ -55,7 +55,7 @@ describe('company_create', () => {
   describe('certificate_id (office mode)', () => {
     const CERT = '33333333-3333-4333-8333-333333333333';
     const input = {
-      legal_name: 'Corvo Ltda',
+      legal_name: 'NotaPF Ltda',
       tax_id: '11222333000181',
       tax_regime: 'mei',
       municipality_code: '3550308',
@@ -71,7 +71,7 @@ describe('company_create', () => {
         id: 'company-1',
         toSnapshot: () => ({
           id: 'company-1',
-          legalName: 'Corvo Ltda',
+          legalName: 'NotaPF Ltda',
           taxId: '11222333000181',
           status: 'pending_setup',
         }),

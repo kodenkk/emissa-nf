@@ -190,6 +190,10 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
         }),
       ),
       fiscalSchemaVersion: str(),
+      issuerKind: str({
+        enum: ['company', 'pfae_services', 'pfae_rental', 'prpf'],
+        description: 'Individuals are registration-only and have no corporate tax profile.',
+      }),
       certificateId: nullable(
         uuid({
           description:
@@ -328,6 +332,7 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
   }),
   CnpjProfile: obj(
     {
+      legalNatureCode: str({ example: '4138' }),
       legalName: str(),
       tradeName: str(),
       address: ref('PostalAddress'),
@@ -358,7 +363,7 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
         }),
       ),
     },
-    ['openingDate'],
+    ['openingDate', 'legalNatureCode'],
     { description: 'Empty text means the registry did not say.' },
   ),
   FiscalProfile: obj(
@@ -603,13 +608,13 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
         total: num(),
         corvo: num({
           description:
-            'NFS-e, NF-e and NFC-e issued by Corvo, authorized and not cancelled.',
+            'NFS-e, NF-e and NFC-e issued by NotaPF, authorized and not cancelled.',
         }),
         portal: num({
           description:
-            'NFS-e issued outside Corvo that the national portal shows, minus the ones the portal cancelled.',
+            'NFS-e issued outside NotaPF that the national portal shows, minus the ones the portal cancelled.',
         }),
-        manual: num({ description: 'What was typed as billed outside Corvo.' }),
+        manual: num({ description: 'What was typed as billed outside NotaPF.' }),
       }),
       remaining: num({ description: 'Up to the limit; 0 once it is passed.' }),
       percentUsed: num({ description: 'Of the limit, one decimal.' }),
@@ -620,7 +625,7 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
       }),
       note: str({
         description:
-          'NF-e and NFC-e issued outside Corvo only count when typed in manually.',
+          'NF-e and NFC-e issued outside NotaPF only count when typed in manually.',
       }),
     },
     [
@@ -669,11 +674,11 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
       type: str({
         enum: ['communication', 'validation', 'configuration'],
         description:
-          '`validation`: the SEFAZ rejected or denied the note, fix what the message says. `communication`: the SEFAZ did not answer; Corvo checks by the key, you do not resend. `configuration`: complete the company or the release.',
+          '`validation`: the SEFAZ rejected or denied the note, fix what the message says. `communication`: the SEFAZ did not answer; NotaPF checks by the key, you do not resend. `configuration`: complete the company or the release.',
       }),
       code: str({
         description:
-          'The cStat of a SEFAZ rejection (`225`), or a Corvo code (`SEFAZ_NO_ANSWER`, `SEFAZ_UNAVAILABLE`, `CERTIFICATE_NOT_FOUND`...).',
+          'The cStat of a SEFAZ rejection (`225`), or a NotaPF code (`SEFAZ_NO_ANSWER`, `SEFAZ_UNAVAILABLE`, `CERTIFICATE_NOT_FOUND`...).',
       }),
       message: str(),
       hint: str({ description: 'What to do about a known SEFAZ rejection.' }),
@@ -783,7 +788,7 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
       lastError: { ...nullable({ type: 'object' }), allOf: [ref('NfeError')] },
       nextCheckAt: nullable(
         dateTime({
-          description: 'When Corvo looks at the SEFAZ again, if it does.',
+          description: 'When NotaPF looks at the SEFAZ again, if it does.',
         }),
       ),
       qrCode: nullable(
@@ -817,7 +822,7 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
       contingencyDeadlineAt: nullable(
         dateTime({
           description:
-            'NFC-e only: the limit (24 hours) to transmit an off-line NFC-e. Corvo warns by e-mail and webhook after 20 hours.',
+            'NFC-e only: the limit (24 hours) to transmit an off-line NFC-e. NotaPF warns by e-mail and webhook after 20 hours.',
         }),
       ),
       fiscalEvents: array(ref('NfeEvent'), {
@@ -954,7 +959,7 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
     status: str({
       enum: ['pending', 'pending_check', 'registered', 'rejected'],
       description:
-        '`pending_check`: the SEFAZ did not answer; Corvo checks by the key and does not send another.',
+        '`pending_check`: the SEFAZ did not answer; NotaPF checks by the key and does not send another.',
     }),
     text: nullable(
       str({ description: 'The justification or the correction.' }),
@@ -1197,12 +1202,12 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
           'emission_failures',
         ],
         description:
-          'What the connection tests see: `portal_down` when the national portal is down, or a problem on the Corvo side (`gov_unreachable_from_us`, `no_internet`, `emission_failures`). Invoices wait in the queue and are sent once the connection is back.',
+          'What the connection tests see: `portal_down` when the national portal is down, or a problem on the NotaPF side (`gov_unreachable_from_us`, `no_internet`, `emission_failures`). Invoices wait in the queue and are sent once the connection is back.',
       }),
       since: nullable(dateTime()),
       ourSide: bool({
         description:
-          'True when the trouble is on the Corvo side, not the portal.',
+          'True when the trouble is on the NotaPF side, not the portal.',
       }),
       authorities: array(
         obj({

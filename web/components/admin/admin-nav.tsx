@@ -10,6 +10,7 @@ const TABS = [
   { key: "users", href: "/app/admin/users" },
   { key: "attention", href: "/app/admin/attention" },
   { key: "audit", href: "/app/admin/audit" },
+  { key: "questionnaire", href: "/app/admin/questionario" },
 ] as const;
 
 /** Tab bar shared by every admin page. Scrolls sideways on narrow screens. */

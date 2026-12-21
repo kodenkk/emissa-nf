@@ -15,7 +15,7 @@ export const FAQ_ITEMS = [
   // The three types of invoice: the answer links to the NF-e page and, as a second link, to the NFC-e page.
   { id: "types", path: "/nf-e", extra: { path: "/nfc-e" } },
   // The visible link goes to the pricing section of the landing; machines get the landing itself.
-  { id: "companies", path: "", anchor: "#pricing" },
+  { id: "companies", path: "/empresas", anchor: "#pricing" },
   { id: "payments", path: "/docs/payment-integrations" },
   // The SDK answer also covers the MCP server for AI agents, so it carries a second link.
   { id: "sdks", path: "/docs/sdks", extra: { path: "/docs/mcp" } },
@@ -55,16 +55,30 @@ export function landingFaq(locale: SeoLocale, live = nfeProductionEnabled()): Fa
 }
 
 /** schema.org FAQPage for the landing of the given language. */
-export function faqPageJsonLd(locale: SeoLocale): Record<string, unknown> {
+export function faqPageJsonLd(locale: SeoLocale) {
+  return faqSchema(locale, "/empresas", landingFaq(locale));
+}
+
+export function individualFaqJsonLd(locale: SeoLocale) {
+  const copy = MESSAGES[locale].Individual;
+  const items = ([1, 2, 3, 4] as const).map((n) => ({
+    question: copy[`q${n}`],
+    answer: copy[`a${n}`],
+    url: pageUrl(locale),
+  }));
+  return faqSchema(locale, "", items);
+}
+
+function faqSchema(locale: SeoLocale, path: string, entries: Pick<FaqEntry, "question" | "answer" | "url">[]): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "@id": `${pageUrl(locale)}#faq`,
-    url: pageUrl(locale),
+    "@id": `${pageUrl(locale, path)}#faq`,
+    url: pageUrl(locale, path),
     inLanguage: locale === "pt" ? "pt-BR" : "en",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     publisher: { "@id": `${SITE_URL}/#organization` },
-    mainEntity: landingFaq(locale).map((entry) => ({
+    mainEntity: entries.map((entry) => ({
       "@type": "Question",
       name: entry.question,
       acceptedAnswer: { "@type": "Answer", text: entry.answer, url: entry.url },

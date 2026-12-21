@@ -50,7 +50,7 @@ export function NotesBalance({ plan, onNavigate }: { plan: BillingPlan; onNaviga
       {usage.avulsoBalance > 0 && <p className="text-[12px] text-text-3">{t("avulsoLine", { count: usage.avulsoBalance })}</p>}
 
       <Link href="/app/billing" onClick={onNavigate} className="text-[13px] text-accent transition-opacity hover:opacity-80">
-        {available === 0 ? t("buyNotes") : t("manageBilling")}
+        {available === 0 && plan.slug !== "self-hosted" && plan.slug !== "emissao" ? t("buyNotes") : t("manageBilling")}
       </Link>
     </div>
   );

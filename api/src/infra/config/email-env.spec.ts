@@ -13,7 +13,7 @@ describe('email environment configuration', () => {
     const expected = {
       RESEND_API_KEY: 'ms_test_env_fixture',
       RESEND_BASE_URL: 'https://api.millionsend.com',
-      EMAIL_FROM: 'Corvo <noreply@example.com>',
+      EMAIL_FROM: 'NotaPF <noreply@example.com>',
     };
     writeFileSync(
       envFile,

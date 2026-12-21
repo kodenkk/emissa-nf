@@ -26,7 +26,9 @@ export function nfeIssuerOf(
     uf,
     cUF: UF_TABLE[uf].cUF,
     stateRegistration: settings.stateRegistration ?? '',
-    crt: settings.crt,
+    ...(company.issuerKind === 'prpf'
+      ? { crt: 3, rural: true }
+      : { crt: settings.crt }),
     address: {
       street: company.addressStreet ?? '',
       number: company.addressNumber ?? '',
@@ -40,10 +42,10 @@ export function nfeIssuerOf(
   };
 }
 
-/** `verProc` (at most 20 characters): the app version, or just "Corvo". */
+/** `verProc` (at most 20 characters): the app version, or just "NotaPF". */
 export function nfeVerProc(config: ConfigService): string {
   const version = config.get<string>('APP_VERSION');
-  return version ? `Corvo ${version}`.slice(0, 20) : 'Corvo';
+  return version ? `NotaPF ${version}`.slice(0, 20) : 'NotaPF';
 }
 
 /** The four NFE_RESP_TEC_* settings, or nothing when any is empty. */

@@ -21,6 +21,7 @@ import {
   Req,
   Inject,
   UnauthorizedException,
+  UnprocessableEntityException,
   NotFoundException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
@@ -90,6 +91,7 @@ function dtoToCreateInput(dto: CreateCompanyDto): CreateCompanyInput {
   const result: CreateCompanyInput = {
     legalName: dto.legalName,
     taxId: dto.taxId,
+    issuerKind: dto.issuerKind,
     taxRegime: dto.taxRegime,
   };
   if (dto.tradeName !== undefined) result.tradeName = dto.tradeName;
@@ -228,10 +230,9 @@ export class CompanyController {
       company.id,
       tenantId,
     );
-    const warnings = await this.companyService.registryWarnings(
-      company,
-      dto.taxRegime,
-    );
+    const warnings = dto.taxRegime
+      ? await this.companyService.registryWarnings(company, dto.taxRegime)
+      : [];
     return data({
       ...toView(company, false, regime),
       ...(warnings.length > 0 ? { warnings } : {}),
@@ -429,11 +430,16 @@ export class CompanyController {
   ): Promise<DataEnvelope<CompanyFiscalProfile>> {
     const context = this.requireAuthContext(req);
     const tenantId = context.activeTenantId;
-    await this.companyService.findById(
+    const issuer = await this.companyService.findById(
       id,
       tenantId,
       executionEnvironment(context),
     );
+    if ((issuer.issuerKind ?? 'company') !== 'company')
+      throw new UnprocessableEntityException({
+        code: 'INDIVIDUAL_REGIME_UNAVAILABLE',
+        message: 'Corporate tax profiles do not apply to individual issuers',
+      });
     const confirmed = dto.confirm === true;
     const desired: NewFiscalProfile = {
       taxRegime: dto.taxRegime,

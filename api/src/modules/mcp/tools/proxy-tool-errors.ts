@@ -3,7 +3,7 @@ import { HttpException } from '@nestjs/common';
 /** What the agent can do about each office-mode refusal. Fixed texts: nothing here comes from user data. */
 const HINTS: Record<string, string> = {
   PROXY_MODE_UNAVAILABLE:
-    'O recurso ainda não foi liberado nesta instalação: quem opera a Corvo precisa ligar a trava NFSE_PROXY_MODE_ENABLED. Não há o que fazer pelo MCP; explique isso à pessoa.',
+    'O recurso ainda não foi liberado nesta instalação: quem opera a NotaPF precisa ligar a trava NFSE_PROXY_MODE_ENABLED. Não há o que fazer pelo MCP; explique isso à pessoa.',
   PROXY_MODE_DISABLED:
     'Para usar certificado de procurador, ligue o modo escritório com workspace_settings_update (proxy_mode: true), mostrando a prévia à pessoa antes do confirm.',
   PROXY_MODE_IN_USE:

@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { AsaasClient } from './infra/asaas.client';
+import { AsaasContracts } from './infra/asaas-contracts';
+import { AsaasPaymentsService } from './application/asaas-payments.service';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CreditsModule } from '@/modules/credits/credits.module';
@@ -32,6 +35,9 @@ import { PricingService } from '@/modules/plans/application/pricing.service';
     TypeOrmModule.forFeature([PaymentIntentOrmEntity]),
   ],
   providers: [
+    AsaasClient,
+    AsaasContracts,
+    AsaasPaymentsService,
     PricingService,
     StripeGateway,
     StripeBillingAdapter,
@@ -58,6 +64,8 @@ import { PricingService } from '@/modules/plans/application/pricing.service';
     PaymentHistoryService,
   ],
   exports: [
+    AsaasClient,
+    AsaasPaymentsService,
     BillingService,
     WooviPaymentsService,
     StripePaymentsService,

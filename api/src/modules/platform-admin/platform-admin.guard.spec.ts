@@ -74,7 +74,7 @@ describe('PlatformAdminGuard', () => {
   });
 
   it('libera admin e preenche request.platformAdmin', async () => {
-    const { guard } = make({ isAdmin: true, email: 'owner@corvo.tech' });
+    const { guard } = make({ isAdmin: true, email: 'owner@emissa.kodenk.com.br' });
     const request: Record<string, unknown> = {
       authMode: 'cookie',
       authContext: member,
@@ -84,7 +84,7 @@ describe('PlatformAdminGuard', () => {
     await expect(guard.canActivate(ctx(request))).resolves.toBe(true);
     expect(request.platformAdmin).toEqual({
       authUserId: 'user-1',
-      email: 'owner@corvo.tech',
+      email: 'owner@emissa.kodenk.com.br',
       ipHash: expect.stringMatching(/^[0-9a-f]{64}$/),
     });
   });

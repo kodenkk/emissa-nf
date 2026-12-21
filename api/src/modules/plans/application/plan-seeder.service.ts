@@ -1,10 +1,19 @@
-import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
+import { Injectable, OnApplicationBootstrap, Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { IPlanRepository } from '../domain/plan.repository';
-import { CreatePlanInput, Plan, PlanSlug } from '../domain/plan';
+import {
+  CreatePlanInput,
+  Plan,
+  PlanSlug,
+  ISSUANCE_MONTHLY_NOTES,
+} from '../domain/plan';
 import { Logger } from '@nestjs/common';
 
 /** `self-hosted` is created by a migration, never seeded: cloud has no such plan to show. */
-const SEED_DATA: Record<Exclude<PlanSlug, 'self-hosted'>, CreatePlanInput> = {
+const SEED_DATA: Record<
+  Exclude<PlanSlug, 'self-hosted' | 'emissao'>,
+  CreatePlanInput
+> = {
   free: {
     slug: 'free',
     name: 'Sem plano',
@@ -93,7 +102,10 @@ const SEED_DATA: Record<Exclude<PlanSlug, 'self-hosted'>, CreatePlanInput> = {
 export class PlanSeederService implements OnApplicationBootstrap {
   private readonly logger = new Logger(PlanSeederService.name);
 
-  constructor(private readonly planRepo: IPlanRepository) {}
+  constructor(
+    private readonly planRepo: IPlanRepository,
+    @Optional() private readonly config?: ConfigService,
+  ) {}
 
   async onApplicationBootstrap(): Promise<void> {
     await this.seedIfMissing();
@@ -116,6 +128,28 @@ export class PlanSeederService implements OnApplicationBootstrap {
       this.logger.log(`Seeded plan: ${plan.slug} (${plan.name})`);
     }
 
+    if (this.config?.get<boolean>('asaas.enabled')) {
+      const allowance = ISSUANCE_MONTHLY_NOTES;
+      const existing = await this.planRepo.findBySlug('emissao');
+      if (!existing) {
+        await this.planRepo.save(
+          Plan.create({
+            ...SEED_DATA.free,
+            slug: 'emissao',
+            name: 'Emissão',
+            description: 'Plano de emissão de notas fiscais',
+            monthlyCreditAllowance: allowance,
+          }),
+        );
+      } else if (
+        existing.monthlyCreditAllowance !== allowance ||
+        !existing.active
+      ) {
+        throw new Error(
+          'Review the existing emissao plan before changing its allowance or availability',
+        );
+      }
+    }
     this.logger.log('Plan seeding complete.');
   }
 }

@@ -55,13 +55,18 @@ describe("structured data", () => {
     expect(other.map((d) => d["@type"])).toEqual(["TechArticle", "BreadcrumbList"]);
   });
 
-  it.each(["pt", "en"] as const)("%s landing offers are all BRL with a numeric price, no ratings, unique @ids", async (locale) => {
+  it.each(["pt", "en"] as const)("%s landing describes only the visible offer, with no ratings and unique @ids", async (locale) => {
     const data = jsonLd(await LandingPage({ params: Promise.resolve({ locale }) }));
-    const software = data.find((d) => d["@type"] === "SoftwareApplication") as { offers: { price: string; priceCurrency: string }[] };
-    expect(software.offers).toHaveLength(5);
-    for (const offer of software.offers) {
-      expect(offer.priceCurrency).toBe("BRL");
-      expect(Number.isFinite(Number(offer.price))).toBe(true);
+    const software = data.find((d) => d["@type"] === "SoftwareApplication");
+    expect(software).toBeDefined();
+    if (locale === "pt") {
+      expect(software?.offers).toMatchObject([{
+        "@type": "Offer", name: "Plano de emissão de notas fiscais",
+        price: "19.90", priceCurrency: "BRL", url: SITE_URL + "/pt/plano-emissao",
+        priceSpecification: { referenceQuantity: { value: 1, unitCode: "MON" } },
+      }]);
+    } else {
+      expect(software?.offers).toBeUndefined();
     }
     expect(JSON.stringify(data)).not.toMatch(/AggregateRating|"Review"|SearchAction/);
     const ids = data.map((d) => d["@id"]).filter(Boolean);

@@ -27,6 +27,11 @@ export interface CalculatedTaxes {
 
 export interface FiscalCalculationResult {
   /** Same as the invoice id. */
+  readonly rental?: {
+    cib: string;
+    municipality: string;
+    socialDeduction: string;
+  };
   readonly operationId: string;
   readonly companyId: string;
   readonly competenceDate: string;

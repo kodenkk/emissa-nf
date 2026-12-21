@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from "react";
 import { posthogConfigured, withPostHog } from "./posthog";
+import { productionOnly } from "./fiscal-mode";
 import { ApiError, auth, onUnauthorized, setCsrfToken, setFiscalEnvironment, getFiscalEnvironment, type SessionPayload } from "./api";
 
 type AuthStatus = "loading" | "authenticated" | "anonymous" | "error";
@@ -18,7 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<SessionPayload | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [error, setError] = useState<string | null>(null);
-  const [fiscalEnvironment, setFiscalEnv] = useState<"test" | "live">("test");
+  const [fiscalEnvironment, setFiscalEnv] = useState<"test" | "live">(productionOnly ? "live" : "test");
   const generation = useRef(0);
   const controller = useRef<AbortController | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
@@ -83,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         window.dispatchEvent(new CustomEvent("fiscal-environment-change", { detail: env }));
       }
     };
-    window.addEventListener("storage", onEnvironmentChange);
+    if (!productionOnly) window.addEventListener("storage", onEnvironmentChange);
     return () => { lifecycle.current++; controller.current?.abort(); unsubscribe(); window.removeEventListener("focus", onFocus); channel.current?.close(); window.removeEventListener("storage", onEnvironmentChange); };
   }, [clear, refreshSession]);
   const verifyCode = async (email: string, challengeId: string, code: string, onVerified?: (isNewUser: boolean) => void) => {
@@ -124,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   const can = useCallback((permission: string) => session?.permissions.includes(permission) ?? false, [session]);
   const switchFiscalEnvironment = useCallback((env: "test" | "live") => {
+    if (productionOnly) return;
     setFiscalEnv(env);
     setFiscalEnvironment(env);
   }, []);

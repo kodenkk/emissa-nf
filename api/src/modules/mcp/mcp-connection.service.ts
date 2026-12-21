@@ -14,7 +14,7 @@ import {
   type McpConnectionRepository,
 } from './domain/mcp-connection.repository';
 
-/** Product key used by every Corvo web flow (see AuthContextService). */
+/** Product key used by every NotaPF web flow (see AuthContextService). */
 const PRODUCT_KEY = 'corvo';
 
 export interface ConnectionListItem {

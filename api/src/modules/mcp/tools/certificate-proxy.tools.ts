@@ -94,7 +94,7 @@ export function createCertificateListHandler(
 export const CERTIFICATE_REPLACE_TOOL = {
   name: 'certificate_replace',
   description:
-    "Replace an office (procurator) certificate with a new file (for example when it is about to expire). Every company that issues with the old certificate moves to the new one in a single step and the old one is revoked: it cannot be undone. The password comes from the agent's secret vault; Corvo stores both encrypted and never returns them. If the holder is another person, the procurations must exist for the new holder: say it to the user. Needs the office mode on." +
+    "Replace an office (procurator) certificate with a new file (for example when it is about to expire). Every company that issues with the old certificate moves to the new one in a single step and the old one is revoked: it cannot be undone. The password comes from the agent's secret vault; NotaPF stores both encrypted and never returns them. If the holder is another person, the procurations must exist for the new holder: say it to the user. Needs the office mode on." +
     CONFIRM_NOTE,
   inputSchema: {
     type: 'object',

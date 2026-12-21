@@ -28,10 +28,10 @@ describe("AI agents page", () => {
     mocks.connections.mockResolvedValue(page([]));
     renderPage();
     await screen.findByText("No agent connected");
-    expect(screen.getAllByText("https://api.corvo.tech/mcp").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("https://emissa-api.kodenk.com.br/mcp").length).toBeGreaterThan(0);
     expect(screen.getByRole("tab", { name: "Claude Code", selected: true })).toBeTruthy();
-    expect(screen.getByText("claude mcp add --transport http corvo https://api.corvo.tech/mcp")).toBeTruthy();
-    expect(screen.getByText(/you choose the environment/)).toBeTruthy();
+    expect(screen.getByText("claude mcp add --transport http notapf https://emissa-api.kodenk.com.br/mcp")).toBeTruthy();
+    expect(screen.getByText(/Check the workspace, environment and permissions/)).toBeTruthy();
   });
 
   it("switches the instructions when another agent is picked", async () => {
@@ -44,7 +44,7 @@ describe("AI agents page", () => {
     expect(screen.queryByText(/claude mcp add/)).toBeNull();
 
     fireEvent.click(screen.getByRole("tab", { name: "Codex" }));
-    expect(screen.getByText(/\[mcp_servers\.corvo\]/)).toBeTruthy();
+    expect(screen.getByText(/\[mcp_servers\.notapf\]/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: "Other" }));
     expect(screen.getByText(/Enter the server URL above/)).toBeTruthy();

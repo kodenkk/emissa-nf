@@ -9,8 +9,17 @@ import {
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BillingSummary } from "@/components/billing/billing-summary";
+import BillingPage from "@/app/(dashboard)/app/billing/page";
+import { ToastProvider } from "@/components/ui/toast";
+import { billing } from "@/lib/api";
+import { PLANS } from "@/lib/plans-catalog";
 import type { BillingPlan } from "@/lib/types";
 import pt from "@/messages/pt.json";
+
+vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: () => true, fiscalEnvironment: "live" }) }));
+vi.mock("@/components/individual/profile-context", () => ({
+  useProfiles: () => ({ current: { id: "person", issuerKind: "pfae_services" } }),
+}));
 
 type Patch = {
   name?: string;
@@ -80,6 +89,54 @@ const renderIt = (
   return h;
 };
 const available = () => screen.getByTestId("summary-available").textContent;
+
+describe("individual billing page", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("offers the first Asaas subscription without reporting a failed charge for an existing self-hosted account", async () => {
+    vi.spyOn(billing, "plan").mockResolvedValue(plan({
+      slug: "self-hosted", name: "Self-hosted", sub: { blocked: true },
+    }));
+    vi.spyOn(billing, "payments").mockResolvedValue([]);
+    vi.spyOn(billing, "asaas").mockResolvedValue({
+      enabled: true, sandbox: false, legacy: false, amount: 1990, notes: 20, status: "available",
+    });
+    render(
+      <NextIntlClientProvider locale="pt" messages={pt}>
+        <ToastProvider><BillingPage /></ToastProvider>
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByRole("button", { name: "Assinar pelo Asaas" })).toBeTruthy();
+    expect(screen.queryByText(/cobrança está bloqueada/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Comprar notas" })).toBeNull();
+  });
+
+  it("keeps the monthly preview separate from the customer's active plan and paid actions", async () => {
+    vi.spyOn(billing, "plan").mockResolvedValue(plan({
+      slug: "solo", name: "Solo", price: 5990, sub: { status: "active", stripeSubscription: true },
+    }));
+    vi.spyOn(billing, "payments").mockResolvedValue([]);
+    const checkout = vi.spyOn(billing, "checkout");
+    const purchase = vi.spyOn(billing, "purchase");
+    const change = vi.spyOn(billing, "changePlan");
+    render(
+      <NextIntlClientProvider locale="pt" messages={pt}>
+        <ToastProvider><BillingPage /></ToastProvider>
+      </NextIntlClientProvider>,
+    );
+    const preview = await screen.findByRole("region", { name: "Plano de emissão de notas fiscais" });
+    expect(preview.textContent).toContain("R$ 19,90 por mês");
+    expect(preview.querySelector("button, a, form")).toBeNull();
+    expect(screen.getAllByText(/Solo/).length).toBeGreaterThan(0);
+    expect(PLANS.some(tier => tier.monthlyCents === 1990)).toBe(false);
+    expect(checkout).not.toHaveBeenCalled();
+    expect(purchase).not.toHaveBeenCalled();
+    expect(change).not.toHaveBeenCalled();
+  });
+});
 
 describe("BillingSummary", () => {
   afterEach(cleanup);

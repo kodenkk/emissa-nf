@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/utils";
 import { apiKeys, collectAll, type ApiKey } from "@/lib/api";
 import type { KeyEnvironment, KeyScope } from "@/lib/types";
+import { productionOnly } from "@/lib/fiscal-mode";
 import { timeAgo } from "@/lib/i18n-helpers";
 import { useApiErrorText } from "@/lib/use-api-error";
 
@@ -94,7 +95,7 @@ export default function ApiKeysPage() {
     const form = e.currentTarget;
     const formData = new FormData(form);
     const name = (formData.get("name") as string).trim();
-    const environment = formData.get("environment") as KeyEnvironment;
+    const environment = productionOnly ? "live" : formData.get("environment") as KeyEnvironment;
     const scope = formData.get("scope") as KeyScope;
 
     if (!name) return;
@@ -300,7 +301,7 @@ export default function ApiKeysPage() {
             <span className="text-text">
               &quot;X-API-KEY: <span className="text-accent">crv_live_****...****8f3a</span>&quot;
             </span>{" "}
-            <span className="text-text-3">https://api.corvo.tech/v1/invoices</span>
+            <span className="text-text-3">https://emissa-api.kodenk.com.br/v1/invoices</span>
           </code>
         </pre>
       </Card>
@@ -323,7 +324,9 @@ export default function ApiKeysPage() {
             )}
           </Field>
 
-          <fieldset className="flex flex-col gap-2">
+          {productionOnly ? (
+            <p className="banner">{t("modal.liveDesc")}</p>
+          ) : <fieldset className="flex flex-col gap-2">
             <legend className="field-label mb-1.5">
               {t("modal.environment")} <span className="text-danger">{t("modal.nameRequired")}</span>
             </legend>
@@ -341,7 +344,7 @@ export default function ApiKeysPage() {
                 </label>
               ))}
             </div>
-          </fieldset>
+          </fieldset>}
 
           <fieldset className="flex flex-col gap-2">
             <legend className="field-label mb-1.5">

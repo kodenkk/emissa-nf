@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
 
-/**
- * Public origin. The apex (`https://corvo.tech`) already 301s here at the edge;
- * sitemaps, canonicals and in-app redirects must keep using this host.
- */
-export const SITE_URL = "https://www.corvo.tech";
-export const SITE_NAME = "Corvo";
+/** Canonical public origin for both languages. */
+export const SITE_URL = "https://emissa.kodenk.com.br";
+export const SITE_NAME = "NotaPF";
 export const SEO_LOCALES = ["en", "pt"] as const;
 export type SeoLocale = (typeof SEO_LOCALES)[number];
 export const DEFAULT_SEO_LOCALE: SeoLocale = "pt";
 /** Organization url: one value for both languages, because the @id is shared. */
 export const ORGANIZATION_URL = SITE_URL;
 /** Official profiles for schema.org sameAs. The X profile is left out until its handle is confirmed in the repo or on the site. */
-export const ORGANIZATION_SAME_AS = ["https://github.com/corvo-technology"];
+export const ORGANIZATION_SAME_AS = ["https://github.com/kodenkk"];
 /** Social-sharing card (1200x630), used by Open Graph and Twitter. */
-export const OG_IMAGE_PATH = "/og-corvo-1200x630.png";
+export const OG_IMAGE_PATH = "/og-notapf-1200x630.png";
 
 const OPEN_GRAPH_LOCALE: Record<SeoLocale, string> = { en: "en_US", pt: "pt_BR" };
 
@@ -28,13 +25,30 @@ export interface SiteCopy {
 }
 
 export const SITE_COPY: Record<SeoLocale, SiteCopy> = {
+  pt: {
+    title: "NotaPF — Nota fiscal e CNPJ técnico para pessoa física",
+    description: "Descubra se você precisa de CNPJ técnico em 2027 e veja como emitir notas fiscais como pessoa física. Simule exemplos de serviços, aluguel e produção rural.",
+    tagline: "Orientação sobre o CNPJ técnico, prévia de tributos e emissão de notas fiscais para pessoas físicas.",
+    ogAlt: "NotaPF — CNPJ técnico para pessoa física",
+    keywords: ["CNPJ técnico", "CNPJ da pessoa física", "autônomo", "locação de imóveis", "produtor rural"],
+  },
   en: {
-    title: "Corvo — Brazilian NFS-e API for MEI and Simples Nacional",
+    title: "NotaPF — Individual CNPJ in Brazil",
+    description: "Learn what an individual CNPJ is, when you might need one and how to add your existing registration to NotaPF without forming a company.",
+    tagline: "Individual CNPJ guide and profiles for independent professionals, landlords and farmers in Brazil.",
+    ogAlt: "NotaPF — Individual CNPJ in Brazil",
+    keywords: ["individual CNPJ", "Brazil", "self-employed", "rental income", "rural producer"],
+  },
+};
+
+export const BUSINESS_COPY: Record<SeoLocale, SiteCopy> = {
+  en: {
+    title: "NotaPF — NFS-e for businesses and developers in Brazil",
     description:
-      "REST API to issue Brazilian NFS-e: MEI and Simples Nacional, tax calculation, multi-company, webhooks and AI agents (MCP). The first 5 invoices are free.",
-    ogAlt: "Corvo — Brazilian NFS-e API for developers",
+      "MEI and Simples Nacional businesses can issue NFS-e through the NotaPF dashboard or API.",
+    ogAlt: "NotaPF — Brazilian NFS-e API for developers",
     tagline:
-      "REST API and MCP server to issue Brazilian service invoices (NFS-e) for MEI and Simples Nacional companies.",
+      "Brazilian NFS-e invoicing for MEI and Simples Nacional companies.",
     keywords: [
       "NFS-e API",
       "Brazilian invoice API",
@@ -49,12 +63,12 @@ export const SITE_COPY: Record<SeoLocale, SiteCopy> = {
     ],
   },
   pt: {
-    title: "Corvo — API de NFS-e para MEI e Simples Nacional",
+    title: "NotaPF — NFS-e para empresas e desenvolvedores",
     description:
-      "API REST para emitir NFS-e: MEI e Simples Nacional, cálculo de tributos, multiempresa, webhooks e agentes de IA (MCP). As 5 primeiras notas são grátis.",
-    ogAlt: "Corvo — API de NFS-e para desenvolvedores",
+      "MEI e empresas do Simples Nacional podem emitir NFS-e pelo painel ou pela API da NotaPF.",
+    ogAlt: "NotaPF — API de NFS-e para desenvolvedores",
     tagline:
-      "API REST e servidor MCP para emitir notas fiscais de serviço (NFS-e) de empresas MEI e do Simples Nacional.",
+      "Emissão de NFS-e para MEI e Simples Nacional.",
     keywords: [
       "API NFS-e",
       "API de notas fiscais",
@@ -107,7 +121,7 @@ interface PageMetadataInput {
   locale: string;
   /** "" for the home, otherwise "/docs/invoices" etc. */
   path?: string;
-  /** Page title; the root layout appends " | Corvo". Use `absoluteTitle` for the home. */
+  /** Page title; the root layout appends " | NotaPF". Use `absoluteTitle` for the home. */
   title: string;
   absoluteTitle?: boolean;
   description: string;
@@ -121,15 +135,14 @@ interface PageMetadataInput {
 
 const TITLE_TAIL: Record<SeoLocale, string> = { en: " — NFS-e API", pt: " — API de NFS-e" };
 const DESCRIPTION_TAIL: Record<SeoLocale, string[]> = {
-  en: [" Corvo is a REST API to issue Brazilian NFS-e for MEI and Simples Nacional.", " The first 5 invoices are free."],
-  pt: [" A Corvo é uma API REST para emitir NFS-e de MEI e Simples Nacional.", " As 5 primeiras notas são grátis."],
+  en: [" NotaPF is a REST API to issue Brazilian NFS-e for MEI and Simples Nacional.", " The first 5 invoices are free."],
+  pt: [" A NotaPF é uma API REST para emitir NFS-e de MEI e Simples Nacional.", " As 5 primeiras notas são grátis."],
 };
 const MIN_TITLE = 30;
-const MAX_TITLE = 60;
 const MIN_DESCRIPTION = 120;
 const MAX_DESCRIPTION = 160;
 
-/** Title of at least 30 characters (with " | Corvo"): a short one gets the product tail. */
+/** Title of at least 30 characters (with " | NotaPF"): a short one gets the product tail. */
 export function fitTitle(title: string, locale: SeoLocale, absolute = false): string {
   const length = absolute ? title.length : `${title} | ${SITE_NAME}`.length;
   return length < MIN_TITLE ? `${title}${TITLE_TAIL[locale]}` : title;
@@ -150,8 +163,8 @@ export function fitDescription(description: string, locale: SeoLocale): string {
 /** Metadata with canonical, hreflang, Open Graph and Twitter cards in the page's language. */
 export function pageMetadata(input: PageMetadataInput): Metadata {
   const locale = input.onlyLocale ?? seoLocale(input.locale);
-  const copy = SITE_COPY[locale];
   const path = input.path ?? "";
+  const copy = path ? BUSINESS_COPY[locale] : SITE_COPY[locale];
   const title = fitTitle(input.title, locale, input.absoluteTitle);
   const description = fitDescription(input.description, locale);
   const shownTitle = input.absoluteTitle ? title : `${title} | ${SITE_NAME}`;

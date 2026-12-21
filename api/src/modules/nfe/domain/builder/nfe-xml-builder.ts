@@ -70,7 +70,7 @@ export class NfeXmlBuilder {
   static for(draft: NfeDraft): NfeXmlBuilder {
     return new NfeXmlBuilder({
       draft,
-      verProc: 'Corvo',
+      verProc: 'NotaPF',
       respTec: null,
       supplement: null,
       contingency: null,

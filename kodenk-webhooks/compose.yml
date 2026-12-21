@@ -1,0 +1,40 @@
+name: kodenk-webhooks
+services:
+  router:
+    build: .
+    image: kodenk-webhooks:20261217-01
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: 256m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      MODE: ${MODE:-hold}
+      INGRESS_TOKEN: ${INGRESS_TOKEN:?required}
+      STORAGE_KEY: ${STORAGE_KEY:?required}
+      EMISSA_TOKEN: ${EMISSA_TOKEN:?required}
+      LOCORA_TOKEN: ${LOCORA_TOKEN:?required}
+    volumes:
+      - inbox:/data
+      - type: bind
+        source: /opt/retratox/deploy/secrets/asaas-webhook-token
+        target: /run/secrets/retrato
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      ingress:
+        aliases: [kodenk-webhooks]
+    logging:
+      options:
+        max-size: 5m
+        max-file: "3"
+volumes:
+  inbox:
+networks:
+  ingress:
+    external: true
+    name: cloudflare-kodenk

@@ -24,7 +24,7 @@ describe("GettingStartedBanner", () => {
     api.invoices.mockResolvedValue(page([]));
     renderBanner();
     await screen.findByText("0 de 4");
-    expect(screen.getByText("Próximo: cadastrar a empresa")).toBeTruthy();
+    expect(screen.getByText("Próximo: cadastrar sua atividade")).toBeTruthy();
     expect(go()).toBe("/app/companies?new=1");
   });
 

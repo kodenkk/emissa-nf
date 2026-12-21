@@ -10,12 +10,12 @@ import { createOAuthState } from './oauth-flow';
 const GOOGLE = {
   clientId: 'gid',
   clientSecret: 'gsecret',
-  redirectUrl: 'https://corvo.tech/api/proxy/v1/auth/oauth/google/callback',
+  redirectUrl: 'https://emissa.kodenk.com.br/api/proxy/v1/auth/oauth/google/callback',
 };
 const GITHUB = {
   clientId: 'hid',
   clientSecret: 'hsecret',
-  redirectUrl: 'https://corvo.tech/api/proxy/v1/auth/oauth/github/callback',
+  redirectUrl: 'https://emissa.kodenk.com.br/api/proxy/v1/auth/oauth/github/callback',
 };
 
 function build(

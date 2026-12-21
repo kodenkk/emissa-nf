@@ -3,6 +3,7 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { AccountAuditRecorder } from '@/modules/account-audit/domain/account-audit';
@@ -15,6 +16,7 @@ import type {
 import type { BillingCycle, PlanSlug } from '@/modules/plans/domain/plan';
 import { WOOVI_CONFIG } from '../http/woovi-webhook.controller';
 import { BillingService } from './billing.service';
+import { AsaasContracts } from '../infra/asaas-contracts';
 import { StripePaymentsService } from './stripe-payments.service';
 import { WooviPaymentsService } from './woovi-payments.service';
 
@@ -42,6 +44,7 @@ export class CheckoutRouterService {
     private readonly billing: BillingService,
     @Inject(WOOVI_CONFIG) private readonly wooviConfig: WooviConfig,
     private readonly audit: AccountAuditRecorder,
+    @Optional() private readonly asaas?: AsaasContracts,
   ) {}
 
   async start(tenantId: string, request: CheckoutRequest, key: string) {
@@ -82,7 +85,8 @@ export class CheckoutRouterService {
     // Plans change at renewal (no mid-period switch between providers, no double billing).
     if (
       request.kind === 'plan' &&
-      (await this.billing.hasLiveEntitlement(tenantId))
+      ((await this.asaas?.current(tenantId)) ||
+        (await this.billing.hasLiveEntitlement(tenantId)))
     )
       throw new ConflictException({
         code: 'PLAN_ALREADY_ACTIVE',

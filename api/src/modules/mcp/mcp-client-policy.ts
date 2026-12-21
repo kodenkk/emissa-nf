@@ -112,7 +112,7 @@ export function supportedScopes(
 }
 
 export function missingScopeMessage(scope: string): string {
-  return `Esta conexão não tem permissão para: ${SCOPE_DESCRIPTIONS[scope] ?? scope}. Peça para a pessoa conectar a Corvo de novo e marcar essa opção na tela Autorizar Corvo.`;
+  return `Esta conexão não tem permissão para: ${SCOPE_DESCRIPTIONS[scope] ?? scope}. Peça para a pessoa conectar a NotaPF de novo e marcar essa opção na tela Autorizar NotaPF.`;
 }
 
 export function missingMemberPermissionMessage(

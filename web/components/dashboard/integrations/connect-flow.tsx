@@ -163,7 +163,7 @@ export function ConnectFlow({ providers, companies, environment, initialProvider
           <div className="flex flex-col gap-1.5">
             <span className="field-label">{t("wizard.done.urlLabel")}</span>
             <div className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 break-all rounded-[10px] border border-border bg-black/20 px-3 py-2 font-mono text-[12.5px] text-text-2">{webhookUrl}</code>
+              <code className="min-w-0 flex-1 break-all rounded-[10px] border border-border bg-surface-alt px-3 py-2 font-mono text-[12.5px] text-text-2">{webhookUrl}</code>
               <Button variant="secondary" size="sm" onClick={() => void copy()} aria-label={tc("copy")}>
                 {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
                 {copied ? tc("copied") : tc("copy")}
@@ -174,7 +174,7 @@ export function ConnectFlow({ providers, companies, environment, initialProvider
             <div key={key} className="flex flex-col gap-1.5">
               <span className="field-label">{provider.credentialFields.find((field) => field.key === key)?.label ?? t("wizard.done.secretLabel")}</span>
               <div className="flex items-center gap-2">
-                <code className="min-w-0 flex-1 break-all rounded-[10px] border border-border bg-black/20 px-3 py-2 font-mono text-[12.5px] text-text-2">{value}</code>
+                <code className="min-w-0 flex-1 break-all rounded-[10px] border border-border bg-surface-alt px-3 py-2 font-mono text-[12.5px] text-text-2">{value}</code>
                 <Button variant="secondary" size="sm" onClick={() => void copySecret(value)} aria-label={t("wizard.done.copySecret")}>
                   {copiedSecret ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
                   {copiedSecret ? tc("copied") : tc("copy")}
@@ -186,7 +186,7 @@ export function ConnectFlow({ providers, companies, environment, initialProvider
             <div className="flex flex-col gap-1.5">
               <span className="field-label">{t("wizard.awaitingSecret.eventsLabel")}</span>
               <ul className="flex flex-wrap gap-2">
-                {provider.webhookEvents?.map((event) => <li key={event}><code className="rounded-[8px] border border-border bg-black/20 px-2 py-1 font-mono text-[12.5px] text-text-2">{event}</code></li>)}
+                {provider.webhookEvents?.map((event) => <li key={event}><code className="rounded-[8px] border border-border bg-surface-alt px-2 py-1 font-mono text-[12.5px] text-text-2">{event}</code></li>)}
               </ul>
             </div>
           )}

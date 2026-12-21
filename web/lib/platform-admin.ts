@@ -50,7 +50,16 @@ export interface PlatformSvcState { uf: string; tpAmb: 1 | 2; authority: "SVCAN"
 export interface CreditGrantResult { tenantId: string; amount: number; balance: number; replayed: boolean }
 export interface CreditGrantBody { amount: number; reason: string; notifyUser: boolean }
 
+export type QuestionnaireGroup = {
+  outcome: "likely" | "unlikely" | "review" | "registered";
+  answers: { question: string; answer: string; field?: "activity" | "profile" | "profession" }[];
+  count: number;
+  latest: string;
+};
+
 export const platformAdmin = {
+  questionnaire: async (days: string, signal?: AbortSignal) =>
+    unwrap(await request<Envelope<QuestionnaireGroup[]>>("/platform/questionnaire?days=" + encodeURIComponent(days), { signal })),
   overview: async (signal?: AbortSignal) => unwrap(await request<Envelope<PlatformOverview>>("/platform/overview", { signal })),
   users: async (params: PageParams & { search?: string } = {}, signal?: AbortSignal): Promise<Page<PlatformUserRow>> =>
     toPage(await request<ListBody<PlatformUserRow>>(`/platform/users${query(params)}`, { signal })),

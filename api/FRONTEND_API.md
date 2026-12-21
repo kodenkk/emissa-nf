@@ -1,6 +1,6 @@
 > Contrato público da API: [`docs/openapi`](../docs/openapi) (`openapi.json` e tabela de rotas). Este documento é o inventário das rotas que o painel usa; em caso de diferença, vale o OpenAPI.
 
-# API para o frontend Corvo
+# API para o frontend NotaPF
 
 Inventário dos controllers registrados na API. No ambiente local atual, a base é
 `http://localhost:3000/v1`. O prefixo `v1` é global: não repetir nas rotas.
@@ -33,7 +33,7 @@ mostrar **Teste** e **Produção**, enviando `test` e `live` respectivamente.
 | Autenticação                | Seleção de ambiente fiscal                                                                                              |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Dashboard, cookie de sessão | Header `X-Corvo-Environment: test` ou `live`; ausência significa `test`                                                 |
-| Integração, `x-api-key`     | Exclusivamente o ambiente persistido da chave `corvo_test_...` ou `corvo_live_...`; o header é ignorado, mesmo inválido |
+| Integração, `x-api-key`     | Exclusivamente o ambiente persistido da chave `emissa_test_...` ou `emissa_live_...`; o header é ignorado, mesmo inválido |
 
 Essa seleção vale para **todas** as rotas de empresas, certificados e notas,
 incluindo listagem, criação, alteração, exclusão, eventos, downloads e e-mails.
@@ -261,7 +261,7 @@ no caminho, normalmente UUID. As permissões são verificadas no backend.
 
 ## Integrações de pagamento
 
-Conectam Woovi, AbacatePay ou Stripe à Corvo para emitir a NFS-e a cada
+Conectam Woovi, AbacatePay ou Stripe à NotaPF para emitir a NFS-e a cada
 pagamento confirmado. Detalhes e exemplos na página "Integrações de pagamento"
 da documentação. Caminhos relativos a `/v1`; `S/K` = sessão ou chave de API.
 
@@ -701,7 +701,7 @@ dessas ações.
 >   campos é tolerada até 31/12/2026, segundo a orientação da CGNFS-e de 07/08/2026;
 >   é referência, não prazo previsto em ato legal).
 > - Regime regular: o IBS/CBS é calculado pela Calculadora de Tributos oficial
->   (rede privada da Corvo) com a **data da competência**. Com a Calculadora
+>   (rede privada da NotaPF) com a **data da competência**. Com a Calculadora
 >   fora do ar a nota **não** é rejeitada de imediato: o processamento é
 >   reentregue com backoff (`TAX_CALCULATION_UNAVAILABLE` só aparece depois de
 >   esgotadas as tentativas). Sem Calculadora configurada e com
@@ -710,12 +710,12 @@ dessas ações.
 >   IBS/CBS quando a Calculadora **não** está configurada e a competência é até
 >   31/12/2026 (tolerância da Sefin); a partir de 01/01/2027 não tem efeito.
 > - Competências a partir de **2027-01-01** no regime regular retornam
->   `TAX_RATE_NOT_FOUND`: o motor oficial ainda não tem as alíquotas e a Corvo
+>   `TAX_RATE_NOT_FOUND`: o motor oficial ainda não tem as alíquotas e a NotaPF
 >   não usa alíquotas estimadas.
 > - A DPS declara só a **classificação** de IBS/CBS (CST e cClassTrib); os
 >   valores são consolidados pela Sefin na nota autorizada.
 
-**Conciliação fiscal.** Depois de `authorized`, a Corvo compara os valores
+**Conciliação fiscal.** Depois de `authorized`, a NotaPF compara os valores
 calculados com os da NFS-e autorizada, sem alterar o XML. Se a diferença
 passar da tolerância (R$ 0,01 por tributo) é enviado `nfse.invoice.fiscal_discrepancy`
 com `data`: `invoiceId`, `companyId`, `environment`, `status` (estado fiscal da
@@ -736,8 +736,8 @@ por padrão. Nenhum `scheduledFor` é usado ou retornado pelo cálculo. São
 selecionados os perfis vigentes na competência, inclusive quando futura.
 
 ```sh
-curl --request POST 'https://api.corvo.tech/v1/invoices/calculate' \
-  --header "x-api-key: $CORVO_API_KEY" \
+curl --request POST 'https://emissa-api.kodenk.com.br/v1/invoices/calculate' \
+  --header "x-api-key: $EMISSA_API_KEY" \
   --header 'Content-Type: application/json' \
   --data '{"companyId":"11111111-1111-4111-8111-111111111111","service":{"code":"060101","description":"Corte de cabelo","municipalityCode":"3550308"},"amount":50,"competenceDate":"2026-10-13"}'
 ```
@@ -841,7 +841,7 @@ Perfis de serviço usam `/companies/{id}/service-tax-profiles`, com
 ## MCP (Model Context Protocol) e conexão de agentes de IA
 
 Agentes (Claude Code, Cursor etc.) emitem e consultam NFS-e em nome do usuário.
-Servidor: `https://api.corvo.tech/mcp`. O agente descobre o login sozinho
+Servidor: `https://emissa-api.kodenk.com.br/mcp`. O agente descobre o login sozinho
 (`/.well-known/oauth-protected-resource` e `/.well-known/oauth-authorization-server`,
 sem `/v1`; `/v1/mcp` continua funcionando), se registra (`POST /mcp/register`, RFC 7591) e usa OAuth 2.1 com
 PKCE `S256`. Escopos: `nfse:read`, `nfse:write`. Um `401` em `POST /mcp` traz

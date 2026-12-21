@@ -6,6 +6,7 @@ import { Facet } from "@/components/ui/facet";
 import { ArrowUpRight, Braces, Check, Copy, ShieldCheck, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { SDKS, sdkRepoUrl, type Sdk } from "@/lib/sdks";
+import { API_EXAMPLES, KEY_SETUP } from "./api-examples";
 import { cn } from "@/lib/utils";
 
 const POINTS = [
@@ -30,7 +31,7 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={() => void copy()}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-white/[0.08] px-3 py-2 text-[12px] text-text-2 transition-colors hover:bg-white/[0.05] hover:text-text"
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-border px-3 py-2 text-[12px] text-text-2 transition-colors hover:bg-hover hover:text-text"
     >
       {copied ? <Check size={13} className="text-accent" aria-hidden /> : <Copy size={13} aria-hidden />}
       {copied ? t("copied") : t("copy")}
@@ -54,11 +55,11 @@ function CodeWindow() {
   };
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-[8px] border border-border-strong bg-[#0a0a0a]">
+    <div className="min-w-0 overflow-hidden rounded-[8px] border border-border-strong bg-surface">
       <div
         role="tablist"
         aria-label={t("tabsLabel")}
-        className="flex gap-1 overflow-x-auto border-b border-white/[0.06] px-3 py-2.5 [scrollbar-width:none]"
+        className="flex gap-1 overflow-x-auto border-b border-border px-3 py-2.5 [scrollbar-width:none]"
       >
         {SDKS.map((item, index) => (
           <button
@@ -75,7 +76,7 @@ function CodeWindow() {
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
               "shrink-0 rounded-[8px] px-3 py-1.5 font-mono text-[12px] transition-colors",
-              item.id === active ? "bg-white/[0.08] text-text" : "text-text-3 hover:bg-white/[0.04] hover:text-text-2",
+              item.id === active ? "bg-active text-text" : "text-text-3 hover:bg-hover hover:text-text-2",
             )}
           >
             {item.name}
@@ -84,19 +85,19 @@ function CodeWindow() {
       </div>
 
       <div role="tabpanel" id="sdk-panel" aria-labelledby={`sdk-tab-${sdk.id}`} className="flex flex-col gap-4 p-4 sm:p-5">
-        <div className="flex items-start gap-2 rounded-[11px] border border-white/[0.08] bg-[#080808] py-1.5 pl-4 pr-1.5">
+        <div className="flex items-start gap-2 rounded-[11px] border border-border bg-surface-alt py-1.5 pl-4 pr-1.5">
           <span aria-hidden className="select-none py-2 font-mono text-[13px] leading-snug text-accent">$</span>
-          <code className="min-w-0 flex-1 break-all py-1.5 font-mono text-[12.5px] leading-snug text-text-2">{sdk.install}</code>
-          <CopyButton text={sdk.install} />
+          <code className="min-w-0 flex-1 break-all py-1.5 font-mono text-[12.5px] leading-snug text-text-2">{KEY_SETUP}</code>
+          <CopyButton text={KEY_SETUP} />
         </div>
 
-        <pre className="max-h-[360px] overflow-auto rounded-[6px] border border-border bg-[#0d0d0d] p-4 font-mono text-[12.5px] leading-[1.65] text-text-2">
-          <code>{sdk.snippet}</code>
+        <pre className="max-h-[360px] overflow-auto rounded-[6px] border border-border bg-surface-alt p-4 font-mono text-[12.5px] leading-[1.65] text-text-2">
+          <code>{API_EXAMPLES[sdk.id]}</code>
         </pre>
 
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[12.5px] text-text-3">
           <span>
-            <span className="font-mono text-text-2">{sdk.pkg}</span> · {sdk.registry}
+            <span className="font-mono text-text-2">GET /v1/companies</span>
           </span>
           <a
             href={sdkRepoUrl(sdk)}
@@ -117,7 +118,7 @@ export function SdksSection() {
   const locale = useLocale();
 
   return (
-    <section id="sdks" className="mx-auto max-w-[1120px] px-6 py-16 sm:px-10 sm:py-24">
+    <section id="sdks" className="scroll-mt-20 mx-auto max-w-[1120px] px-6 py-16 sm:px-10 sm:py-24">
       <div>
         <div className="relative grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div className="min-w-0">

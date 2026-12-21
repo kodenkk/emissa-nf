@@ -22,7 +22,7 @@ function effectivePaymentProviders(env: {
 
 export const envSchema = z
   .object({
-    APP_NAME: z.string().min(1).default('corvo-backend'),
+    APP_NAME: z.string().min(1).default('notapf-backend'),
     APP_VERSION: z.string().min(1).default('0.0.1'),
     NODE_ENV: z
       .enum(['development', 'test', 'production'])
@@ -57,7 +57,7 @@ export const envSchema = z
     /** How far above the last number used an inutilization may start (it raises the numbering to its end). */
     NFE_INUTILIZATION_MAX_AHEAD: z.coerce.number().int().min(0).default(1000),
     NFE_SEFAZ_TIMEOUT_MS: z.coerce.number().int().min(1000).default(30000),
-    /** Responsible technician written in `infRespTec` (Corvo as the software house). All four or none. */
+    /** Responsible technician written in `infRespTec` (NotaPF as the software house). All four or none. */
     NFE_RESP_TEC_CNPJ: z.string().trim().optional(),
     NFE_RESP_TEC_CONTACT: z.string().trim().optional(),
     NFE_RESP_TEC_EMAIL: z.string().trim().optional(),
@@ -66,13 +66,19 @@ export const envSchema = z
     SMTP_URL: optionalNonEmptyString(),
     RESEND_API_KEY: z.string().trim().optional(),
     RESEND_BASE_URL: z.string().url().default('https://api.resend.com'),
-    EMAIL_FROM: z.string().min(1).default('Corvo <noreply@corvo.tech>'),
-    /** Sender and reply-to of the weekly summary, a personal note from the founder (news.corvo.tech is the sending domain). */
+    EMAIL_FROM: z
+      .string()
+      .min(1)
+      .default('NotaPF <administrativo@ajesolucoestec.com.br>'),
+    /** Sender and reply-to of the weekly summary, using the NotaPF contact address. */
     WEEKLY_SUMMARY_FROM: z
       .string()
       .min(1)
-      .default('Pedro da Corvo <pedro@news.corvo.tech>'),
-    WEEKLY_SUMMARY_REPLY_TO: z.string().min(1).default('pedro@corvo.tech'),
+      .default('NotaPF <administrativo@ajesolucoestec.com.br>'),
+    WEEKLY_SUMMARY_REPLY_TO: z
+      .string()
+      .min(1)
+      .default('administrativo@ajesolucoestec.com.br'),
     // ─── WhatsApp Pacing ──────────────────────────────────────────
     WHATSAPP_PACING_DELAY_MIN_MS: z.coerce
       .number()
@@ -508,7 +514,14 @@ export const envSchema = z
     TURNSTILE_SITE_KEY: optionalNonEmptyString(),
     /** Defaults to `stripe` in cloud and to none in self_hosted. */
     PAYMENT_ALLOWED_PROVIDERS: z.string().optional(),
-    PAYMENT_DEFAULT_PROVIDER: z.enum(['stripe', 'woovi']).default('stripe'),
+    PAYMENT_DEFAULT_PROVIDER: z
+      .enum(['stripe', 'woovi', 'asaas'])
+      .default('stripe'),
+    ASAAS_ENVIRONMENT: z.enum(['sandbox', 'production']).default('sandbox'),
+    ASAAS_WEBHOOK_ONLY: z.enum(['true', 'false']).default('false'),
+    ASAAS_API_KEY: optionalNonEmptyString(),
+    ASAAS_WEBHOOK_TOKEN: optionalNonEmptyString(),
+    ASAAS_WEB_ORIGIN: optionalNonEmptyString(),
     WOOVI_APP_ID: z.string().min(1).optional(),
     WOOVI_WEBHOOK_TOKEN: z.string().min(16).optional(),
     WOOVI_API_URL: z.string().url().default('https://api.woovi.com/api/v1'),
@@ -674,7 +687,7 @@ export const envSchema = z
       .map((provider) => provider.trim())
       .filter(Boolean);
     const invalidPaymentProvider = allowedPaymentProviders.find(
-      (provider) => provider !== 'stripe' && provider !== 'woovi',
+      (provider) => !['stripe', 'woovi', 'asaas'].includes(provider),
     );
     if (invalidPaymentProvider) {
       ctx.addIssue({
@@ -693,6 +706,43 @@ export const envSchema = z
         message:
           'PAYMENT_DEFAULT_PROVIDER must be enabled in PAYMENT_ALLOWED_PROVIDERS',
       });
+    }
+    const webhookOnly = env.ASAAS_WEBHOOK_ONLY === 'true';
+    if (allowedPaymentProviders.includes('asaas') || webhookOnly) {
+      const required = (key: string, message: string) =>
+        ctx.addIssue({ code: 'custom', path: [key], message });
+      if (
+        webhookOnly &&
+        (env.DEPLOYMENT_MODE !== 'self_hosted' ||
+          allowedPaymentProviders.length)
+      )
+        required(
+          'ASAAS_WEBHOOK_ONLY',
+          'Webhook-only mode requires self_hosted with billing disabled',
+        );
+      if (!webhookOnly && env.DEPLOYMENT_MODE !== 'cloud')
+        required('DEPLOYMENT_MODE', 'Asaas requires cloud billing');
+      if (!env.ASAAS_API_KEY?.trim())
+        required('ASAAS_API_KEY', 'Asaas API key required');
+      if (
+        !env.ASAAS_WEBHOOK_TOKEN ||
+        !/^[!-~]{32,255}$/.test(env.ASAAS_WEBHOOK_TOKEN) ||
+        env.ASAAS_WEBHOOK_TOKEN === env.ASAAS_API_KEY
+      )
+        required(
+          'ASAAS_WEBHOOK_TOKEN',
+          'Use a separate webhook token with 32 to 255 characters',
+        );
+      try {
+        const url = new URL(env.ASAAS_WEB_ORIGIN ?? '');
+        if (url.protocol !== 'https:' || url.origin !== env.ASAAS_WEB_ORIGIN)
+          throw new Error();
+      } catch {
+        required(
+          'ASAAS_WEB_ORIGIN',
+          'Use the HTTPS origin of the web app without path or trailing slash',
+        );
+      }
     }
     const wooviEnabled = allowedPaymentProviders.includes('woovi');
     if (env.NODE_ENV !== 'test' && wooviEnabled) {

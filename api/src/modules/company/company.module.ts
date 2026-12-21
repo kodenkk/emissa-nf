@@ -1,3 +1,11 @@
+import { SecretsCipherService } from '@/infra/shared/secrets-cipher.service';
+import { IntegraSetupController } from './http/integra-setup.controller';
+import { IntegraStore } from './application/integra-store';
+import { IntegraSetupService } from './application/integra-setup.service';
+import { SettlementService } from './application/settlement.service';
+import { IntegraContador } from './application/integra-contador';
+import { IndividualBookController } from './http/individual-book.controller';
+import { IndividualBookService } from './application/individual-book.service';
 import { PlansModule } from '@/modules/plans/plans.module';
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -47,11 +55,19 @@ import { AuthModule } from '@/modules/auth/auth.module';
     AuthModule,
   ],
   controllers: [
+    IndividualBookController,
+    IntegraSetupController,
     CompanyController,
     CompanyNfeSettingsController,
     CnpjController,
   ],
   providers: [
+    IndividualBookService,
+    SettlementService,
+    IntegraContador,
+    SecretsCipherService,
+    IntegraStore,
+    IntegraSetupService,
     {
       provide: ICompanyRepository,
       useClass: TypeOrmCompanyRepository,

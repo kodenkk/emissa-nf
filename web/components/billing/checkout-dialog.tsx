@@ -122,12 +122,12 @@ function MethodCard({ value, selected, onSelect, title, description, icon }: { v
       onClick={onSelect}
       className={cn(
         "group flex flex-col items-start gap-3 rounded-[12px] border p-4 text-left transition-colors",
-        selected ? "border-accent bg-accent-surface" : "border-white/12 hover:border-white/25"
+        selected ? "border-accent bg-accent-surface" : "border-border hover:border-border-strong"
       )}
     >
       <span className="flex w-full items-center justify-between">
-        <span className={cn("grid h-9 w-9 place-items-center rounded-[10px] border", selected ? "border-accent/50 text-accent" : "border-white/12 text-text-3")}>{icon}</span>
-        <span className={cn("grid h-5 w-5 place-items-center rounded-full border", selected ? "border-accent bg-accent text-[#0a0a0a]" : "border-white/25")}>
+        <span className={cn("grid h-9 w-9 place-items-center rounded-[10px] border", selected ? "border-accent/50 text-accent" : "border-border text-text-3")}>{icon}</span>
+        <span className={cn("grid h-5 w-5 place-items-center rounded-full border", selected ? "border-accent bg-accent text-bg" : "border-border-strong")}>
           {selected && <Check size={12} strokeWidth={3} aria-hidden />}
         </span>
       </span>
@@ -154,7 +154,7 @@ function buildPayer(p: Record<"name" | "taxID" | "email" | "phone", string>) {
 function Field({ label, value, onChange, className, inputMode, autoComplete, type = "text", placeholder, maxLength }: { label: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; className?: string; inputMode?: "numeric" | "tel" | "email"; autoComplete?: string; type?: "text" | "email" | "tel"; placeholder?: string; maxLength?: number }) {
   return (
     <label className={cn("text-[12.5px] text-text-2", className)}>{label}
-      <input type={type} value={value} onChange={onChange} inputMode={inputMode} autoComplete={autoComplete} placeholder={placeholder} maxLength={maxLength} spellCheck={false} className="mt-1 block w-full rounded-[8px] border border-white/15 bg-transparent px-3 py-2.5 text-[14px] text-text tabular-nums placeholder:text-text-4 focus:border-accent focus:outline-none" />
+      <input type={type} value={value} onChange={onChange} inputMode={inputMode} autoComplete={autoComplete} placeholder={placeholder} maxLength={maxLength} spellCheck={false} className="mt-1 block w-full rounded-[8px] border border-border-strong bg-transparent px-3 py-2.5 text-[14px] text-text tabular-nums placeholder:text-text-4 focus:border-accent focus:outline-none" />
     </label>
   );
 }
@@ -265,7 +265,7 @@ function CheckoutDialogInner({
   return (
     <Modal open onClose={onClose} title={t("checkout.title")}>
       <div className="flex flex-col gap-5">
-        <div className="flex items-end justify-between gap-4 rounded-[12px] border border-white/10 px-4 py-3.5">
+        <div className="flex items-end justify-between gap-4 rounded-[12px] border border-border px-4 py-3.5">
           <p className="text-[14px] text-text-2">{summary}</p>
           <p className="text-right">
             <span className="block text-[22px] font-semibold leading-none tabular-nums text-text">{formatBRL(total)}</span>
@@ -314,7 +314,7 @@ function CheckoutDialogInner({
                   )}
                 </div>
                 <p className="text-[12.5px] text-text-3">{t("checkout.pixOrCopy")}</p>
-                <div className="flex w-full items-center gap-2 rounded-[10px] border border-white/12 bg-white/[0.03] p-1.5 pl-3">
+                <div className="flex w-full items-center gap-2 rounded-[10px] border border-border bg-surface-alt p-1.5 pl-3">
                   <input readOnly aria-label={t("checkout.pixCode")} value={pix.brCode} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 truncate bg-transparent font-mono text-[12px] text-text-2 focus:outline-none" />
                   <Button variant="secondary" size="sm" onClick={() => void copy()}>
                     {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
@@ -326,11 +326,11 @@ function CheckoutDialogInner({
               <>
                 <p className="text-[15px] font-medium text-text">{t("checkout.authorizeTitle")}</p>
                 <p className="max-w-[360px] text-[13px] leading-relaxed text-text-3">{t("checkout.authorizeBody")}</p>
-                <a href={pix.paymentLinkUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center rounded-[10px] bg-accent px-5 py-3 text-[15px] font-semibold text-[#0a0a0a]">{t("checkout.authorizeOpen")}</a>
+                <a href={pix.paymentLinkUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center rounded-[10px] bg-accent px-5 py-3 text-[15px] font-semibold text-bg">{t("checkout.authorizeOpen")}</a>
               </>
             )}
 
-            <div className="flex w-full flex-col items-center gap-1.5 border-t border-white/10 pt-4">
+            <div className="flex w-full flex-col items-center gap-1.5 border-t border-border pt-4">
               {ended ? (
                 <>
                   <p role="alert" className="text-[13.5px] font-medium text-text">

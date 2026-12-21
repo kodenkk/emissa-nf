@@ -104,7 +104,7 @@ export class WooviPaymentsService {
     const charge = await this.client.createCharge({
       correlationID: ref,
       valueCents: amountCents,
-      comment: `Corvo: ${units} notas avulsas`,
+      comment: `NotaPF: ${units} notas avulsas`,
       expiresInSeconds: CHARGE_TTL_SECONDS,
       customer: buyer,
     });
@@ -154,7 +154,7 @@ export class WooviPaymentsService {
       const charge = await this.client.createCharge({
         correlationID: ref,
         valueCents: quote.chargeTotalCents,
-        comment: `Corvo ${quote.name} (anual)`,
+        comment: `NotaPF ${quote.name} (anual)`,
         expiresInSeconds: CHARGE_TTL_SECONDS,
       });
       return this.save({
@@ -166,9 +166,9 @@ export class WooviPaymentsService {
     const sub = await this.client.createSubscription({
       correlationID: ref,
       customerCorrelationID: tenantId,
-      planName: `Corvo ${quote.name}`,
+      planName: `NotaPF ${quote.name}`,
       valueCents: quote.chargeTotalCents,
-      comment: `Corvo ${quote.name} (mensal)`,
+      comment: `NotaPF ${quote.name} (mensal)`,
       customer: customer as WooviCustomer,
     });
     return this.save({

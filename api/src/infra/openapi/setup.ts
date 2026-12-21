@@ -13,7 +13,7 @@ export function createOpenApiDocument(
   const document = SwaggerModule.createDocument(
     app,
     new DocumentBuilder()
-      .setTitle('Corvo API')
+      .setTitle('NotaPF API')
       .setVersion(version)
       .addApiKey({ type: 'apiKey', in: 'header', name: 'x-api-key' })
       .addCookieAuth('corvo_session')

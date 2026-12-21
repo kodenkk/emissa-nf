@@ -7,6 +7,7 @@ import { REPO_URL } from "@/lib/repo";
 import { isValidElement, type ReactNode } from "react";
 import { JsonLd } from "@/components/seo/json-ld";
 import LandingPage from "@/app/[locale]/page";
+import BusinessPage from "@/app/[locale]/empresas/page";
 import DocsHomePage from "@/app/[locale]/docs/page";
 
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
@@ -32,13 +33,13 @@ describe("schema.org", () => {
   it("builds FAQPage only in the landing FAQ and in the blog, each from its own visible text (so it cannot drift from the page)", () => {
     const offenders = [...files(join(ROOT, "app")), ...files(join(ROOT, "components")), ...files(join(ROOT, "lib"))]
       .filter((file) => readFileSync(file, "utf8").includes("FAQPage"))
-      .map((file) => file.slice(ROOT.length + 1));
+      .map((file) => file.slice(ROOT.length + 1).replaceAll("\\", "/"));
     expect(offenders).toEqual(["lib/blog/seo.ts", "lib/landing-faq.ts"]);
   });
 
-  it.each(["pt", "en"] as const)("%s landing JSON-LD has a FAQPage with the seven questions, each answer pointing at a page of the site or at the repository", async (locale) => {
-    const faq = jsonLd(await LandingPage({ params: Promise.resolve({ locale }) })).find((item) => item["@type"] === "FAQPage") as Record<string, unknown>;
-    expect(faq).toMatchObject({ "@id": `${SITE_URL}/${locale}#faq`, inLanguage: locale === "pt" ? "pt-BR" : "en", isPartOf: { "@id": `${SITE_URL}/#website` } });
+  it.each(["pt", "en"] as const)("%s business JSON-LD has a FAQPage with the seven questions, each answer pointing at a page of the site or at the repository", async (locale) => {
+    const faq = jsonLd(await BusinessPage({ params: Promise.resolve({ locale }) })).find((item) => item["@type"] === "FAQPage") as Record<string, unknown>;
+    expect(faq).toMatchObject({ "@id": `${SITE_URL}/${locale}/empresas#faq`, inLanguage: locale === "pt" ? "pt-BR" : "en", isPartOf: { "@id": `${SITE_URL}/#website` } });
     const entities = faq.mainEntity as { "@type": string; name: string; acceptedAnswer: { "@type": string; text: string; url: string } }[];
     expect(entities).toHaveLength(7);
     const known = new Set(sitemap().map((entry) => entry.url));
@@ -53,7 +54,7 @@ describe("schema.org", () => {
   });
 
   it("links the organization to its official profiles", () => {
-    expect(ORGANIZATION_SAME_AS).toContain("https://github.com/corvo-technology");
+    expect(ORGANIZATION_SAME_AS).toContain("https://github.com/kodenkk");
     for (const url of ORGANIZATION_SAME_AS) expect(url).toMatch(/^https:\/\//);
   });
 
@@ -65,7 +66,15 @@ describe("schema.org", () => {
   });
 
   it.each(["pt", "en"])("%s landing JSON-LD is a SoftwareApplication linked to the Organization", async (locale) => {
-    const [software] = jsonLd(await LandingPage({ params: Promise.resolve({ locale }) }));
+    const [software, faq] = jsonLd(await LandingPage({ params: Promise.resolve({ locale }) }));
+    expect(faq).toMatchObject({ "@id": `${SITE_URL}/${locale}#faq` });
+    if (locale === "pt") {
+      expect(software.offers).toMatchObject([{
+        "@type": "Offer", priceCurrency: "BRL", price: "19.90", url: SITE_URL + "/pt/plano-emissao",
+      }]);
+    } else {
+      expect(software.offers).toBeUndefined();
+    }
     expect(software).toMatchObject({
       "@type": "SoftwareApplication",
       "@id": `${SITE_URL}/#software`,

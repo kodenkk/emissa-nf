@@ -39,18 +39,18 @@ describe("landing FAQ", () => {
     expect(link("Ver o guia de início")).toBe("/pt/docs");
     expect(link("Conhecer a NF-e")).toBe("/pt/nf-e");
     expect(link("Conhecer a NFC-e")).toBe("/pt/nfc-e");
-    expect(link("Ver os planos")).toBe("/pt#pricing");
+    expect(link("Ver os planos")).toBe("/pt/empresas#pricing");
     expect(link("Ver como conectar")).toBe("/pt/docs/payment-integrations");
     expect(link("Ver os SDKs")).toBe("/pt/docs/sdks");
     expect(link("Ver o MCP")).toBe("/pt/docs/mcp");
-    expect(link("Ver o código no GitHub")).toBe("https://github.com/corvo-technology/corvo-nfse");
+    expect(link("Ver o código no GitHub")).toBe("https://github.com/kodenkk/emissa-nf");
   });
 
   it("covers municipalities, issuing (with email, certificate and regimes), several CNPJs, payment platforms and SDKs", () => {
     wrap("pt");
-    for (const question of ["A Corvo atende o município da minha empresa?", "A Corvo emite a nota por mim?", "Posso emitir notas para mais de um CNPJ na Corvo?", "Com quais plataformas de pagamento a Corvo se integra?", "A Corvo tem SDK para a minha linguagem ou MCP para agentes de IA?"])
+    for (const question of ["A NotaPF atende o município da minha empresa?", "A NotaPF emite a nota por mim?", "Posso emitir notas para mais de um CNPJ na NotaPF?", "Com quais plataformas de pagamento a NotaPF se integra?", "A NotaPF tem SDK para a minha linguagem ou MCP para agentes de IA?"])
       expect(screen.getByText(question)).toBeTruthy();
-    const issues = screen.getByText("A Corvo emite a nota por mim?").closest("details")!.textContent!;
+    const issues = screen.getByText("A NotaPF emite a nota por mim?").closest("details")!.textContent!;
     for (const part of ["certificado A1", "e-mail", "MEI e Simples Nacional"]) expect(issues).toContain(part);
     const companies = screen.getByText(/empresas ilimitadas/).textContent!;
     expect(companies).toContain("Só com notas avulsas, sem plano, a conta tem 1 empresa");
@@ -86,7 +86,7 @@ describe("landing FAQ", () => {
     expect(sdks.textContent).toMatch(/MCP/);
     for (const client of ["Claude", "Cursor"]) expect(sdks.textContent).toContain(client);
     expect([...sdks.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([`/${locale}/docs/sdks`, `/${locale}/docs/mcp`]);
-    expect(faqMarkdown(locale)).toContain(`https://www.corvo.tech/${locale}/docs/mcp`);
+    expect(faqMarkdown(locale)).toContain(`https://emissa.kodenk.com.br/${locale}/docs/mcp`);
   });
 
   it.each(["pt", "en"] as const)("the structured data says exactly what the visible FAQ says in %s", (locale) => {
@@ -104,11 +104,11 @@ describe("landing FAQ", () => {
       expect(buildLlmsTxt(locale)).toContain(entity.name);
       expect(buildLlmsFull(locale)).toContain(entity.name);
     }
-    expect(buildLlmsTxt(locale)).toContain(`https://www.corvo.tech/${locale}/docs/municipalities`);
+    expect(buildLlmsTxt(locale)).toContain(`https://emissa.kodenk.com.br/${locale}/docs/municipalities`);
   });
 
   it("is the last section of the landing, right before the footer", () => {
-    const source = readFileSync(join(__dirname, "..", "components/landing/landing-page.tsx"), "utf8");
+    const source = readFileSync(join(__dirname, "..", "components/landing/business-landing-page.tsx"), "utf8");
     expect(source.indexOf("<FaqSection")).toBeGreaterThan(source.indexOf("<UseCases"));
     expect(source.indexOf("<FaqSection")).toBeLessThan(source.indexOf("<Footer"));
     expect(source.slice(source.indexOf("<FaqSection"), source.indexOf("<Footer"))).not.toMatch(/<(Pricing|Hero|UseCases|SdksSection)/);

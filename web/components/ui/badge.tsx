@@ -13,7 +13,7 @@ const variantStyles: Record<BadgeVariant, string> = {
   warn: "text-warn bg-warn/10 border-warn/20",
   danger: "text-danger bg-danger/10 border-danger/25",
   info: "text-info bg-info/10 border-info/20",
-  gray: "text-text-2 bg-white/[0.04] border-border-strong",
+  gray: "text-text-2 bg-surface-alt border-border-strong",
 };
 
 function Badge({ variant = "gray", dot = true, className, children, ...props }: BadgeProps) {

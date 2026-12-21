@@ -404,7 +404,7 @@ export class CompanyNfeSettingsService {
     readiness: NfeReadinessView | null = this.storedReadiness(company, stored),
   ): Promise<NfeSettingsView> {
     const regime = await this.companies.currentRegime(company.id, tenantId);
-    return view(
+    const result = view(
       company.id,
       stored,
       nfeReadinessMissing(company, stored),
@@ -412,6 +412,7 @@ export class CompanyNfeSettingsService {
       registrationWarning,
       readiness,
     );
+    return company.issuerKind === 'prpf' ? { ...result, crt: 3 } : result;
   }
 }
 

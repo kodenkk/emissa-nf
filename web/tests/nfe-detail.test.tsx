@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import NfeDetailPage from "@/app/(dashboard)/app/nfe/[id]/page";
@@ -42,6 +42,22 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("NF-e detail", () => {
+  it("enables files after authorization and stops polling once ready", async () => {
+    vi.useFakeTimers();
+    try {
+      mocks.get.mockResolvedValueOnce(nfe({ documentsReady: false }));
+      await act(async () => {
+        render(<NextIntlClientProvider locale="en" messages={messages}><NfeDetailPage /></NextIntlClientProvider>);
+      });
+      expect((button("XML") as HTMLButtonElement).disabled).toBe(true);
+      await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+      expect((button("XML") as HTMLButtonElement).disabled).toBe(false);
+      await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+      expect(mocks.get).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("authorized: offers cancel and correction letter, and the files", async () => {
     await renderPage();
     expect(button("Cancel note")).toBeTruthy();

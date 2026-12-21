@@ -1,7 +1,7 @@
 import { applyDecorators, SetMetadata } from '@nestjs/common';
 import { ApiExtension } from '@nestjs/swagger';
 
-/** Marks an operation as part of Corvo's public API-key integration surface. */
+/** Marks an operation as part of NotaPF's public API-key integration surface. */
 export const API_KEY_ENDPOINT = 'apiKeyEndpoint';
 /** Extension the public OpenAPI document uses to keep only the public operations. */
 export const PUBLIC_OPERATION_EXTENSION = 'x-corvo-public';

@@ -1,0 +1,206 @@
+name: emissa-prod
+
+x-backend: &backend
+  image: emissa-api:${EMISSA_TAG:?Set EMISSA_TAG}
+  pull_policy: never
+  init: true
+  restart: unless-stopped
+  stop_grace_period: 30s
+  mem_limit: 1g
+  environment: &backend-env
+    NODE_ENV: production
+    DEPLOYMENT_MODE: cloud
+    # The worker accounts for usage but has no payment credentials.
+    PAYMENT_ALLOWED_PROVIDERS: ""
+    APP_NAME: notapf
+    PORT: 3000
+    WORKER_PORT: 3002
+    API_PREFIX: v1
+    DATABASE_URL: postgresql://corvo_backend_runtime:${POSTGRES_RUNTIME_PASSWORD:?Required}@postgres:5432/emissa
+    DB_SCHEMA: corvo
+    DB_POOL_MIN: 0
+    DB_POOL_MAX: 10
+    DB_APPLICATION_NAME: emissa-api
+    REDIS_URL: redis://redis:6379
+    NODE_OPTIONS: --max-old-space-size=768
+    RTC_CALCULATOR_URL: http://rtc-calculator:8080/api
+    CORS_ORIGINS: https://emissa.kodenk.com.br
+    DASHBOARD_URL: https://emissa.kodenk.com.br
+    APP_URL: https://emissa.kodenk.com.br/app
+    PUBLIC_API_URL: https://emissa-api.kodenk.com.br
+    STRIPE_CHECKOUT_SUCCESS_URL: https://emissa.kodenk.com.br/app/billing/success
+    STRIPE_CHECKOUT_CANCEL_URL: https://emissa.kodenk.com.br/app/billing/cancel
+    AUTH_SIGNUP_MODE: closed
+    PLATFORM_ADMIN_EMAILS: administrativo@ajesolucoestec.com.br
+    AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?Required}
+    AUTH_CSRF_SIGNING_SECRET: ${AUTH_CSRF_SIGNING_SECRET:?Required}
+    PUBLIC_CUSTOMER_SESSION_HMAC_SECRET: ${PUBLIC_CUSTOMER_SESSION_HMAC_SECRET:?Required}
+    SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:?Required}
+    NFSE_MASTER_KEY: ${NFSE_MASTER_KEY:?Required}
+    OTP_HMAC_SECRET: ${OTP_HMAC_SECRET:?Required}
+    PROXY_SHARED_SECRET: ${PROXY_SHARED_SECRET:?Required}
+    TRUST_CF_CONNECTING_IP: "false"
+    EMAIL_PROVIDER: smtp
+    SMTP_URL: ${SMTP_URL:?Required}
+    EMAIL_FROM: NotaPF <administrativo@ajesolucoestec.com.br>
+    SUPPORT_EMAIL: administrativo@ajesolucoestec.com.br
+    STORAGE_PROVIDER: s3
+    STORAGE_S3_ENDPOINT: http://storage:8333
+    STORAGE_S3_BUCKET: emissa-documents
+    STORAGE_S3_REGION: us-east-1
+    STORAGE_S3_ACCESS_KEY_ID: ${S3_USER:?Required}
+    STORAGE_S3_SECRET_ACCESS_KEY: ${S3_PASSWORD:?Required}
+    STORAGE_S3_FORCE_PATH_STYLE: "true"
+    NFE_PRODUCTION_ENABLED: "false"
+    DATA_RETENTION_ENABLED: "false"
+    NFSE_PROXY_MODE_ENABLED: "false"
+    TURNSTILE_DEVELOPMENT_BYPASS_ENABLED: "false"
+    TURNSTILE_ALLOWED_HOSTNAMES: emissa.kodenk.com.br
+    SENTRY_ENABLED: "false"
+    OTEL_ENABLED: "false"
+  depends_on:
+    migrations:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+    rtc-calculator:
+      condition: service_healthy
+    storage:
+      condition: service_started
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: corvo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      POSTGRES_DB: emissa
+    command: [postgres, -c, shared_buffers=256MB, -c, max_connections=60]
+    mem_limit: 1g
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, corvo, -d, emissa]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, "yes", --maxmemory, 384mb, --maxmemory-policy, noeviction]
+    mem_limit: 512m
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  storage:
+    image: chrislusf/seaweedfs:4.57
+    command: [mini, -dir=/data, -ip.bind=0.0.0.0]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_USER:?Required}
+      AWS_SECRET_ACCESS_KEY: ${S3_PASSWORD:?Required}
+      S3_BUCKET: emissa-documents
+      WEED_ADMIN_PASSWORD: ${S3_ADMIN_PASSWORD:?Required}
+    networks: [documents]
+    volumes: [documents:/data]
+    restart: unless-stopped
+    mem_limit: 768m
+  migrations:
+    image: emissa-api:${EMISSA_TAG:?Required}
+    pull_policy: never
+    environment:
+      NODE_ENV: production
+      DB_SCHEMA: corvo
+      MIGRATION_DATABASE_URL: postgresql://corvo:${POSTGRES_PASSWORD:?Required}@postgres:5432/emissa
+      POSTGRES_RUNTIME_PASSWORD: ${POSTGRES_RUNTIME_PASSWORD:?Required}
+    command: [node, scripts/deploy-migrate.mjs]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  rtc-calculator:
+    image: emissa-rtc:1.7.2-v0073
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    mem_limit: 1536m
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8080/api/calculadora/dados-abertos/versao]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 420s
+  api:
+    <<: *backend
+    image: emissa-api:${EMISSA_API_TAG:-${EMISSA_TAG:?Required}}
+    environment:
+      <<: *backend-env
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URL: https://emissa.kodenk.com.br/api/proxy/v1/auth/oauth/google/callback
+      PAYMENT_ALLOWED_PROVIDERS: asaas
+      PAYMENT_DEFAULT_PROVIDER: asaas
+      ASAAS_WEBHOOK_ONLY: "false"
+      ASAAS_ENVIRONMENT: production
+      ASAAS_WEB_ORIGIN: https://emissa.kodenk.com.br
+      ASAAS_API_KEY: ${ASAAS_API_KEY:?Required}
+      ASAAS_WEBHOOK_TOKEN: ${ASAAS_WEBHOOK_TOKEN:?Required}
+    networks:
+      default:
+        aliases: [emissa-private-api]
+      documents: {}
+      ingress:
+        aliases: [emissa-api]
+  worker:
+    <<: *backend
+    image: emissa-api:${EMISSA_API_TAG:-${EMISSA_TAG:?Required}}
+    networks: [default, documents]
+    environment:
+      <<: *backend-env
+      CORVO_RUNTIME_ROLE: worker
+      DB_APPLICATION_NAME: emissa-worker
+  web:
+    image: emissa-web:${EMISSA_WEB_TAG:-${EMISSA_TAG:?Required}}
+    pull_policy: never
+    environment:
+      API_BASE_URL: http://emissa-private-api:3000
+      APP_ORIGIN: https://emissa.kodenk.com.br
+      SITE_ACCESS_MODE: open
+      NFE_PRODUCTION_ENABLED: "false"
+      SUPPORT_EMAIL: administrativo@ajesolucoestec.com.br
+      PROXY_SHARED_SECRET: ${PROXY_SHARED_SECRET:?Required}
+      TRUST_CF_CONNECTING_IP: "false"
+    networks:
+      default: {}
+      ingress:
+        aliases: [emissa-web]
+    depends_on:
+      api:
+        condition: service_healthy
+      worker:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: 768m
+
+volumes:
+  pgdata:
+  redisdata:
+  documents:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.217.92.0/28
+  documents:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.217.92.16/28
+  ingress:
+    external: true
+    name: cloudflare-kodenk

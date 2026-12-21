@@ -6,7 +6,7 @@ describe('WebhooksConfigController', () => {
   const config = {
     id: 'webhook-1',
     tenantId,
-    url: 'https://example.test/webhooks/corvo',
+    url: 'https://example.test/webhooks/emissa',
     events: ['nfse.invoice.authorized'],
     secret: 'secret-value',
     active: true,

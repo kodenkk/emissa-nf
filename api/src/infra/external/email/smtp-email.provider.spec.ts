@@ -17,7 +17,7 @@ describe('SmtpEmailProvider', () => {
     return new SmtpEmailProvider(
       new ConfigService({
         SMTP_URL: url,
-        EMAIL_FROM: 'Corvo <sender@example.test>',
+        EMAIL_FROM: 'NotaPF <sender@example.test>',
       }),
     );
   }

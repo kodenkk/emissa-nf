@@ -208,7 +208,7 @@ describe('Stripe billing adapter', () => {
     );
     await expect(
       adapter.createPaymentCheckout('cus_fixture', 'tenant', {
-        name: 'Corvo: 10 notas avulsas',
+        name: 'NotaPF: 10 notas avulsas',
         amountCents: 990,
         intentId: 'intent-1',
       }),
@@ -230,7 +230,7 @@ describe('Stripe billing adapter', () => {
             price_data: {
               currency: 'brl',
               unit_amount: 990,
-              product_data: { name: 'Corvo: 10 notas avulsas' },
+              product_data: { name: 'NotaPF: 10 notas avulsas' },
             },
           },
         ],
@@ -308,9 +308,9 @@ describe('Stripe billing adapter', () => {
         customer_update: { name: 'auto' },
         allowed_payment_method_types: ['card'],
         branding_settings: expect.objectContaining({
-          display_name: 'Corvo',
-          background_color: '#0a0a0a',
-          button_color: '#3fd6a8',
+          display_name: 'NotaPF',
+          background_color: '#ffffff',
+          button_color: '#0c50c5',
           logo: expect.objectContaining({ type: 'url' }) as unknown,
         }) as unknown,
         line_items: [{ price: 'price_base', quantity: 1 }],

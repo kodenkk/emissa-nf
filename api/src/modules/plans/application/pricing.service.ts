@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { PlanSlug, PaidPlanSlug, BillingCycle } from '../domain/plan';
+import {
+  PlanSlug,
+  PaidPlanSlug,
+  BillingCycle,
+  ISSUANCE_MONTHLY_CENTS,
+} from '../domain/plan';
 import {
   AVULSO_MIN_UNITS,
   AVULSO_UNIT_CENTS,
@@ -88,6 +93,7 @@ export class PricingService {
 
   /** Monthly price of a plan, or 0 when it is not sellable (no plan, or a retired plan). */
   monthlyPriceCents(slug: string): number {
+    if (slug === 'emissao') return ISSUANCE_MONTHLY_CENTS;
     return this.isPaidPlan(slug) ? this.PRICING[slug].basePriceCents : 0;
   }
 

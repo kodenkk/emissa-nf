@@ -7,7 +7,7 @@ import {
 const client = {
   clientId: 'id',
   clientSecret: 'secret',
-  redirectUrl: 'https://corvo.tech/api/proxy/v1/auth/oauth/x/callback',
+  redirectUrl: 'https://emissa.kodenk.com.br/api/proxy/v1/auth/oauth/x/callback',
 };
 
 const urlOf = (input: Parameters<typeof fetch>[0]): string =>

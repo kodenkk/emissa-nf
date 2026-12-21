@@ -417,6 +417,7 @@ export interface CompanyAddress {
 export type MunicipalityAgreementStatus = "not_checked" | "active" | "inactive" | "unknown" | "not_found";
 export interface MunicipalityAgreement { status: MunicipalityAgreementStatus; checkedAt: string | null; agreementType: string | null }
 export interface Company {
+  issuerKind?: import("./issuer-kind").IssuerKind;
   id: string; tenantId: string; legalName: string; tradeName?: string;
   taxId: string; municipalReg?: string; /** Sends the municipal registration in the DPS. Off by default. */ sendMunicipalReg?: boolean; municipalityCode?: string; defaultServiceCode?: string;
   taxRegime: TaxRegime | null; simpleNational: boolean; specialRegime?: string;
@@ -457,7 +458,7 @@ export type UpdateCompanyInput = Partial<Omit<CreateCompanyInput, "taxId" | "mun
 };
 /** Fields the company form can send for both create and update. */
 /** `taxId` only goes with a new company: the CNPJ of an existing one never changes. */
-export type CompanyFormInput = UpdateCompanyInput & Pick<CreateCompanyInput, "legalName" | "municipalityCode"> & { taxId?: string };
+export type CompanyFormInput = UpdateCompanyInput & Pick<CreateCompanyInput, "legalName" | "municipalityCode"> & { taxId?: string; issuerKind?: import("./issuer-kind").IssuerKind };
 export type CertificateStatus = "active" | "expired" | "revoked";
 export interface Certificate {
   id: string; companyId: string; serialNumber: string; issuer: string;
@@ -484,7 +485,7 @@ export interface Invoice {
   /** Deduction from the ISS base declared by the issuer. */
   deduction?: number;
   serviceDescription: string; customerSnapshot: CreateInvoiceInput["customer"] | null;
-  serviceSnapshot: Required<Omit<CreateInvoiceInput["service"], "foreignTrade">> & { foreignTrade?: ForeignTrade } & { purchaseOrder?: string; notes?: string }; competenceDate: string;
+  serviceSnapshot: Required<Omit<CreateInvoiceInput["service"], "foreignTrade" | "fiscal">> & Pick<CreateInvoiceInput["service"], "foreignTrade" | "fiscal"> & { purchaseOrder?: string; notes?: string }; competenceDate: string;
   lastErrorCode?: string | null; lastErrorMessage?: string | null;
   authorizedAt?: string | null; scheduledFor?: string | null; createdAt: string; updatedAt: string;
   cancellationReason?: CancellationReasonCode | null; cancellationDescription?: string | null; cancelledAt?: string | null;
@@ -498,7 +499,7 @@ export type CreateInvoiceInput = ({ companyTaxId: string; companyId?: string } |
   /** Omit it for an invoice without tomador. When sent, `taxId` (CPF or CNPJ) is required. */
   customer?: { taxId?: string; name?: string; email?: string; address?: { zip?: string; street?: string; number?: string; district?: string; complement?: string; city?: string; state?: string; cityCode?: string; municipalityCode?: string; country?: string }; /** Present on an invoice issued through the API for a customer outside Brazil; `taxId` is then empty. */ foreign?: ForeignCustomer };
   /** Omit code/municipalityCode to inherit the company defaults (code falls back to 100901). The description is optional. */
-  service: { description?: string; code?: string; municipalityCode?: string; /** Required by the API when the customer is abroad (DPS comExt group). */ foreignTrade?: ForeignTrade };
+  service: { description?: string; code?: string; municipalityCode?: string; fiscal?: { regularIndividual?: boolean; propertyCib?: string; socialDeduction?: number; nbsCode: string; classCode: string; cst: string; operationIndicator: string; issRate?: number }; /** Required by the API when the customer is abroad (DPS comExt group). */ foreignTrade?: ForeignTrade };
   amount: number; competenceDate: string;
   /** Customer purchase order printed on the invoice (DPS xPed, up to 60 characters). Changes no tax. */
   purchaseOrder?: string;
@@ -506,7 +507,7 @@ export type CreateInvoiceInput = ({ companyTaxId: string; companyId?: string } |
   notes?: string;
   /**
    * Deduction from the ISS base declared by the issuer, in BRL (> 0 and < amount, max 2 decimals), sent in the DPS as `vDedRed/vDR`.
-   * The issuer is responsible for the declared value; Corvo does not check whether the deduction is allowed.
+   * The issuer is responsible for the declared value; NotaPF does not check whether the deduction is allowed.
    */
   deduction?: number;
   /** Email the invoice to customer.email once the documents are ready. */
@@ -552,7 +553,7 @@ export interface PaymentRecord {
   cycle: "monthly" | "annual" | null;
   units: number | null;
   amountCents: number;
-  provider: "woovi" | "stripe";
+  provider: "woovi" | "stripe" | "asaas";
   paidAt: string | null;
 }
 

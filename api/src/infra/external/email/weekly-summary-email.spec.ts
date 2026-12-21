@@ -8,11 +8,11 @@ const full: WeeklySummaryEmailInput = {
   name: 'Maria Souza',
   weekLabel: '21/11 – 27/11',
   attention: [
-    { text: '2 notas rejeitadas', url: 'https://www.corvo.tech/app/invoices' },
+    { text: '2 notas rejeitadas', url: 'https://emissa.kodenk.com.br/app/invoices' },
     { text: 'Certificado A1 de Acme vence em 12 dias' },
   ],
-  dashboardUrl: 'https://www.corvo.tech/app/',
-  unsubscribeUrl: 'https://www.corvo.tech/unsubscribe?token=abc',
+  dashboardUrl: 'https://emissa.kodenk.com.br/app/',
+  unsubscribeUrl: 'https://emissa.kodenk.com.br/unsubscribe?token=abc',
   stats: {
     count: 47,
     total: 'R$ 38.420',
@@ -27,7 +27,7 @@ const full: WeeklySummaryEmailInput = {
 describe('weeklySummaryEmail', () => {
   it('full version: subject, greeting, numbers, delta, tables, CTA, signature, footer', () => {
     const mail = weeklySummaryEmail(full);
-    expect(mail.subject).toBe('Sua semana na Corvo: 47 notas, R$ 38.420');
+    expect(mail.subject).toBe('Sua semana na NotaPF: 47 notas, R$ 38.420');
     expect(mail.html).toContain('RESUMO DA SEMANA');
     expect(mail.html).toContain('21/11 – 27/11');
     expect(mail.html).toContain('Maria, sua semana:');
@@ -80,10 +80,10 @@ describe('weeklySummaryEmail', () => {
       '↑ 12% nas notas · ↓ 3% no valor vs. semana passada',
     );
     expect(text).toContain(
-      '· 2 notas rejeitadas → https://www.corvo.tech/app/invoices',
+      '· 2 notas rejeitadas → https://emissa.kodenk.com.br/app/invoices',
     );
     expect(text).toContain('NFS-e: 47 · R$ 38.420,00');
-    expect(text).toContain('Pedro');
+    expect(text).toContain('Equipe NotaPF');
     expect(text).toContain('unsubscribe?token=abc');
   });
 
@@ -118,7 +118,7 @@ describe('weeklySummaryEmail', () => {
   it('short version: no stats, no tables, still attention, CTA and signature', () => {
     const mail = weeklySummaryEmail({ ...full, stats: undefined });
     expect(mail.subject).toBe(
-      'Sua semana na Corvo: alguns pontos pedem atenção',
+      'Sua semana na NotaPF: alguns pontos pedem atenção',
     );
     expect(mail.html).toContain('Maria, semana parada por aqui.');
     expect(mail.html).toContain(
@@ -126,7 +126,7 @@ describe('weeklySummaryEmail', () => {
     );
     expect(mail.html).toContain('Pede atenção');
     expect(mail.html).toContain('Ver painel completo');
-    expect(mail.html).toContain('Pedro');
+    expect(mail.html).toContain('Equipe NotaPF');
     expect(mail.html).not.toContain('Por tipo');
     expect(mail.html).not.toContain('Clientes da semana');
   });
@@ -137,7 +137,7 @@ describe('weeklySummaryEmail', () => {
       stats: undefined,
       attention: [],
     });
-    expect(mail.subject).toBe('Sua semana na Corvo: semana tranquila');
+    expect(mail.subject).toBe('Sua semana na NotaPF: semana tranquila');
     expect(mail.html).not.toContain('Pede atenção');
   });
 
@@ -166,7 +166,7 @@ describe('big numbers and long text', () => {
     });
     expect(mail.html).toContain('.big-long { font-size:26px');
     expect(mail.subject).toBe(
-      'Sua semana na Corvo: 12.345 notas, R$ 12.345.678',
+      'Sua semana na NotaPF: 12.345 notas, R$ 12.345.678',
     );
   });
 

@@ -1,3 +1,7 @@
+import {
+  individualCalculation,
+  isPfae,
+} from '../../domain/fiscal/individual-calculation';
 import { Inject, Injectable } from '@nestjs/common';
 import { nationalAddressOf } from '../../domain/customer-national-address';
 import type { Company } from '@/modules/company/domain/company';
@@ -42,6 +46,7 @@ export class FiscalEngineService {
   async calculateNormalized(
     normalized: NormalizedInvoice,
   ): Promise<Result<FiscalCalculationResult, FiscalError>> {
+    if (isPfae(normalized)) return individualCalculation(normalized);
     const outcome = await this.pipeline(normalized).execute(
       initialFiscalContext(normalized),
     );
@@ -50,6 +55,22 @@ export class FiscalEngineService {
   }
 
   async calculatePartial(normalized: NormalizedInvoice) {
+    if (isPfae(normalized)) {
+      const outcome = individualCalculation(normalized);
+      const context = initialFiscalContext(normalized);
+      if (!outcome.ok) return { context, error: outcome.error, result: null };
+      const result = outcome.value;
+      return {
+        context: {
+          ...context,
+          classification: result.classification,
+          applicability: result.applicability,
+          trace: result.trace,
+        },
+        error: null,
+        result,
+      };
+    }
     const partial = await this.pipeline(normalized).executeWithPartial(
       initialFiscalContext(normalized),
     );
@@ -136,6 +157,7 @@ export function toNormalizedInvoice(
     environment,
     company: {
       id: input.companyId,
+      issuerKind: company.issuerKind,
       taxId: company.taxId,
       municipalityCode: company.municipalityCode ?? '',
       municipalRegistration: company.municipalReg ?? null,

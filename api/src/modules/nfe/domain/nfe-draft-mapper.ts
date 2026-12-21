@@ -29,7 +29,7 @@ export function contentFromDraft(draft: NfeDraft): NfeContent {
       insurance: centsToString(item.amounts.vSeg),
       other: centsToString(item.amounts.vOutro),
       tax: item.tax,
-      ibsCbs: null,
+      ibsCbs: item.calc?.rural ?? null,
       calc: item.calc,
     })),
     totals: {

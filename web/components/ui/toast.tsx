@@ -23,17 +23,17 @@ interface ToastContextType {
 const ToastContext = createContext<ToastContextType | null>(null);
 
 const icons: Record<ToastType, ReactNode> = {
-  success: <CheckCircle size={16} className="text-accent" />,
+  success: <CheckCircle size={16} className="text-ok" />,
   error: <XCircle size={16} className="text-danger" />,
   warning: <AlertTriangle size={16} className="text-warn" />,
   info: <Info size={16} className="text-info" />,
 };
 
 const styles: Record<ToastType, string> = {
-  success: "border-accent-border bg-accent-surface",
+  success: "border-ok/40 bg-surface",
   error: "border-danger-border bg-danger-surface",
-  warning: "border-[#3a3520] bg-[#1c1a10]",
-  info: "border-[#1a2a3a] bg-[#101a2a]",
+  warning: "border-warn/40 bg-surface",
+  info: "border-accent-border bg-accent-surface",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {

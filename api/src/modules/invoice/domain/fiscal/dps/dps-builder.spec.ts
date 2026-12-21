@@ -1,3 +1,5 @@
+import { rentalXmlOf } from './rental-xml';
+import { individualCalculation } from '../individual-calculation';
 import {
   buildDpsXml,
   FinalidadeNFSe,
@@ -138,15 +140,15 @@ function throwawayCertificate() {
   cert.serialNumber = '01';
   cert.validity.notBefore = new Date('2026-01-01T00:00:00Z');
   cert.validity.notAfter = new Date('2027-01-01T00:00:00Z');
-  cert.setSubject([{ name: 'commonName', value: 'Corvo Teste' }]);
-  cert.setIssuer([{ name: 'commonName', value: 'Corvo Teste' }]);
+  cert.setSubject([{ name: 'commonName', value: 'NotaPF Teste' }]);
+  cert.setIssuer([{ name: 'commonName', value: 'NotaPF Teste' }]);
   cert.sign(keys.privateKey, forge.md.sha256.create());
   return {
     keyPem: forge.pki.privateKeyToPem(keys.privateKey) as string,
     certPem: forge.pki.certificateToPem(cert) as string,
     issuedOn: new Date('2026-01-01T00:00:00Z'),
     expiresOn: new Date('2027-01-01T00:00:00Z'),
-    subject: 'CN=Corvo Teste',
+    subject: 'CN=NotaPF Teste',
   };
 }
 /* eslint-enable @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
@@ -241,7 +243,7 @@ describe('DpsBuilder', () => {
       vTotTrib: { vTotTribFed: 0, vTotTribEst: 0, vTotTribMun: 0 },
     });
     expect(dps.infDPS.tpAmb).toBe(TipoAmbienteDps.Homologacao);
-    expect(dps.infDPS.verAplic).toBe('Corvo-test');
+    expect(dps.infDPS.verAplic).toBe('NotaPF-test');
   });
 
   describe('tpAmb follows where the DPS is received (Receita E0006)', () => {
@@ -1577,3 +1579,73 @@ describe('DpsBuilder auto layout per emission', () => {
     ).toBe(true);
   });
 });
+
+it.each(['pfae_services', 'pfae_rental'] as const)(
+  'builds a schema-valid individual DPS for %s',
+  async (issuerKind) => {
+    const rental = issuerKind === 'pfae_rental';
+    const result = individualCalculation({
+      invoiceId: 'id',
+      tenantId: 'tenant',
+      environment: 'test',
+      company: {
+        id: 'profile',
+        issuerKind,
+        taxId: '11222333000181',
+        municipalityCode: MUNICIPIO_SP,
+        municipalRegistration: null,
+      },
+      competenceDate: '2026-12-10',
+      grossAmount: '1000.00',
+      discountAmount: '0.00',
+      customer: {
+        kind: 'CNPJ',
+        taxId: '12345678000195',
+        municipalityCode: MUNICIPIO_SP,
+        hasNationalAddress: true,
+      },
+      service: {
+        code: rental ? '990301' : '010601',
+        municipalityCode: MUNICIPIO_SP,
+        description: 'Prestação',
+        serviceProfileId: null,
+        fiscal: {
+          regularIndividual: true,
+          ...(rental
+            ? {
+                propertyCib: '12345678',
+                classCode: '200027',
+                cst: '200',
+                operationIndicator: '020101',
+                nbsCode: '110021000',
+                socialDeduction: 600,
+              }
+            : {
+                classCode: '000001',
+                cst: '000',
+                operationIndicator: '100301',
+                nbsCode: '115010000',
+                issRate: 5,
+              }),
+        },
+      },
+    });
+    if (!result.ok) throw Error(result.error.message);
+    expect(result.value.taxes.cbs?.amount).toBe(rental ? '1.08' : '8.55');
+    const dps = dpsFrom(
+      await new DpsBuilder().build(
+        { ...input(), result: result.value },
+        'nt009-r1',
+      ),
+    );
+    const xml = rentalXmlOf(dps) ?? buildDpsXml(dps, { layout: 'nt009-r1' });
+    const signed = signDpsXml(xml, throwawayCertificate());
+    expect(signed).toContain('<Signature');
+    expect((await validateDpsXmlShared(signed, 'nt009-r1')).valid).toBe(true);
+    expect(xml).toContain(
+      rental ? '<cCIB>12345678</cCIB>' : '<tribISSQN>1</tribISSQN>',
+    );
+    expect(xml).toContain('<opSimpNac>1</opSimpNac>');
+    expect((await validateDpsXmlShared(xml, 'nt009-r1')).valid).toBe(true);
+  },
+);

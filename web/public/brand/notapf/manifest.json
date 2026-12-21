@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "project": "NotaPF",
+  "selected_asset_id": "notapf-01",
+  "approval_basis": "Marca NotaPF fornecida pelo usuário em JPEG e vetorizada para a aplicação.",
+  "required_roles": [
+    "logo-vector",
+    "logo-raster",
+    "favicon"
+  ],
+  "assets": [
+    {
+      "path": "favicon-azul.ico",
+      "role": "favicon",
+      "sha256": "2327b9b69cfb1a32b0230ef86296d875244d220a6f42d2ddeb153c3ea9f65234",
+      "derived_from": "notapf-01"
+    },
+    {
+      "path": "icone-azul-16.png",
+      "role": "logo-raster",
+      "sha256": "10974352ff35cc926103fe4d414555234ec91dc68e6aff393cc5493fff870976",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        16,
+        16
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "icone-azul-192.png",
+      "role": "logo-raster",
+      "sha256": "83caa549b0a50f1af5a3652d120b27aeccbcf21635196a948ab3142e417fb683",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        192,
+        192
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "icone-azul-32.png",
+      "role": "logo-raster",
+      "sha256": "766c0d9676cd687e372850d986b1daa823ed73c4b6d2c85d25a746050d699d4d",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        32,
+        32
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "icone-azul-48.png",
+      "role": "logo-raster",
+      "sha256": "ca98cc97264f42b386abdb25ea5d754bce75dc5ac9a72ca0bdf22530c29e4f11",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        48,
+        48
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "icone-azul-512.png",
+      "role": "logo-raster",
+      "sha256": "7500bee3ba382adf8b334735b6c8b625ecde396a245155119c5ef3a5a6f8ad3c",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        512,
+        512
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "icone-azul-64.png",
+      "role": "logo-raster",
+      "sha256": "41b91cfcbb8d0bad1663e9e875e860a201fed0770b61fa89fed93d7be5f18a7f",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        64,
+        64
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "notapf-azul.png",
+      "role": "logo-raster",
+      "sha256": "cf6272234e44e6e16ac772e387c7da471c0cbc0ef05d207aaa589df2cc531575",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        1536,
+        336
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "notapf-azul.svg",
+      "role": "logo-vector",
+      "sha256": "481a1e9bc82d564f755635485a4eba250829e8fdbaead4201d65d5a106ef728a",
+      "derived_from": "notapf-01"
+    },
+    {
+      "path": "notapf-branco.png",
+      "role": "logo-raster",
+      "sha256": "70e6e17246933fb9e08b55763dac2a641a52a0aef0c64f07031d468c4f156a7e",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        1536,
+        336
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "notapf-branco.svg",
+      "role": "logo-vector",
+      "sha256": "70cfe6b8abeee861901faea75823c5e00c2ded6ccf1ac782781e91eebf478227",
+      "derived_from": "notapf-01"
+    },
+    {
+      "path": "notapf-preto.png",
+      "role": "logo-raster",
+      "sha256": "c47bbc44cf49de3af50ded0d2ff2f70037daacb4a6ff69ca7459c7aebd5780d5",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        1536,
+        336
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "notapf-preto.svg",
+      "role": "logo-vector",
+      "sha256": "bffd32b5154fa0b9753bac68a3d7f875b47d866313665bdb815886e66db18a22",
+      "derived_from": "notapf-01"
+    },
+    {
+      "path": "simbolo-azul.png",
+      "role": "logo-raster",
+      "sha256": "7500bee3ba382adf8b334735b6c8b625ecde396a245155119c5ef3a5a6f8ad3c",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        512,
+        512
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "simbolo-azul.svg",
+      "role": "logo-vector",
+      "sha256": "c0e6d17eb81626b6d737f50ea403e5337a310d968b7980b37370610178b7ae1c",
+      "derived_from": "notapf-01"
+    },
+    {
+      "path": "simbolo-compacto-azul.png",
+      "role": "logo-raster",
+      "sha256": "560832d7e9eda500938f6edabc070622b7ef13ca19393bf1484ee3c9658fbad5",
+      "derived_from": "notapf-01",
+      "dimensions": [
+        512,
+        512
+      ],
+      "requires_transparency": true
+    },
+    {
+      "path": "simbolo-compacto-azul.svg",
+      "role": "logo-vector",
+      "sha256": "4ba496116e87e35492f1d76756591b005ab36ace8c337ce79cb5280ae8e6d760",
+      "derived_from": "notapf-01"
+    }
+  ],
+  "visual_review": {
+    "status": "reviewed",
+    "evidence": [
+      "Comparação de contornos com o JPEG fornecido, visualização em fundos branco e azul-marinho e revisão dos ícones em 16, 32 e 64 px."
+    ],
+    "limitations": [
+      "Vetor reconstruído a partir do JPEG."
+    ]
+  }
+}

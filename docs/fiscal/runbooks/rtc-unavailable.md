@@ -2,7 +2,7 @@
 
 **Sintoma.** Notas de empresas do regime regular (com IBS/CBS obrigatório) ficam em `queued` e não avançam; no banco, mensagens `invoice.calculate-taxes` da outbox aparecem `pending` com `attempts` crescendo e `last_error` contendo `TAX_CALCULATION_UNAVAILABLE`. MEI e Simples não são afetados (não chamam a Calculadora).
 
-**Como a Corvo reage (por desenho).**
+**Como a NotaPF reage (por desenho).**
 - Rede, timeout, 5xx, 429, circuito aberto ou serviço ainda em partida ⇒ erro **retryable**: a invoice **não** é rejeitada; a outbox reentrega com backoff até `OUTBOX_MAX_ATTEMPTS` (padrão 10).
 - Esgotadas as tentativas ⇒ a invoice é rejeitada com `TAX_CALCULATION_UNAVAILABLE`.
 - Nenhuma DPS fiscalmente incompleta é emitida e nenhum valor é presumido.

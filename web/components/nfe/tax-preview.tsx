@@ -137,7 +137,7 @@ function Result({ te, data, items, money, percent }: { te: ReturnType<typeof use
               </div>
             ) : <p className="text-[12.5px] text-text-3">{item.warnings.some((w) => warningParts(w).code === "IBPT_TABLE_UNAVAILABLE") ? t("ibptUnavailable") : t("noApprox")}</p>}
             {credit !== null && credit > 0 && (
-              <p className="text-text-2">{t("credit", { csosn: item.icmsSn.csosn })}: <strong className="font-mono">{money(credit)}</strong>{num(item.icmsSn.pCredSN) !== null && <span className="text-text-3"> ({t("creditRate", { rate: num(item.icmsSn.pCredSN) ?? 0 })})</span>}</p>
+              <p className="text-text-2">{t("credit", { csosn: item.icmsSn?.csosn ?? "" })}: <strong className="font-mono">{money(credit)}</strong>{num(item.icmsSn?.pCredSN) !== null && <span className="text-text-3"> ({t("creditRate", { rate: num(item.icmsSn?.pCredSN) ?? 0 })})</span>}</p>
             )}
             {ibs.length > 0 && <p className="text-[12.5px] text-text-3">{t("ibsCbs")}: {ibs.map(([k, v]) => `${k} ${v}`).join(" · ")}</p>}
             {item.warnings.filter((warning) => !isMeiWarningCode(warningParts(warning).code)).filter((warning) => !(approx === null && warningParts(warning).code === "IBPT_TABLE_UNAVAILABLE")).map((warning, i) => <p key={`${warningParts(warning).code}-${i}`} role="note" className="text-[12.5px] text-warn">{warningText(warning)}</p>)}

@@ -114,7 +114,7 @@ describe('BrasilApiSimplesRegistry', () => {
     const init = (fetchFn.mock.calls as unknown[][])[0]?.[1] as {
       headers: Record<string, string>;
     };
-    expect(init.headers['User-Agent']).toMatch(/^corvo-nfse\//);
+    expect(init.headers['User-Agent']).toMatch(/^notapf\//);
     expect(init.headers.Accept).toBe('application/json');
   });
 
@@ -179,6 +179,7 @@ describe('BrasilApiSimplesRegistry', () => {
       const fetchFn = jest.fn().mockImplementation(() => response(200, real));
       const registry = new BrasilApiSimplesRegistry({ fetchFn });
       await expect(registry.lookup('27125453000109')).resolves.toEqual({
+        legalNatureCode: '2062',
         optanteSimples: true,
         optanteMei: false,
         municipalityCode: '3170206',
@@ -187,6 +188,7 @@ describe('BrasilApiSimplesRegistry', () => {
       await expect(registry.lookupProfile('27125453000109')).resolves.toEqual({
         status: 'found',
         profile: {
+          legalNatureCode: '2062',
           legalName: 'OLD N7 BARBEARIA LTDA',
           tradeName: 'OLD N7 BARBEARIA',
           address: {

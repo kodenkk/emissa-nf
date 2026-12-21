@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/ui/modal";
 import { CompanyForm } from "@/components/dashboard/company-form";
+import { individualKind, type IssuerKind } from "@/lib/issuer-kind";
 import { useAuth } from "@/lib/auth";
 import { companies as companiesApi } from "@/lib/api";
 import { useOfficeCertificates } from "@/lib/use-office-certificates";
@@ -53,6 +54,8 @@ export default function CompaniesPage() {
   const to = useTranslations("Office.list");
   const locale = useLocale();
   const [showForm, setShowForm] = useState(false);
+  const [kind, setKind] = useState<IssuerKind>("pfae_services");
+  const ti = useTranslations("Individual");
   const { proxyMode, settings } = useOfficeMode();
   const [problemOnly, setProblemOnly] = useState(false);
   const [showBatch, setShowBatch] = useState(false);
@@ -61,7 +64,11 @@ export default function CompaniesPage() {
   const canManage = can("nfse.companies.manage");
   const canViewCertificates = can("nfse.certificates.view");
   const { certificates: office, reload: reloadOffice } = useOfficeCertificates(proxyMode && canViewCertificates);
-  useOpenOnNewParam(canManage, () => setShowForm(true));
+  useOpenOnNewParam(canManage, () => {
+    const value = new URLSearchParams(window.location.search).get("new");
+    setKind(value === "company" ? "company" : individualKind(value) ?? "pfae_services");
+    setShowForm(true);
+  });
   const failed = error !== null;
   const moreFailed = false;
 
@@ -73,7 +80,7 @@ export default function CompaniesPage() {
       cell: (c) => (
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-text"><Link href={`/app/companies/${c.id}`} className="hover:text-accent">{c.tradeName || c.legalName}</Link></span>
-          <span className="truncate text-[12px] font-normal text-text-4">{c.legalName}</span>
+          <span className="truncate text-[12px] font-normal text-text-4">{c.issuerKind && c.issuerKind !== "company" ? ti(c.issuerKind) : c.legalName}</span>
         </div>
       ),
     },
@@ -96,9 +103,9 @@ export default function CompaniesPage() {
       header: t("table.status"),
       cell: (c) => (
         <div className="flex min-w-0 flex-col items-start gap-1">
-          <Badge variant={STATUS_VARIANT[c.status]}>{t(`status.${c.status}`)}</Badge>
+          <Badge variant={STATUS_VARIANT[c.status]}>{individualKind(c.issuerKind) ? ti("registered") : t(`status.${c.status}`)}</Badge>
           {proxyMode && c.proxyStatus && c.proxyStatus !== "unknown" && <Badge variant={c.proxyStatus === "ok" ? "gray" : "danger"}>{to(`proxyStatus.${c.proxyStatus}`)}</Badge>}
-          {c.status === "pending_setup" && c.setupGaps && c.setupGaps.length > 0 && (
+          {!individualKind(c.issuerKind) && c.status === "pending_setup" && c.setupGaps && c.setupGaps.length > 0 && (
             <span className="text-[12px] font-normal text-text-4">{t("missing", { items: c.setupGaps.map((gap) => t(`gaps.${gap}`)).join(", ") })}</span>
           )}
         </div>
@@ -120,7 +127,7 @@ export default function CompaniesPage() {
           href={`/app/companies/${c.id}`}
           aria-label={t("viewCompany", { name: c.tradeName || c.legalName })}
           title={t("view")}
-          className="-my-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text"
+          className="-my-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-hover hover:text-text"
         >
           <Eye size={16} aria-hidden />
         </Link>
@@ -136,7 +143,7 @@ export default function CompaniesPage() {
         actions={
           can("nfse.companies.manage") && <>
             {proxyMode && <Button onClick={() => setShowBatch(true)}><ListPlus size={15} aria-hidden />{to("batch")}</Button>}
-            <Button variant="accent" onClick={() => setShowForm(true)} aria-expanded={showForm} aria-controls="company-form">
+            <Button variant="accent" onClick={() => { setKind("pfae_services"); setShowForm(true); }} aria-expanded={showForm} aria-controls="company-form">
               <Plus size={15} aria-hidden />
               {t("add")}
             </Button>
@@ -149,8 +156,14 @@ export default function CompaniesPage() {
 
       <Modal open={showForm} onClose={() => setShowForm(false)} title={t("add")} wide>
         <CompanyForm
+          initialKind={kind}
           onCancel={() => setShowForm(false)}
-          onSave={async (input) => { if (!input.taxRegime || !input.taxId) throw new Error("taxRegime and taxId are required"); const created = await companiesApi.create({ ...input, taxRegime: input.taxRegime, taxId: input.taxId }); setCompanies((rows) => [created, ...(rows ?? [])]); return created; }}
+          onSave={async (input) => {
+            if (!input.taxId || (!individualKind(input.issuerKind) && !input.taxRegime)) throw new Error("Missing issuer details");
+            const created = await companiesApi.create({ ...input, taxId: input.taxId });
+            setCompanies((rows) => [created, ...(rows ?? [])]);
+            return created;
+          }}
           onFinish={(created) => { setShowForm(false); router.push(`/app/companies/${created.id}`); }}
         />
       </Modal>

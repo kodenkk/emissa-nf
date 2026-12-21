@@ -8,7 +8,11 @@ export const csosnValidator: PreSendValidator<NfeDraft> = {
   name: 'csosn',
   validate(draft) {
     return draft.items.flatMap((item, index) =>
-      SUPPORTED.includes(item.tax.csosn)
+      (
+        draft.issuer.rural
+          ? !!item.calc?.rural && !item.tax.csosn
+          : SUPPORTED.includes(item.tax.csosn)
+      )
         ? []
         : [
             {

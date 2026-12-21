@@ -1,3 +1,4 @@
+import { ruralDraft } from '../rural-tax';
 import { XMLParser } from 'fast-xml-parser';
 import { runValidators } from '@/modules/fiscal-core/application/emission-pipeline';
 import { XmllintSchemaValidator } from '@/infra/external/nfe/sefaz/schema-validator';
@@ -19,11 +20,11 @@ const builderOf = (input: Parameters<typeof buildDraft>[0]) =>
     .withNumber(1, 10)
     .withCnf('12345678')
     .withIssuedAt('2026-11-26T10:00:00-03:00')
-    .withVerProc('Corvo 0.0.1')
+    .withVerProc('NotaPF 0.0.1')
     .withRespTec({
       cnpj: '11222333000181',
-      contact: 'Corvo Suporte',
-      email: 'suporte@corvo.tech',
+      contact: 'NotaPF Suporte',
+      email: 'administrativo@ajesolucoestec.com.br',
       phone: '1133334444',
     });
 
@@ -144,3 +145,51 @@ describe('NfeXmlBuilder against the NF-e 4.00 XSD', () => {
     expect(result.ok).toBe(false);
   });
 });
+
+it.each([2026, 2027])(
+  'validates a rural NF-e and normal ICMS in %i',
+  async (year) => {
+    const fixture = ALL_FIXTURES['simples-102'];
+    const input = {
+      ...fixture,
+      items: [
+        {
+          ...fixture.items[0],
+          cfop: '5101',
+          tax: { icmsRate: 17, regularIndividual: true, classCode: '200036' },
+        },
+      ],
+      payments: [{ tPag: '01', amount: year === 2026 ? 20 : 20.69 }],
+    };
+    const draft = ruralDraft(
+      buildDraft(
+        input,
+        { ...issuerFixture(), rural: true, crt: 3 },
+        SETTINGS,
+        'test',
+      ),
+      input.items,
+      year,
+    );
+    expect(draft.items[0].calc?.rural?.icms.amount).toEqual('3.40');
+    expect(
+      await runValidators(NFE_PRE_SEND_VALIDATORS, draft, {
+        environment: 'test',
+      }),
+    ).toEqual([]);
+    const built = NfeXmlBuilder.for(draft)
+      .withNumber(1, 10)
+      .withCnf('12345678')
+      .withIssuedAt(year + '-11-26T10:00:00-03:00')
+      .withVerProc('NotaPF')
+      .build();
+    expect(built.xml).toContain('<ICMS00>');
+    expect(built.xml).not.toContain('CSOSN');
+    expect(
+      await schema.validate(
+        withStructuralSignature(built.xml, built.referenceTag),
+        'nfe',
+      ),
+    ).toEqual({ ok: true });
+  },
+);

@@ -11,13 +11,13 @@ const call = (method: keyof typeof handlers, route: string, extra: Record<string
 beforeEach(() => { vi.stubEnv("APP_ORIGIN", "http://localhost:4000"); vi.stubEnv("API_BASE_URL", "http://localhost:3000"); fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock); });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-it("repassa exatamente as seis rotas do admin com seus métodos", async () => {
+it("repassa exatamente as sete rotas do admin com seus métodos", async () => {
   fetchMock.mockImplementation(async () => new Response("{}", { status: 200 }));
-  for (const [method, route] of [["GET", "platform/overview"], ["GET", "platform/users"], ["GET", "platform/users/u1"], ["GET", "platform/attention"], ["GET", "platform/audit"], ["POST", "platform/tenants/t1/credit-grants"]] as const)
+  for (const [method, route] of [["GET", "platform/overview"], ["GET", "platform/questionnaire"], ["GET", "platform/users"], ["GET", "platform/users/u1"], ["GET", "platform/attention"], ["GET", "platform/audit"], ["POST", "platform/tenants/t1/credit-grants"]] as const)
     expect((await call(method, route)).status, `${method} ${route}`).toBe(200);
-  expect(fetchMock).toHaveBeenCalledTimes(6);
+  expect(fetchMock).toHaveBeenCalledTimes(7);
 });
-it.each([["platform/users", "POST"], ["platform/users/x", "DELETE"], ["platform/tenants/x/credit-grants", "GET"], ["platform/tenants/x/credit-grants/y", "POST"], ["platform/anything", "GET"]] as const)("%s %s dá 404", async (route, method) => {
+it.each([["platform/users", "POST"], ["platform/users/x", "DELETE"], ["platform/tenants/x/credit-grants", "GET"], ["platform/tenants/x/credit-grants/y", "POST"], ["platform/anything", "GET"], ["platform/questionnaire", "POST"], ["questionnaire", "GET"]] as const)("%s %s dá 404", async (route, method) => {
   expect((await call(method, route)).status).toBe(404);
   expect(fetchMock).not.toHaveBeenCalled();
 });
@@ -25,4 +25,11 @@ it("repassa o idempotency-key da concessão", async () => {
   fetchMock.mockImplementation(async () => new Response("{}", { status: 200 }));
   await call("POST", "platform/tenants/t1/credit-grants", { "idempotency-key": "key-1" });
   expect(new Headers(fetchMock.mock.calls[0][1]?.headers).get("idempotency-key")).toBe("key-1");
+});
+
+it("sends the public survey without the account cookie", async () => {
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  const response = await call("POST", "questionnaire", { cookie: "gf_session_dev=test" });
+  expect(response.status).toBe(204);
+  expect(new Headers(fetchMock.mock.calls[0][1]?.headers).has("cookie")).toBe(false);
 });

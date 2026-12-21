@@ -31,6 +31,28 @@ export function encodeCode128C(digits: string): number[] {
   const values: number[] = [];
   for (let i = 0; i < digits.length; i += 2)
     values.push(Number(digits.slice(i, i + 2)));
+  return finish(values);
+}
+
+/** Keep the complete alphanumeric test CNPJ in the simulated key. Only the
+ * twelve-character root/branch needs subset B. The rest stays in pairs. */
+export function encodeDanfeKey(key: string, homologation: boolean): number[] {
+  if (!homologation || !/[A-Z]/.test(key)) return encodeCode128C(key);
+  if (!/^\d{6}[A-Z0-9]{12}\d{26}$/.test(key))
+    throw new Error('Invalid simulated NF-e key');
+  const toB = 100,
+    toC = 99;
+  const pairs = (digits: string) => digits.match(/../g)!.map(Number);
+  return finish([
+    ...pairs(key.slice(0, 6)),
+    toB,
+    ...Array.from(key.slice(6, 18), (c) => c.charCodeAt(0) - 32),
+    toC,
+    ...pairs(key.slice(18)),
+  ]);
+}
+
+function finish(values: number[]): number[] {
   const checksum =
     (START_C +
       values.reduce((sum, value, index) => sum + value * (index + 1), 0)) %

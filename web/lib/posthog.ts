@@ -14,7 +14,7 @@ let loaded: Promise<PostHog> | null = null;
 
 /** Loads and initialises PostHog once. Resolves to null when it is not configured. */
 export function loadPostHog(): Promise<PostHog | null> {
-  if (!posthogConfigured || typeof window === "undefined") return Promise.resolve(null);
+  if (!posthogConfigured || typeof window === "undefined" || window.location.pathname === "/pt/questionario") return Promise.resolve(null);
   loaded ??= import("posthog-js").then(({ default: posthog }) => {
     posthog.init(key!, {
       api_host: host,

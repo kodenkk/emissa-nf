@@ -8,6 +8,7 @@ import {
 import type { ExecutionEnvironment } from '@/shared/domain/execution-environment';
 import { Injectable, BadRequestException, Optional } from '@nestjs/common';
 import { assertRegimeSupported } from '../domain/tax-regime-support';
+import { assertIssuerMatchesRegistry } from '../domain/issuer-kind';
 import {
   registryWarnings,
   SimplesRegistryPort,
@@ -130,7 +131,11 @@ export class CompanyService {
       environment,
     });
     // Before anything is saved: a refused regime must not leave a company behind.
-    assertRegimeSupported(regimeKindFromLegacy(normalized.taxRegime));
+    const regime = normalized.taxRegime
+      ? regimeKindFromLegacy(normalized.taxRegime)
+      : null;
+    if ((normalized.issuerKind ?? 'company') === 'company')
+      assertRegimeSupported(regime ?? 'UNKNOWN');
 
     const exists = await this.companyRepo.existsWithTaxId(
       normalized.taxId,
@@ -142,10 +147,16 @@ export class CompanyService {
       throw new CompanyAlreadyExistsError(normalized.taxId);
     }
 
-    // Not informed: take it from the public CNPJ registry (best effort, it only sizes the first-year MEI limit).
+    // The public registry may not have caught up with a new CNPJ yet.
+    const info = await this.registry
+      ?.lookup(normalized.taxId)
+      ?.catch(() => null);
+    assertIssuerMatchesRegistry(
+      normalized.issuerKind ?? 'company',
+      info?.legalNatureCode,
+    );
     const openingDate =
-      normalized.openingDate ??
-      (await this.registryOpeningDate(normalized.taxId));
+      normalized.openingDate ?? info?.openingDate ?? undefined;
     // The series the DPS numbering starts with: the one asked for, else the workspace default
     // ('1' unless the office mode or an explicit default says otherwise).
     const dpsSeries =
@@ -179,21 +190,22 @@ export class CompanyService {
     // the confirmation: the profile is approved by the caller (user or API key)
     // so the company is ready to issue once the certificate is uploaded. The
     // Company aggregate no longer stores the regime — the profile is.
-    const regime = regimeKindFromLegacy(normalized.taxRegime);
-    await this.profiles.record(company.id, tenantId, {
-      taxRegime: regime,
-      // Omitted => follows the regime (MEI and Simples Nacional are Simples).
-      simpleNational:
-        normalized.simpleNational ??
-        (regime === 'MEI' || regime === 'SIMPLES_NACIONAL'),
-      specialTaxRegime: normalized.specialRegime?.trim() || null,
-      ibsCbsRegularOption: false,
-      ibsCbsRegularFrom: null,
-      simplesIssRate: null,
-      validFrom: todayInEstablishmentTimezone(),
-      source: 'company_api',
-      ...declarationReview(declaredBy),
-    });
+    // An individual registration does not declare a corporate tax regime.
+    if (regime)
+      await this.profiles.record(company.id, tenantId, {
+        taxRegime: regime,
+        // Omitted => follows the regime (MEI and Simples Nacional are Simples).
+        simpleNational:
+          normalized.simpleNational ??
+          (regime === 'MEI' || regime === 'SIMPLES_NACIONAL'),
+        specialTaxRegime: normalized.specialRegime?.trim() || null,
+        ibsCbsRegularOption: false,
+        ibsCbsRegularFrom: null,
+        simplesIssRate: null,
+        validFrom: todayInEstablishmentTimezone(),
+        source: 'company_api',
+        ...declarationReview(declaredBy),
+      });
 
     await recordSafely(this.audit, {
       tenantId,
@@ -317,6 +329,18 @@ export class CompanyService {
       input.specialRegime !== undefined;
     const ratesTouched =
       input.simplesRate !== undefined || input.simplesIssRate !== undefined;
+    if (
+      (company.issuerKind ?? 'company') !== 'company' &&
+      (regimeTouched || ratesTouched)
+    )
+      throw new FiscalValidationError([
+        {
+          field: 'taxRegime',
+          code: 'invalid',
+          message:
+            'An individual registration cannot be converted into a company',
+        },
+      ]);
     const current =
       regimeTouched || ratesTouched
         ? await this.profiles.current(id, tenantId)

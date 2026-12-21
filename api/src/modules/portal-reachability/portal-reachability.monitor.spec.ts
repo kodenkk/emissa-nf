@@ -78,7 +78,7 @@ describe('PortalReachabilityMonitor', () => {
     incidents = [];
     failures = 0;
     clock = Date.UTC(2026, 10, 26, 12);
-    settings = { OPS_ALERT_EMAILS: 'dono@corvo.tech, Socio@corvo.tech' };
+    settings = { OPS_ALERT_EMAILS: 'dono@emissa.kodenk.com.br, Socio@emissa.kodenk.com.br' };
     jest.clearAllMocks();
     saveAuthorities.mockResolvedValue(undefined);
   });
@@ -98,8 +98,8 @@ describe('PortalReachabilityMonitor', () => {
     await tick(monitor, govBlocked);
     expect(enqueueNotice).toHaveBeenCalledTimes(2);
     expect(enqueueNotice.mock.calls.map((call: unknown[]) => call[0])).toEqual([
-      'dono@corvo.tech',
-      'socio@corvo.tech',
+      'dono@emissa.kodenk.com.br',
+      'socio@emissa.kodenk.com.br',
     ]);
     for (let i = 0; i < 6; i += 1) await tick(monitor, govBlocked);
     expect(enqueueNotice).toHaveBeenCalledTimes(2);
@@ -267,7 +267,7 @@ describe('alert e-mails', () => {
       failedProbes: ['sefin.nfse.gov.br', 'adn.nfse.gov.br', 'www.gov.br'],
     });
     expect(email.text).toContain(
-      'Os servidores da Corvo não alcançam a rede do governo; outros sites funcionam. Provável problema de rede do provedor (Guara).',
+      'Os servidores da NotaPF não alcançam a rede do governo; outros sites funcionam. Provável problema de rede do provedor (Guara).',
     );
     expect(email.text).toContain('Desde: 26/11/2026');
     expect(email.text).toContain('Notas esperando na fila: 12');

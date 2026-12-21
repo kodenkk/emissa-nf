@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { auth } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { NotaPFWordmark } from "@/components/ui/notapf-logo";
 
 type State = "ask" | "working" | "done" | "resubscribed" | "failed";
 
@@ -35,7 +35,7 @@ function UnsubscribeContent() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-bg px-4 py-10 text-text">
-      <CorvoWordmark size={18} variant="green" />
+      <NotaPFWordmark width={144} />
       <Card className="flex w-full max-w-[460px] flex-col gap-4 p-6" aria-live="polite">
         <div className="flex items-center gap-2 text-text-2">
           <MailX className="h-4 w-4" aria-hidden />

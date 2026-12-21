@@ -9,7 +9,7 @@ const ROWS = ["price", "operator", "data", "updates", "setup", "support"] as con
 // Same commands as the "Local testing" section of SELF_HOSTING.md.
 const COMMANDS = [
   `git clone ${REPO_URL}.git`,
-  "cd corvo-nfse",
+  "cd emissa-nf",
   "node scripts/setup-env.mjs",
   "docker compose --env-file deploy/.env.local \\",
   "  -f deploy/docker-compose.yml -f deploy/docker-compose.local.yml \\",
@@ -29,7 +29,7 @@ export function OpenSourceSection() {
 
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         {(["cloud", "selfHosted"] as const).map((key) => (
-          <div key={key} className="flex min-w-0 flex-col rounded-[8px] border border-border-strong bg-[#0a0a0a] p-6">
+          <div key={key} className="flex min-w-0 flex-col rounded-[8px] border border-border-strong bg-surface p-6">
             <h3 className="flex items-center gap-2.5 text-[20px] font-semibold tracking-[-0.02em] text-text">
               <Facet />
               {t(`${key}.name`)}
@@ -45,7 +45,7 @@ export function OpenSourceSection() {
             </dl>
             <div className="mt-auto pt-6">
               {key === "cloud" ? (
-                <Link href="/login?mode=signup" className={`${CTA_BASE} bg-accent font-semibold text-[#06120d] hover:opacity-90`}>
+                <Link href="/login?mode=signup" className={`${CTA_BASE} bg-accent font-semibold text-white hover:opacity-90`}>
                   {t("cloud.cta")}
                 </Link>
               ) : (
@@ -53,7 +53,7 @@ export function OpenSourceSection() {
                   href={SELF_HOSTING_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${CTA_BASE} border border-border-strong text-[#d4d4d4] hover:bg-white/[0.04]`}
+                  className={`${CTA_BASE} border border-border-strong text-accent hover:bg-hover`}
                 >
                   {t("selfHosted.cta")} <ArrowUpRight size={14} aria-hidden />
                 </a>
@@ -69,7 +69,7 @@ export function OpenSourceSection() {
             href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${CTA_BASE} border border-border-strong text-[#d4d4d4] hover:bg-white/[0.04]`}
+            className={`${CTA_BASE} border border-border-strong text-accent hover:bg-hover`}
           >
             <Star size={16} aria-hidden /> {t("star")}
           </a>
@@ -77,7 +77,7 @@ export function OpenSourceSection() {
         </div>
 
         <div className="min-w-0">
-          <div className="overflow-hidden rounded-[8px] border border-border-strong bg-[#0a0a0a]">
+          <div className="overflow-hidden rounded-[8px] border border-border-strong bg-surface">
             <div className="border-b border-border-soft px-4 py-2.5 font-mono text-[12px] text-text-4">{t("codeLabel")}</div>
             <pre className="overflow-x-auto px-4 py-4 font-mono text-[13px] leading-[1.8] text-text-2" aria-label={t("codeLabel")}>
               {COMMANDS.map((line) => (

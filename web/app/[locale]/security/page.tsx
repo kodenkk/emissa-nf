@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { NotaPFWordmark } from "@/components/ui/notapf-logo";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -65,7 +65,7 @@ export default async function SecurityPage({
     <div className="min-h-screen bg-bg text-text font-sans">
       <nav className="border-b border-border-soft px-10 py-4 flex items-center justify-between">
         <Link href={`/${locale}`} aria-label={t("backToHome")}>
-          <CorvoWordmark size={16} variant="green" />
+          <NotaPFWordmark />
         </Link>
         <Link
           href={`/${locale}`}
@@ -118,7 +118,7 @@ export default async function SecurityPage({
           {disclosures.map((item) => (
             <div
               key={item.title}
-              className="px-5 py-4 border-b border-[#151515] last:border-b-0"
+              className="px-5 py-4 border-b border-border last:border-b-0"
             >
               <h3 className="text-[14.5px] font-medium mb-1">{item.title}</h3>
               <p className="text-[13.5px] text-text-3">{item.description}</p>
@@ -131,10 +131,10 @@ export default async function SecurityPage({
           <p className="text-[14.5px]">
             {t("questions")}{" "}
             <a
-              href="mailto:contato@corvo.tech"
+              href="mailto:administrativo@ajesolucoestec.com.br"
               className="text-accent hover:underline"
             >
-              contato@corvo.tech
+              administrativo@ajesolucoestec.com.br
             </a>
           </p>
         </div>

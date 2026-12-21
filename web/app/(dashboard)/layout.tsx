@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
-import { NextIntlClientProvider } from "next-intl";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { routing } from "@/i18n/routing";
 import { Providers } from "../providers";
 import { CookieConsentWrapper } from "@/components/CookieConsentWrapper";
 import { ToastProvider } from "@/components/ui/toast";
@@ -24,7 +25,8 @@ export default async function DashboardRootLayout({
   children: React.ReactNode;
 }) {
   const cookieStore = await cookies();
-  const locale = cookieStore.get("NEXT_LOCALE")?.value === "pt" ? "pt" : "en";
+  const preference = cookieStore.get("NEXT_LOCALE")?.value;
+  const locale = hasLocale(routing.locales, preference) ? preference : routing.defaultLocale;
   const config = await fetchDeploymentConfig();
   // Read on every request so the owner can change the contacts without a rebuild.
   const support = readSupportContacts();

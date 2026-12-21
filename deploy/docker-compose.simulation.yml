@@ -1,0 +1,14 @@
+# Simuladores locais de NF-e e NFS-e. Use apenas com dados fictícios.
+# Na raiz do projeto, com a infraestrutura local já ativa:
+# docker compose --env-file deploy/.env.local -f deploy/docker-compose.yml -f deploy/docker-compose.local.yml -f deploy/docker-compose.mail.yml -f deploy/docker-compose.simulation.yml up -d --no-deps --wait api worker
+# Para voltar aos provedores anteriores, repita sem o último par -f e arquivo.
+# A opção afeta todos os emissores de teste desta instalação. Use o ambiente
+# Teste no painel. Os recibos simulados ficam em Tributos e IRPF.
+services:
+  api:
+    environment: &simulation
+      NFSE_TEST_PROVIDER: fake
+      NFE_TEST_PROVIDER: fake
+      NFE_PRODUCTION_ENABLED: "false"
+  worker:
+    environment: *simulation

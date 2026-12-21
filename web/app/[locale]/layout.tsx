@@ -62,10 +62,10 @@ export default async function LocaleLayout({
       {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
-        name: "Corvo Tech",
+        name: "NotaPF",
         // Same @id in every language, so the url must not change with the locale.
         url: ORGANIZATION_URL,
-        logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
+        logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/notapf/icone-azul-512.png`, width: 512, height: 512 },
         description: SITE_COPY[seoLocale(locale)].tagline,
         sameAs: ORGANIZATION_SAME_AS,
         contactPoint: {

@@ -3,6 +3,7 @@
 import type { KeyboardEvent } from "react";
 import { FlaskConical, Radio } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { productionOnly } from "@/lib/fiscal-mode";
 
 export type FiscalEnv = "test" | "live";
 
@@ -17,6 +18,14 @@ const OPTIONS: FiscalEnv[] = ["test", "live"];
 
 export function EnvSwitch({ value, onChange, highlight }: EnvSwitchProps) {
   const t = useTranslations("Topbar");
+  if (productionOnly) {
+    return (
+      <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-accent-border bg-accent-surface px-2.5 text-[11px] font-medium uppercase tracking-[0.06em] text-accent sm:px-3">
+        <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+        {t("live")}
+      </span>
+    );
+  }
   const isLive = value === "live";
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -34,7 +43,7 @@ export function EnvSwitch({ value, onChange, highlight }: EnvSwitchProps) {
       onKeyDown={onKeyDown}
       data-env-state={value}
       data-highlight={highlight ? "true" : undefined}
-      className={`relative grid h-9 grid-cols-2 items-center rounded-full border border-border bg-surface-alt p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] ${highlight ? "animate-pulse ring-2 ring-accent" : ""}`}
+      className={`relative grid h-9 grid-cols-2 items-center rounded-full border border-border bg-surface-alt p-[3px] ${highlight ? "animate-pulse ring-2 ring-accent" : ""}`}
     >
       {/* Ambient glow that follows the active environment */}
       <span
@@ -53,11 +62,11 @@ export function EnvSwitch({ value, onChange, highlight }: EnvSwitchProps) {
           transform: isLive ? "translateX(100%)" : "translateX(0)",
           backgroundColor: isLive
             ? "color-mix(in oklch, var(--accent) 16%, var(--surface))"
-            : "color-mix(in oklch, var(--warn) 14%, var(--surface))",
+            : "#fff5c2",
           borderColor: isLive
             ? "color-mix(in oklch, var(--accent) 50%, transparent)"
             : "color-mix(in oklch, var(--warn) 40%, transparent)",
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.4)",
+          boxShadow: "0 1px 3px rgb(7 29 65 / 12%)",
         }}
       />
 

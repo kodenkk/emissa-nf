@@ -37,8 +37,8 @@ export function apiReference(locale: SeoLocale): { sections: ReferenceSection[];
 export const API_DOCS_COPY: Record<SeoLocale, { title: string; description: string; intro: string; errors: string; method: string; endpoint: string; success: string; summary: string; more: string }> = {
   pt: {
     title: "Referência da API de NFS-e",
-    description: "Todos os endpoints da API REST da Corvo para emitir NFS-e: métodos, caminhos, códigos de status de sucesso e erros.",
-    intro: "Base URL: `https://api.corvo.tech/v1`. Autenticação pelo header `X-API-Key`. Contrato completo em OpenAPI: `https://corvo.tech/openapi.json`. Cada seção leva à página da documentação com parâmetros e exemplos.",
+    description: "Todos os endpoints da API REST da NotaPF para emitir NFS-e: métodos, caminhos, códigos de status de sucesso e erros.",
+    intro: "Base URL: `https://emissa-api.kodenk.com.br/v1`. Autenticação pelo header `X-API-Key`. Contrato completo em OpenAPI: `https://emissa.kodenk.com.br/openapi.json`. Cada seção leva à página da documentação com parâmetros e exemplos.",
     errors: "Erros",
     method: "Método",
     endpoint: "Endpoint",
@@ -48,8 +48,8 @@ export const API_DOCS_COPY: Record<SeoLocale, { title: string; description: stri
   },
   en: {
     title: "NFS-e API reference",
-    description: "Every endpoint of the Corvo REST API to issue NFS-e: methods, paths, success status codes and errors.",
-    intro: "Base URL: `https://api.corvo.tech/v1`. Authenticate with the `X-API-Key` header. Full contract in OpenAPI: `https://corvo.tech/openapi.json`. Each section links to the docs page with parameters and examples.",
+    description: "Every endpoint of the NotaPF REST API to issue NFS-e: methods, paths, success status codes and errors.",
+    intro: "Base URL: `https://emissa-api.kodenk.com.br/v1`. Authenticate with the `X-API-Key` header. Full contract in OpenAPI: `https://emissa.kodenk.com.br/openapi.json`. Each section links to the docs page with parameters and examples.",
     errors: "Errors",
     method: "Method",
     endpoint: "Endpoint",

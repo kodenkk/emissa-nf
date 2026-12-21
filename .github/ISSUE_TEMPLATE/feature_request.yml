@@ -1,5 +1,5 @@
 name: Sugestão / Feature request
-description: Uma ideia para melhorar a Corvo. / An idea to improve Corvo.
+description: Uma ideia para melhorar a NotaPF. / An idea to improve NotaPF.
 labels: [enhancement]
 body:
   - type: textarea

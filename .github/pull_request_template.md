@@ -10,8 +10,8 @@ Never paste real customer data, tokens, certificates or passwords. Use the test 
 
 ## Mudança / Change
 
-Qual problema isto resolve e como a Corvo se comporta agora? Ligue a issue, se houver (`Closes #123`).
-What problem does this solve, and how does Corvo behave now? Link the issue if there is one.
+Qual problema isto resolve e como a NotaPF se comporta agora? Ligue a issue, se houver (`Closes #123`).
+What problem does this solve, and how does NotaPF behave now? Link the issue if there is one.
 
 ## Tipo / Type
 

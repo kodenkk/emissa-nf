@@ -58,7 +58,7 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 flex-none items-center justify-between border-b border-border bg-bg/80 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-14 flex-none items-center justify-between border-b border-border bg-bg px-4 shadow-sm lg:px-8">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
@@ -66,7 +66,7 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
           aria-label={t("Common.openMenu")}
           aria-expanded={menuOpen}
           aria-controls="app-sidebar"
-          className="-ml-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-2 transition-colors hover:bg-white/5 hover:text-text lg:hidden"
+          className="-ml-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-2 transition-colors hover:bg-hover hover:text-text lg:hidden"
         >
           <Menu size={19} aria-hidden />
         </button>
@@ -105,7 +105,7 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
           disabled={busy}
           aria-label={t("Common.signOut")}
           title={t("Common.signOut")}
-          className="-mr-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text"
+          className="-mr-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-hover hover:text-text"
         >
           <LogOut size={16} aria-hidden />
         </button>

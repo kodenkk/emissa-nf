@@ -136,6 +136,35 @@ describe('CompanyService', () => {
     );
   });
 
+  it.each(['pfae_services', 'pfae_rental', 'prpf'] as const)(
+    'keeps %s separate from corporate tax profiles even with a certificate',
+    async (issuerKind) => {
+      mockRepo.existsWithTaxId.mockResolvedValue(false);
+      const input = {
+        legalName: 'Ana',
+        taxId: VALID_CNPJ,
+        issuerKind,
+        municipalityCode: '3550308',
+      };
+      const person = await service.create(input, tenantId);
+      expect(person.issuerKind).toBe(issuerKind);
+      expect(mockProfiles.record).not.toHaveBeenCalled();
+      person.recomputeStatus(true);
+      expect(person.isReady).toBe(true);
+      expect(person.getSetupGapsWithCert(false)).toEqual([
+        'certificate',
+      ]);
+      mockRepo.findByIdAndTenantId.mockResolvedValue(person);
+      await expect(
+        service.update(person.id, { taxRegime: 'MEI' }, tenantId),
+      ).rejects.toThrow();
+      await expect(
+        service.create({ ...input, taxRegime: 'MEI' }, tenantId),
+      ).rejects.toThrow();
+      expect(mockRepo.save).toHaveBeenCalledTimes(1);
+    },
+  );
+
   describe('audit', () => {
     const existing = () => ({
       ...mockCompany,

@@ -29,7 +29,11 @@ function toDate(value: unknown): string | null {
 
 function toInfo(record: Record<string, unknown>): RegistryInfo {
   const ibge = record.codigo_municipio_ibge;
+  const code = String(record.codigo_natureza_juridica ?? '').trim();
   return {
+    ...(/^[1-9]\d{2}-?\d$/.test(code)
+      ? { legalNatureCode: code.replace('-', '') }
+      : {}),
     optanteSimples:
       typeof record.opcao_pelo_simples === 'boolean'
         ? record.opcao_pelo_simples
@@ -76,6 +80,7 @@ function toProfile(
   const suggested = cnae ? suggestServiceCode(cnae.code) : null;
   return {
     legalName: text(record.razao_social),
+    ...(info.legalNatureCode && { legalNatureCode: info.legalNatureCode }),
     tradeName: text(record.nome_fantasia),
     address: {
       zip: text(record.cep).replace(/\D/g, ''),

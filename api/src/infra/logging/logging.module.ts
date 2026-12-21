@@ -45,6 +45,7 @@ const SENSITIVE_LOG_HEADER_NAMES = [
   'x-pix-key',
   'x-tax-id',
   'x-webhook-secret',
+  'asaas-access-token',
   'x-verify-token',
   'x-corvo-proxy-secret',
   'x-csrf-token',

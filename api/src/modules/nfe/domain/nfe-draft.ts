@@ -15,6 +15,7 @@ import {
 
 /** The issuer as the XML needs it (company data plus its NF-e settings). */
 export interface NfeIssuer {
+  rural?: boolean;
   cnpj: string;
   legalName: string;
   tradeName: string | null;

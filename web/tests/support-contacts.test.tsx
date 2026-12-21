@@ -12,7 +12,7 @@ afterEach(cleanup);
 const all = readSupportContacts({
   SUPPORT_WHATSAPP_NUMBER: "+55 (51) 99999-9999",
   SUPPORT_WHATSAPP_MESSAGE: "Oi, tudo bem? Preciso & ajuda",
-  SUPPORT_EMAIL: "suporte@corvo.tech",
+  SUPPORT_EMAIL: "administrativo@ajesolucoestec.com.br",
   COMMUNITY_WHATSAPP_URL: "https://chat.whatsapp.com/ABC123",
 });
 
@@ -31,7 +31,7 @@ describe("readSupportContacts", () => {
 
   it("uses the default message", () => {
     const c = readSupportContacts({ SUPPORT_WHATSAPP_NUMBER: "5551999999999" });
-    expect(c.whatsappUrl).toBe(`https://wa.me/5551999999999?text=${encodeURIComponent("Olá! Preciso de ajuda com a Corvo.")}`);
+    expect(c.whatsappUrl).toBe(`https://wa.me/5551999999999?text=${encodeURIComponent("Olá! Preciso de ajuda com a NotaPF.")}`);
   });
 
   it("ignores invalid values and warns", () => {
@@ -79,7 +79,7 @@ describe("support UI", () => {
     wrap(all, <SupportMenu />);
     fireEvent.click(screen.getByRole("button", { name: /Ajuda/ }));
     const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual([all.whatsappUrl, "https://chat.whatsapp.com/ABC123", "mailto:suporte@corvo.tech"]);
+    expect(hrefs).toEqual([all.whatsappUrl, "https://chat.whatsapp.com/ABC123", "mailto:administrativo@ajesolucoestec.com.br"]);
   });
 
   it("sidebar entry shows only e-mail when it is the only contact", () => {

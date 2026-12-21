@@ -27,7 +27,7 @@ describePostgres('PlatformAdminAuditRepository on PostgreSQL', () => {
     over: Partial<PlatformAuditInput> = {},
   ): PlatformAuditInput => ({
     actorUserId: randomUUID(),
-    actorEmail: 'admin@corvo.tech',
+    actorEmail: 'admin@emissa.kodenk.com.br',
     action: 'credit_grant',
     targetTenantId: randomUUID(),
     reason: 'cortesia de teste',

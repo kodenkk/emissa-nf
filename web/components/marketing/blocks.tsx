@@ -10,9 +10,9 @@ import { JsonLd } from "@/components/seo/json-ld";
  */
 
 export const PRIMARY_LINK =
-  "inline-flex items-center justify-center bg-accent text-[#06120d] px-5.5 py-3 rounded-[6px] text-[15px] font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto";
+  "inline-flex items-center justify-center bg-accent text-white px-5.5 py-3 rounded-[6px] text-[15px] font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto";
 export const SECONDARY_LINK =
-  "inline-flex items-center justify-center border border-border-strong px-5.5 py-3 rounded-[6px] text-[15px] text-[#d4d4d4] transition-[background-color,transform] hover:bg-white/[0.04] active:scale-[0.98] w-full sm:w-auto";
+  "inline-flex items-center justify-center border border-border-strong px-5.5 py-3 rounded-[6px] text-[15px] text-accent transition-[background-color,transform] hover:bg-hover active:scale-[0.98] w-full sm:w-auto";
 
 export function MarketingShell({ children, jsonLd }: { children: ReactNode; jsonLd?: Record<string, unknown> }) {
   return (
@@ -55,7 +55,7 @@ export function StatusNote({ note, detail, tone = "dark" }: { note: string; deta
 
 export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2.5 rounded-[18px] border border-white/[0.08] bg-[#101010] p-6 shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)]">
+    <div className="flex flex-col gap-2.5 rounded-[18px] border border-border bg-surface p-6 shadow-sm">
       <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-text">{title}</h3>
       <p className="text-[14.5px] leading-relaxed text-text-2">{children}</p>
     </div>
@@ -85,9 +85,9 @@ export function PaperBand({ children, labelledBy }: { children: ReactNode; label
 }
 
 const PAPER_PRIMARY_LINK =
-  "inline-flex items-center justify-center rounded-[6px] bg-ink px-5.5 py-3 text-[15px] font-semibold text-paper transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto";
+  "inline-flex items-center justify-center rounded-[6px] bg-accent px-5.5 py-3 text-[15px] font-semibold text-white transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto";
 const PAPER_SECONDARY_LINK =
-  "inline-flex items-center justify-center rounded-[6px] border border-ink/30 px-5.5 py-3 text-[15px] font-medium text-ink transition-[background-color,transform] hover:bg-ink/[0.05] active:scale-[0.98] w-full sm:w-auto";
+  "inline-flex items-center justify-center rounded-[6px] border border-ink/30 px-5.5 py-3 text-[15px] font-medium text-ink transition-[background-color,transform] hover:bg-hover active:scale-[0.98] w-full sm:w-auto";
 
 export function CtaLink({ href, children, variant, tone = "dark" }: { href: string; children: ReactNode; variant: "primary" | "secondary"; tone?: "dark" | "paper" }) {
   const classes = tone === "paper" ? (variant === "primary" ? PAPER_PRIMARY_LINK : PAPER_SECONDARY_LINK) : variant === "primary" ? PRIMARY_LINK : SECONDARY_LINK;

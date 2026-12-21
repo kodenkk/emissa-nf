@@ -21,3 +21,6 @@ export function deploymentModeFromEnv(
  * ConfigService exists, so the choice of which providers and controllers to register is made here.
  */
 export const IS_SELF_HOSTED = deploymentModeFromEnv() === 'self_hosted';
+
+// Opt-in for a staged rollout: receive Asaas callbacks without changing tenant quotas.
+export const ASAAS_WEBHOOK_ONLY = process.env.ASAAS_WEBHOOK_ONLY === 'true';

@@ -75,7 +75,7 @@ describe('accountant_package_send tool', () => {
     ).resolves.toMatchObject({
       status: 'preview',
       message: expect.stringContaining(
-        'ask Corvo support to send the package in parts',
+        'ask NotaPF support to send the package in parts',
       ),
     });
     sendNow.mockResolvedValue('skipped-too-large');

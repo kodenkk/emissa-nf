@@ -1,5 +1,6 @@
 "use client";
 
+import { useProfiles } from "@/components/individual/profile-context";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -27,25 +28,32 @@ const FILTERS = ["all", "scheduled", "authorized", "processing", "manual_review"
 type Filter = (typeof FILTERS)[number];
 
 export default function InvoicesPage() {
-  return <Suspense><InvoicesList /></Suspense>;
+  const profiles=useProfiles();
+  const current=profiles?.current;
+  if(profiles?.loading)return null;
+  const personal=current&&current.issuerKind!=="prpf"?current:undefined;
+  return <Suspense><InvoicesList key={personal?.id} person={personal}/></Suspense>;
 }
 
-function InvoicesList() {
+function InvoicesList({person}:{person?:import("@/components/individual/profile-context").Person}) {
+  const [allProfiles,showAll]=useState(false);
+  const companyId=allProfiles?undefined:person?.id;
+  const tb=useTranslations("Book");
   const t = useTranslations("Invoices");
   const tImports = useTranslations("Imports");
   const tIntegrations = useTranslations("Integrations");
   const { can } = useAuth();
   const tCommon = useTranslations("Common");
   const params = useSearchParams();
-  const [filter, setFilter] = useState<Filter>(() => { const asked = params.get("filter"); return FILTERS.includes(asked as Filter) ? (asked as Filter) : "all"; });
+  const [filter, setFilter] = useState<Filter>(() => { const asked = params.get("filter"); if(companyId&&asked==="sales")return "all"; return FILTERS.includes(asked as Filter) ? (asked as Filter) : "all"; });
   // Where the note came from is filtered by the API, so older pages are not missed either.
   const [origin, setOrigin] = useState<InvoiceOriginKind | "">("");
   const tOrigin = useTranslations("InvoiceOrigin");
   // Manual review is read from the API so older invoices waiting for a decision are not missed.
   const reviewing = filter === "manual_review";
   const { items: invoices, loading, loadingMore, hasMore, error, loadMore, reload } = useCursorPagination(
-    (cursor, signal) => invoicesApi.list({ limit: 50, cursor, ...(reviewing ? { status: "manual_review" as const } : {}), ...(origin ? { origin } : {}) }, signal),
-    [reviewing, origin],
+    (cursor, signal) => invoicesApi.list({ limit: 50, cursor, ...(companyId?{companyId}:{}), ...(reviewing ? { status: "manual_review" as const } : {}), ...(origin ? { origin } : {}) }, signal),
+    [reviewing, origin, companyId],
   );
   const failed = error !== null;
   // Sales of the integrations that did not become invoices: read from the integrations, shown as their own tab.
@@ -62,7 +70,7 @@ function InvoicesList() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t("title")}
-        subtitle={t("subtitle")}
+        subtitle={companyId?person?.legalName:t("subtitle")}
         actions={
           <>
             {can("nfse.invoices.view") && <InvoicePackageButton />}
@@ -72,7 +80,7 @@ function InvoicesList() {
                 <FileSpreadsheet size={15} aria-hidden />
                 {tImports("openButton")}
               </Link>
-              <Link href="/app/invoices/new" className="btn btn-accent">
+              <Link href={companyId?"/app/companies/"+companyId+"#emitir":"/app/invoices/new"} className="btn btn-accent">
                 <Plus size={15} aria-hidden />
                 {t("new")}
               </Link>
@@ -82,12 +90,13 @@ function InvoicesList() {
         }
       />
 
+      {person&&<label className="flex items-center gap-2 text-sm text-text-3"><input type="checkbox" checked={allProfiles} onChange={e=>{showAll(e.target.checked);setFilter("all")}}/>{tb("showAll")}</label>}
       <div
         role="group"
         aria-label={t("filterLabel")}
         className="dash-in dash-in-1 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       >
-        {FILTERS.map((f) => {
+        {FILTERS.filter(f=>!companyId||f!=="sales").map((f) => {
           const active = filter === f;
           return (
             <button
@@ -119,7 +128,7 @@ function InvoicesList() {
         </Select>
       </label>
 
-      {!showingSales && pendingSales.sales.length > 0 && (
+      {!companyId && !showingSales && pendingSales.sales.length > 0 && (
         <p role="status" className="banner banner-warn flex flex-wrap items-center justify-between gap-2">
           <span>{tIntegrations("pendingSales.banner", { count: pendingSales.sales.length })}</span>
           <button type="button" className="btn btn-secondary" onClick={() => setFilter("sales")}>{tIntegrations("pendingSales.bannerAction")}</button>
@@ -132,10 +141,10 @@ function InvoicesList() {
           <button type="button" className="btn btn-secondary" onClick={() => setFilter("manual_review")}>{t("needsDecisionAction")}</button>
         </p>
       )}
-      {filter === "scheduled" && <SchedulePanel />}
+      {!companyId && filter === "scheduled" && <SchedulePanel />}
       {reviewing && !loading && can("nfse.invoices.issue") && <ManualReviewActions invoiceIds={filtered.map((i) => i.id)} onDone={reload} />}
-      {!showingSales && (filter !== "scheduled" || scheduled.length > 0) && <p className="text-sm text-text-3">{t("loadedRecords", { count: all.length })}</p>}
-      {!showingSales && (filter !== "scheduled" || scheduled.length > 0) && <Card className="dash-in dash-in-2 overflow-hidden" aria-live="polite">
+      {!showingSales && (companyId || filter !== "scheduled" || scheduled.length > 0) && <p className="text-sm text-text-3">{t("loadedRecords", { count: all.length })}</p>}
+      {!showingSales && (companyId || filter !== "scheduled" || scheduled.length > 0) && <Card className="dash-in dash-in-2 overflow-hidden" aria-live="polite">
         {failed ? (
           <EmptyState tone="danger" icon={AlertTriangle} title={t("loadFailed")} />
         ) : (

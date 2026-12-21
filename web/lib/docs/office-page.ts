@@ -5,19 +5,19 @@ const loc = <T>(locale: DocsLocale, en: T, pt: T): T => (locale === "pt" ? pt : 
 
 const CURL = `# 1. Turn the office mode on (admin)
 curl -X PATCH "$BASE_URL/settings" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $EMISSA_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{ "proxyMode": true }'
 
 # 2. Upload the proxy certificate (A1 .pfx or .p12)
 curl -X POST "$BASE_URL/certificates" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $EMISSA_API_KEY" \\
   -F "file=@procurador.pfx" \\
   -F "password=$CERT_PASSWORD"
 
 # 3. Register client companies by CNPJ, all issuing with that certificate
 curl -X POST "$BASE_URL/companies/batch" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $EMISSA_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{ "certificateId": "<certificate id>", "items": [ { "cnpj": "11222333000181" }, { "cnpj": "11444777000161", "aliquota": "6.54" } ] }'`;
 
@@ -37,21 +37,21 @@ export function officePage(locale: DocsLocale): DocSection {
   const t = <T>(en: T, pt: T) => loc(locale, en, pt);
   const blocks: DocBlock[] = [
     { kind: "text", body: t(
-      "The office mode is for accounting firms: you upload **one certificate of the proxy** (the accountant's e-CPF or the firm's e-CNPJ) and issue NFS-e for many client companies that granted a power of attorney for the NFS-e service in the Receita portal. Each company is still its own company in Corvo, with its own CNPJ, series, numbering and notes; what is shared is the certificate that signs the notes.",
-      "O modo escritório é para escritórios de contabilidade: você sobe **um certificado do procurador** (o e-CPF do contador ou o e-CNPJ do escritório) e emite NFS-e por várias empresas clientes que deram procuração para o serviço NFS-e no Portal da Receita. Cada empresa continua sendo uma empresa própria na Corvo, com CNPJ, série, numeração e notas próprios; o que se compartilha é o certificado que assina as notas.",
+      "The office mode is for accounting firms: you upload **one certificate of the proxy** (the accountant's e-CPF or the firm's e-CNPJ) and issue NFS-e for many client companies that granted a power of attorney for the NFS-e service in the Receita portal. Each company is still its own company in NotaPF, with its own CNPJ, series, numbering and notes; what is shared is the certificate that signs the notes.",
+      "O modo escritório é para escritórios de contabilidade: você sobe **um certificado do procurador** (o e-CPF do contador ou o e-CNPJ do escritório) e emite NFS-e por várias empresas clientes que deram procuração para o serviço NFS-e no Portal da Receita. Cada empresa continua sendo uma empresa própria na NotaPF, com CNPJ, série, numeração e notas próprios; o que se compartilha é o certificado que assina as notas.",
     ) },
     { kind: "callout", tone: "warn", body: t(
       "It ships **off** and needs to be released. The installation must offer it (operator switch `NFSE_PROXY_MODE_ENABLED`, off by default): until then `PATCH /v1/settings` with `proxyMode: true` answers 422 `ERROR_PROXY_MODE_UNAVAILABLE`. `GET /v1/settings` tells you in `proxyModeAvailable`. Once released, each workspace turns it on by itself, and while it is off nothing of it appears in the dashboard, the API or MCP (the new routes answer 422 `ERROR_PROXY_MODE_DISABLED`).",
       "Ele vem **desligado** e precisa de liberação. A instalação precisa oferecê-lo (chave do operador `NFSE_PROXY_MODE_ENABLED`, desligada por padrão): até lá, `PATCH /v1/settings` com `proxyMode: true` responde 422 `ERROR_PROXY_MODE_UNAVAILABLE`. `GET /v1/settings` informa em `proxyModeAvailable`. Liberado, cada workspace liga por conta própria, e enquanto estiver desligado nada dele aparece no painel, na API nem no MCP (as rotas novas respondem 422 `ERROR_PROXY_MODE_DISABLED`).",
     ) },
     { kind: "callout", tone: "warn", body: t(
-      "Issuing with a proxy certificate is **in validation** with the national environment. Corvo does not check the power of attorney beforehand: the government checks it when the note is issued. How the government answers in every case is not fully confirmed yet, so test in `test` before relying on it in `live`.",
-      "Emitir com certificado de procurador está **em validação** com o ambiente nacional. A Corvo não confere a procuração antes: quem confere é o governo, na hora de emitir. Como o governo responde em cada caso ainda não está totalmente confirmado, então teste em `test` antes de contar com isso em `live`.",
+      "Issuing with a proxy certificate is **in validation** with the national environment. NotaPF does not check the power of attorney beforehand: the government checks it when the note is issued. How the government answers in every case is not fully confirmed yet, so test in `test` before relying on it in `live`.",
+      "Emitir com certificado de procurador está **em validação** com o ambiente nacional. A NotaPF não confere a procuração antes: quem confere é o governo, na hora de emitir. Como o governo responde em cada caso ainda não está totalmente confirmado, então teste em `test` antes de contar com isso em `live`.",
     ) },
     { kind: "heading", level: 2, body: t("How it works", "Como funciona") },
     { kind: "list", items: [
       t("Turn the mode on in the dashboard (Settings) or with `PATCH /v1/settings`. Needs the admin permission `settings.manage`.", "Ligue o modo no painel (Configurações) ou com `PATCH /v1/settings`. Exige a permissão de admin `settings.manage`."),
-      t("Upload the proxy certificate with `POST /v1/certificates`. It is not tied to one company, and Corvo does not check the CNPJ of the companies against it.", "Suba o certificado do procurador com `POST /v1/certificates`. Ele não é de uma empresa só, e a Corvo não confere o CNPJ das empresas contra ele."),
+      t("Upload the proxy certificate with `POST /v1/certificates`. It is not tied to one company, and NotaPF does not check the CNPJ of the companies against it.", "Suba o certificado do procurador com `POST /v1/certificates`. Ele não é de uma empresa só, e a NotaPF não confere o CNPJ das empresas contra ele."),
       t("Register the companies by CNPJ, one by one or in a batch, pointing them to that certificate (`certificateId`).", "Cadastre as empresas pelo CNPJ, uma a uma ou em lote, apontando para esse certificado (`certificateId`)."),
       t("Issue NFS-e as usual. Each company's `proxyStatus` shows whether the power of attorney was last seen working.", "Emita NFS-e como sempre. O `proxyStatus` de cada empresa mostra se a procuração foi vista funcionando por último."),
     ] },

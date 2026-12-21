@@ -18,7 +18,7 @@ export const post: BlogPost = {
     "para que serve certificado digital",
   ],
   answer:
-    "O certificado digital A1 é um arquivo que funciona como o “RG digital” do CNPJ da empresa. Para emitir nota pelo portal do governo, o MEI não precisa dele: basta a conta gov.br em nível prata ou ouro. Para emitir notas de verdade por um emissor como a Corvo, o A1 da empresa é necessário. Nos testes, não.",
+    "O certificado digital A1 é um arquivo que funciona como o “RG digital” do CNPJ da empresa. Para emitir nota pelo portal do governo, o MEI não precisa dele: basta a conta gov.br em nível prata ou ouro. Para emitir notas de verdade por um emissor como a NotaPF, o A1 da empresa é necessário. Nos testes, não.",
   blocks: [
     {
       kind: "p",
@@ -43,10 +43,10 @@ export const post: BlogPost = {
           "Não. Entra com a conta gov.br em nível prata ou ouro, ligada ao CNPJ.",
         ],
         [
-          "Emitindo notas de verdade pela Corvo",
+          "Emitindo notas de verdade pela NotaPF",
           "Sim. O A1 do CNPJ da empresa é necessário para assinar as notas.",
         ],
-        ["Testando na Corvo", "Sim. O teste emite de verdade na Produção Restrita da Sefin, então usa o A1, mas as notas não têm valor fiscal."],
+        ["Testando na NotaPF", "Sim. O teste emite de verdade na Produção Restrita da Sefin, então usa o A1, mas as notas não têm valor fiscal."],
       ],
     },
     {
@@ -54,12 +54,12 @@ export const post: BlogPost = {
       tone: "accent",
       text: "Para o portal do governo, as regras de acesso podem mudar. Confira na [página oficial da NFS-e](https://www.gov.br/pt-br/servicos/emitir-nota-fiscal-de-servico-eletronica) e com o seu contador.",
     },
-    { kind: "h2", text: "Como enviar o certificado para a Corvo" },
+    { kind: "h2", text: "Como enviar o certificado para a NotaPF" },
     {
       kind: "ol",
       items: [
         "Tenha o arquivo do certificado A1 da empresa e a **senha** dele, que você definiu na compra.",
-        "Entre no painel da Corvo e abra a página da empresa que vai emitir.",
+        "Entre no painel da NotaPF e abra a página da empresa que vai emitir.",
         "Clique em **Enviar certificado**, escolha o arquivo (.p12 ou .pfx, de até 50 KB) e informe a senha. A senha é usada só nesse envio.",
         "Depois disso, a empresa pode emitir notas reais.",
       ],
@@ -85,7 +85,7 @@ export const post: BlogPost = {
     },
     {
       kind: "p",
-      text: "Na Corvo, o certificado fica **criptografado**. Mesmo assim, o cuidado é seu na hora de enviar e guardar.",
+      text: "Na NotaPF, o certificado fica **criptografado**. Mesmo assim, o cuidado é seu na hora de enviar e guardar.",
     },
     { kind: "h2", text: "Meu certificado venceu. E agora?" },
     {
@@ -100,11 +100,11 @@ export const post: BlogPost = {
     },
     {
       q: "O MEI precisa de certificado digital para emitir nota de serviço?",
-      a: "No portal do governo, não: basta a conta gov.br em nível prata ou ouro. Para emitir notas reais por um emissor como a Corvo, a empresa precisa do certificado A1.",
+      a: "No portal do governo, não: basta a conta gov.br em nível prata ou ouro. Para emitir notas reais por um emissor como a NotaPF, a empresa precisa do certificado A1.",
     },
     {
-      q: "Preciso do certificado para testar a Corvo?",
-      a: "Sim. O ambiente de teste não é simulado: ele emite na Produção Restrita da Sefin e assina com o A1 da empresa. As notas de teste são grátis e não têm valor fiscal. Sem o A1 ativo, a Corvo recusa a nota antes de enfileirar.",
+      q: "Preciso do certificado para testar a NotaPF?",
+      a: "Sim. O ambiente de teste não é simulado: ele emite na Produção Restrita da Sefin e assina com o A1 da empresa. As notas de teste são grátis e não têm valor fiscal. Sem o A1 ativo, a NotaPF recusa a nota antes de enfileirar.",
     },
     {
       q: "Posso mandar o certificado por e-mail ou WhatsApp?",

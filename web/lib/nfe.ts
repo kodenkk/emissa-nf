@@ -18,7 +18,7 @@ export interface NfeRecipient { taxId: string; name: string; indIeDest: 1 | 2 | 
 /** CSOSN the form offers: 101 (with credit), 102, 400 (not taxed) and 500 (ICMS-ST already charged). */
 export type NfeCsosn = "101" | "102" | "400" | "500";
 export const NFE_CSOSNS: readonly NfeCsosn[] = ["101", "102", "400", "500"];
-export interface NfeItemTaxInput { origin?: number; csosn?: string; /** Simples credit rate (%) of this item; left out, the company one is used. */ pCredSN?: number; pisCst?: string; cofinsCst?: string }
+export interface NfeItemTaxInput { regularIndividual?: boolean; icmsRate?: number; classCode?: string; origin?: number; csosn?: string; /** Simples credit rate (%) of this item; left out, the company one is used. */ pCredSN?: number; pisCst?: string; cofinsCst?: string }
 export interface NfeItemInput { code: string; gtin?: string | null; description: string; ncm: string; cest?: string | null; cfop: string; unit: string; quantity: number; unitPrice: number; discount?: number; freight?: number; insurance?: number; other?: number; tax?: NfeItemTaxInput }
 export interface NfePaymentInput { tPag: string; amount: number }
 /** Body of the dry-run, of the issue and of the resubmission (same body). */
@@ -82,7 +82,7 @@ type Money = string | number;
 /** A warning of the preview: the API sends `{code, message}`; a plain text is accepted too. */
 export type TaxPreviewWarning = { code: string; message: string } | string;
 export interface TaxPreviewApproximate { federal: Money; state: Money; municipal: Money; total: Money; percent: Money; source: string; version: string }
-export interface TaxPreviewItem { nItem: number; vProd: Money; icmsSn: { csosn: string; pCredSN?: Money | null; vCredICMSSN?: Money | null }; approximateTaxes: TaxPreviewApproximate | null; ibsCbs: Record<string, unknown> | null; vTotTrib?: Money | null; warnings: TaxPreviewWarning[] }
+export interface TaxPreviewItem { nItem: number; vProd: Money; icmsSn: null | { csosn: string; pCredSN?: Money | null; vCredICMSSN?: Money | null }; approximateTaxes: TaxPreviewApproximate | null; ibsCbs: Record<string, unknown> | null; vTotTrib?: Money | null; warnings: TaxPreviewWarning[] }
 export interface TaxPreview { items: TaxPreviewItem[]; totals: { vProd: Money; vTotTrib?: Money | null; vTotTribPercent?: Money | null; vCredICMSSN?: Money | null; ibsCbs?: Record<string, unknown> | null }; warnings: TaxPreviewWarning[] }
 /** The tax preview of a NF-e or NFC-e: nothing is numbered, sent or charged. */
 export const calculateNfeTaxes = async (input: { type: NfeKind; companyId: string; items: NfeItemInput[]; recipient?: { indIeDest?: 1 | 2 | 9; state?: string } }, signal?: AbortSignal) => unwrap(await request<Envelope<TaxPreview>>("/invoices/calculate", { ...body(input), signal }));
@@ -136,7 +136,7 @@ export const listNumberGaps = async (companyId?: string, signal?: AbortSignal) =
 export const getNfeSettings = async (companyId: string, signal?: AbortSignal, check = false) => unwrap(await request<Envelope<NfeSettings>>(`/companies/${idPath(companyId)}/nfe-settings${check ? "?check=sefaz" : ""}`, { signal }));
 export const updateNfeSettings = async (companyId: string, input: NfeSettingsInput) => unwrap(await request<Envelope<NfeSettings>>(`/companies/${idPath(companyId)}/nfe-settings`, body(input, "PUT")));
 
-/** Waiting for the SEFAZ or for Corvo: the detail page keeps looking while the note is in one of these. */
+/** Waiting for the SEFAZ or for NotaPF: the detail page keeps looking while the note is in one of these. */
 export const NFE_PENDING: readonly NfeStatus[] = ["queued", "contingency_pending", "processing", "retry_pending", "reconciliation_required", "cancelling"];
 export const isNfePending = (status: NfeStatus) => NFE_PENDING.includes(status);
 

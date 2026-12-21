@@ -1,4 +1,4 @@
-title = "Corvo secret scanning"
+title = "NotaPF secret scanning"
 
 [extend]
 useDefault = true

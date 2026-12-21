@@ -22,7 +22,7 @@ const role = `${schema}_runtime`;
 const owner = randomUUID(); // user with an own workspace (tenant id = user id)
 const guest = randomUUID(); // user invited to someone else's workspace only
 const otherOwner = randomUUID();
-const FULL_KEY = 'corvo_live_SECRETSECRETSECRETSECRET';
+const FULL_KEY = 'emissa_live_SECRETSECRETSECRETSECRET';
 
 describePostgres('PlatformUserDetailReadRepository (PostgreSQL)', () => {
   let admin: DataSource;
@@ -111,7 +111,7 @@ describePostgres('PlatformUserDetailReadRepository (PostgreSQL)', () => {
         [company, owner, String(i), i === 0 ? 'E123' : null],
       );
     await admin.query(
-      `INSERT INTO ${table('api_keys')} (tenant_id,name,environment,key_prefix,key_hash,scope) VALUES ($1,'Prod','live','corvo_live_abcd',$2,'full_access')`,
+      `INSERT INTO ${table('api_keys')} (tenant_id,name,environment,key_prefix,key_hash,scope) VALUES ($1,'Prod','live','emissa_live_abcd',$2,'full_access')`,
       [owner, `hash-of-${FULL_KEY}`],
     );
     await admin.query(
@@ -192,7 +192,7 @@ describePostgres('PlatformUserDetailReadRepository (PostgreSQL)', () => {
   it('o JSON do detalhe não contém key_hash, checkout, encrypted_ nem a chave inteira (só keyPrefix)', async () => {
     const detail = await repository.find(owner);
     const json = JSON.stringify(detail);
-    expect(json).toContain('corvo_live_abcd');
+    expect(json).toContain('emissa_live_abcd');
     for (const forbidden of [
       'key_hash',
       'keyHash',
@@ -210,7 +210,7 @@ describePostgres('PlatformUserDetailReadRepository (PostgreSQL)', () => {
     expect(detail!.workspaces[0].apiKeys[0]).toEqual({
       id: expect.any(String),
       name: 'Prod',
-      keyPrefix: 'corvo_live_abcd',
+      keyPrefix: 'emissa_live_abcd',
       environment: 'live',
       lastUsedAt: null,
     });

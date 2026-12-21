@@ -86,7 +86,7 @@ describe('PortalReachabilityMonitor: backup proxy', () => {
     state = INITIAL_STATE;
     proxyState = INITIAL_PROXY_STATE;
     settings = {
-      OPS_ALERT_EMAILS: 'dono@corvo.tech',
+      OPS_ALERT_EMAILS: 'dono@emissa.kodenk.com.br',
       FISCAL_HTTPS_PROXY: PROXY,
     };
     clock = Date.UTC(2026, 10, 26, 12);
@@ -115,14 +115,14 @@ describe('PortalReachabilityMonitor: backup proxy', () => {
     const monitor = build();
     for (let i = 0; i < 3; i += 1) await tick(monitor, govBlocked, true);
     expect(subjects()).toEqual([
-      '[Corvo] Os servidores da Corvo não alcançam o governo',
-      '[Corvo] Chamadas ao governo passando pelo proxy de reserva',
+      '[NotaPF] Os servidores da NotaPF não alcançam o governo',
+      '[NotaPF] Chamadas ao governo passando pelo proxy de reserva',
     ]);
     await tick(monitor, base, true);
     await tick(monitor, base, true);
     expect(subjects().slice(2)).toEqual([
-      '[Corvo] A conexão com o governo voltou',
-      '[Corvo] Chamadas ao governo voltaram para a rota direta',
+      '[NotaPF] A conexão com o governo voltou',
+      '[NotaPF] Chamadas ao governo voltaram para a rota direta',
     ]);
   });
 
@@ -138,12 +138,12 @@ describe('PortalReachabilityMonitor: backup proxy', () => {
     const portalDown = { ...base, sefin: false, adn: false };
     for (let i = 0; i < 3; i += 1) await tick(monitor, portalDown, true);
     expect(subjects()).toEqual([
-      '[Corvo] O portal da NFS-e do governo está fora do ar',
+      '[NotaPF] O portal da NFS-e do governo está fora do ar',
     ]);
   });
 
   it('does not send the proxy e-mails without a configured proxy', async () => {
-    settings = { OPS_ALERT_EMAILS: 'dono@corvo.tech' };
+    settings = { OPS_ALERT_EMAILS: 'dono@emissa.kodenk.com.br' };
     const monitor = build();
     for (let i = 0; i < 3; i += 1) await tick(monitor, govBlocked);
     expect(subjects()).toHaveLength(1);
@@ -153,13 +153,13 @@ describe('PortalReachabilityMonitor: backup proxy', () => {
     const monitor = build();
     for (let i = 0; i < 6; i += 1) await tick(monitor, base, false);
     expect(subjects()).toEqual([
-      '[Corvo] O proxy de reserva não está respondendo',
+      '[NotaPF] O proxy de reserva não está respondendo',
     ]);
     await tick(monitor, base, true);
     await tick(monitor, base, true);
     expect(subjects()).toEqual([
-      '[Corvo] O proxy de reserva não está respondendo',
-      '[Corvo] O proxy de reserva voltou a responder',
+      '[NotaPF] O proxy de reserva não está respondendo',
+      '[NotaPF] O proxy de reserva voltou a responder',
     ]);
   });
 

@@ -5,7 +5,7 @@ import { Conversation } from "@/components/landing/agents-section";
 
 import { motion, type Variants } from "motion/react";
 import { useTranslations, useLocale } from "next-intl";
-import { CrowHead } from "@/components/landing/crow-head";
+import Image from "next/image";
 
 const stagger: Variants = {
   hidden: {},
@@ -35,11 +35,11 @@ export function Hero() {
 
   return (
     <section className="relative w-full overflow-hidden px-6 sm:px-10 pt-14 sm:pt-20 pb-[calc(5vw+56px)] lg:min-h-[720px]">
-      <CrowHead className="pointer-events-none absolute -right-[18%] top-6 w-[78%] -scale-x-100 opacity-90 sm:-right-[8%] sm:w-[58%] lg:right-[-4%] lg:top-1/2 lg:w-[56%] lg:max-w-[820px] lg:-translate-y-[58%]" />
-
-      <div className="relative mx-auto max-w-[1120px]">
+      <div className="mx-auto grid max-w-[1120px] items-center lg:grid-cols-[52%_43%] lg:justify-between lg:gap-y-8">
+        <Image src="/brand/notapf/simbolo-azul.svg" alt="" width={240} height={240} unoptimized
+          className="pointer-events-none hidden h-auto w-44 lg:col-start-2 lg:block lg:justify-self-center" />
         <motion.div
-          className="flex max-w-[620px] flex-col items-start pt-[34vw] sm:pt-[22vw] lg:pt-6"
+          className="flex max-w-[620px] flex-col items-start lg:col-start-1 lg:row-span-2 lg:row-start-1"
           initial="hidden"
           animate="visible"
           variants={stagger}
@@ -59,13 +59,13 @@ export function Hero() {
           <motion.div variants={fadeUp} className="flex w-full flex-col sm:w-auto sm:flex-row items-center gap-3 mb-5">
             <Link
               href="/login?mode=signup"
-              className="inline-flex items-center justify-center bg-accent text-[#06120d] px-5.5 py-3 rounded-[6px] text-[15px] font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto"
+              className="inline-flex items-center justify-center bg-accent text-white px-5.5 py-3 rounded-[6px] text-[15px] font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto"
             >
               {t("startFree")}
             </Link>
             <a
               href={`/${locale}/docs`}
-              className="inline-flex items-center justify-center border border-border-strong px-5.5 py-3 rounded-[6px] text-[15px] text-[#d4d4d4] transition-[background-color,transform] hover:bg-white/[0.04] active:scale-[0.98] w-full sm:w-auto"
+              className="inline-flex items-center justify-center border border-border-strong px-5.5 py-3 rounded-[6px] text-[15px] text-accent transition-[background-color,transform] hover:bg-hover active:scale-[0.98] w-full sm:w-auto"
             >
               {t("viewDocs")}
             </a>
@@ -76,7 +76,7 @@ export function Hero() {
           </motion.p>
         </motion.div>
 
-        <div className="mt-12 w-full min-w-0 lg:absolute lg:bottom-[-24px] lg:right-0 lg:mt-0 lg:w-[440px]">
+        <div className="mt-12 w-full min-w-0 lg:col-start-2 lg:mt-0">
           <Conversation compact />
         </div>
       </div>

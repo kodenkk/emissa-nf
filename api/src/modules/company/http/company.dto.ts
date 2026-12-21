@@ -16,7 +16,12 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import type { ProxyStatus, TaxRegime } from '../domain/company';
+import {
+  ISSUER_KINDS,
+  type IssuerKind,
+  type ProxyStatus,
+  type TaxRegime,
+} from '../domain/company';
 import {
   SPECIAL_TAX_REGIME_CODES,
   TAX_REGIME_KINDS,
@@ -55,6 +60,10 @@ export class AddressDto {
 }
 
 export class CreateCompanyDto {
+  @ValidateIf((_, value) => value !== undefined)
+  @IsIn([...ISSUER_KINDS])
+  @ApiPropertyOptional({ enum: [...ISSUER_KINDS], default: 'company' })
+  issuerKind?: IssuerKind;
   @IsString() @MaxLength(200) legalName!: string;
   @IsOptional() @IsString() @MaxLength(200) tradeName?: string;
   @IsString() taxId!: string; // validated by CompanyDomainService
@@ -83,7 +92,18 @@ export class CreateCompanyDto {
   @IsString()
   @MaxLength(6)
   defaultServiceCode?: string;
-  @IsString() @IsIn(TAX_REGIMES) taxRegime!: TaxRegime;
+  @ApiPropertyOptional({
+    type: String,
+    enum: TAX_REGIMES,
+    description: 'Required for companies. Omit for individual profiles.',
+  })
+  @ValidateIf(
+    (dto: CreateCompanyDto, value) =>
+      (dto.issuerKind ?? 'company') === 'company' || value !== undefined,
+  )
+  @IsString()
+  @IsIn(TAX_REGIMES)
+  taxRegime?: TaxRegime;
   @IsOptional() @IsBoolean() simpleNational?: boolean;
   @IsOptional()
   @ValidateIf((_object, value) => value !== '')

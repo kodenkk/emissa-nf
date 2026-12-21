@@ -83,7 +83,7 @@ describe("RecentImports", () => {
     mocks.list.mockResolvedValue([]);
     show();
     expect(await screen.findByText(/no imports in production yet/i)).toBeTruthy();
-    expect(screen.getByText(/switch the environment/i)).toBeTruthy();
+    expect(screen.getByText(/upload a spreadsheet to start an import/i)).toBeTruthy();
   });
 
   it("shows an error with a retry instead of disappearing, and recovers", async () => {

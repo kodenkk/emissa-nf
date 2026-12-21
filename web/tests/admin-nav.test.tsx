@@ -17,11 +17,11 @@ function setup(pathname: string) {
 afterEach(cleanup);
 
 describe("AdminNav", () => {
-  it("shows the four sections as links", () => {
+  it("shows the five sections as links", () => {
     setup("/app/admin");
     const links = screen.getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/app/admin", "/app/admin/users", "/app/admin/attention", "/app/admin/audit"]);
-    expect(links.map((a) => a.textContent)).toEqual([en.Admin.nav.overview, en.Admin.nav.users, en.Admin.nav.attention, en.Admin.nav.audit]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/app/admin", "/app/admin/users", "/app/admin/attention", "/app/admin/audit", "/app/admin/questionario"]);
+    expect(links.map((a) => a.textContent)).toEqual([en.Admin.nav.overview, en.Admin.nav.users, en.Admin.nav.attention, en.Admin.nav.audit, en.Admin.nav.questionnaire]);
   });
 
   it.each([
@@ -30,6 +30,7 @@ describe("AdminNav", () => {
     ["/app/admin/users/u-1", en.Admin.nav.users],
     ["/app/admin/attention", en.Admin.nav.attention],
     ["/app/admin/audit", en.Admin.nav.audit],
+    ["/app/admin/questionario", en.Admin.nav.questionnaire],
   ])("marks the active tab for %s", (path, label) => {
     setup(path);
     const current = screen.getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page");

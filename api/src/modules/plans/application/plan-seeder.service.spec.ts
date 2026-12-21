@@ -1,6 +1,21 @@
 import { Plan } from '../domain/plan';
 import { PlanSeederService } from './plan-seeder.service';
 
+it('creates the Asaas issuance plan with 20 monthly notes', async () => {
+  const save = jest.fn(async (plan: Plan) => plan);
+  const service = new PlanSeederService(
+    {
+      findBySlug: jest.fn().mockResolvedValue(null),
+      save,
+    } as never,
+    { get: () => true } as never,
+  );
+  await service.seedIfMissing();
+  const plan = save.mock.calls.find(([p]) => p.slug === 'emissao')?.[0];
+  expect(plan?.monthlyCreditAllowance).toBe(20);
+  expect(plan?.active).toBe(true);
+});
+
 it('seeds the no-plan placeholder with 0 notes and the four paid plans', async () => {
   const save = jest.fn(async (plan: Plan) => plan);
   const service = new PlanSeederService({

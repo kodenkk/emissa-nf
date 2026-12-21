@@ -15,7 +15,7 @@ import {
 } from '../domain/mei-limit.repository';
 import { MeiLimitService } from './mei-limit.service';
 
-const DEFAULT_APP_URL = 'https://www.corvo.tech/app';
+const DEFAULT_APP_URL = 'https://emissa.kodenk.com.br/app';
 
 export interface MeiNoticeSummary {
   tenants: number;

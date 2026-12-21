@@ -1,0 +1,12 @@
+# Optional production override. Keep this directory outside the source tree.
+services:
+  api:
+    environment:
+      EMISSA_SERPRO_CONFIG: /run/secrets/integra/profiles.json
+    volumes:
+      - type: bind
+        source: ${EMISSA_INTEGRA_DIR:?Defina o diretorio de segredos do Integra Contador}
+        target: /run/secrets/integra
+        read_only: true
+        bind:
+          create_host_path: false

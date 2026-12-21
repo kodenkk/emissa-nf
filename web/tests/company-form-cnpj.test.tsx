@@ -47,6 +47,60 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("CompanyForm starts with the CNPJ", () => {
+  it("adapts the registration guide without submitting or clearing the CNPJ", () => {
+    renderForm();
+    const activity = screen.getByLabelText(messages.Individual.activity);
+    const guide = messages.CnpjGuide;
+    expect(screen.queryByText(guide.title)).toBeNull();
+    fireEvent.change(activity, { target: { value: "pfae_services" } });
+    fireEvent.change(input(/CNPJ/i), { target: { value: "1122" } });
+    const summary = screen.getByText(guide.title);
+    const details = summary.closest("details")!;
+    expect(details.open).toBe(false);
+    fireEvent.click(summary);
+    for (const kind of ["pfae_services", "pfae_rental", "prpf"] as const) {
+      fireEvent.change(activity, { target: { value: kind } });
+      expect(details.open).toBe(true);
+      expect(screen.getByText(guide[kind])).toBeTruthy();
+      expect(Boolean(screen.queryByText(guide.ruralSteps))).toBe(kind === "prpf");
+      expect(Boolean(screen.queryByText(guide.pfaeSteps))).toBe(kind !== "prpf");
+    }
+    fireEvent.click(summary);
+    expect(details.open).toBe(false);
+    expect(input(/CNPJ/i).value.replace(/\D/g, "")).toBe("1122");
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it.each(["pfae_services", "pfae_rental", "prpf"] as const)("saves %s without a corporate tax declaration or certificate", async (kind) => {
+    api.state.lookup = () => Promise.resolve({ ...profile, legalName: "Ana", mei: false, legalNatureCode: kind === "prpf" ? "4120" : "4138" });
+    const finish = vi.fn();
+    onSave.mockResolvedValue({ id: "individual-1", issuerKind: kind });
+    render(<NextIntlClientProvider locale="en" messages={messages}><CompanyForm initialKind={kind} onSave={onSave} onCancel={vi.fn()} onFinish={finish} /></NextIntlClientProvider>);
+    typeCnpj();
+    await waitFor(() => expect(continueButton().disabled).toBe(false));
+    fireEvent.click(continueButton());
+    expect(screen.getByText("Ana")).toBeTruthy();
+    fireEvent.click(continueButton());
+    expect(screen.queryByLabelText(/Tax regime/i)).toBeNull();
+    expect(Boolean(screen.queryByLabelText(/municipal registration/i))).toBe(kind === "pfae_services");
+    fireEvent.click(screen.getByRole("button", { name: messages.Individual.save }));
+    await waitFor(() => expect(finish).toHaveBeenCalledTimes(1));
+    const saved = onSave.mock.calls[0][0];
+    expect(saved).toMatchObject({ issuerKind: kind, taxId: VALID, legalName: "Ana", municipalityCode: "3550308" });
+    expect(saved.taxRegime).toBeUndefined();
+    expect(saved.simpleNational).toBeUndefined();
+    expect(saved.simplesRate).toBeUndefined();
+  });
+
+  it("does not guess services versus rental for 413-8 and prevents corporate registration", async () => {
+    api.state.lookup = () => Promise.resolve({ ...profile, mei: false, legalNatureCode: "4138" });
+    renderForm();
+    typeCnpj();
+    expect(await screen.findByText(/Legal nature 4138/)).toBeTruthy();
+    expect(continueButton().disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(messages.Individual.activity), { target: { value: "pfae_rental" } });
+    expect(continueButton().disabled).toBe(false);
+  });
   it("asks only for the CNPJ on the first step", () => {
     renderForm();
     expect(input(/CNPJ/i)).toBeTruthy();

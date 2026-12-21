@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="web/public/brand/corvo-faceted-green.png" alt="Logo do Corvo" width="160" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="web/public/brand/notapf/notapf-branco.svg" />
+    <img src="web/public/brand/notapf/notapf-azul.svg" alt="NotaPF" width="300" />
+  </picture>
 </p>
 
 <p align="center">
@@ -16,9 +19,13 @@
   <a href="README.en.md">English</a> · <strong>Português (Brasil)</strong>
 </p>
 
-O Corvo é uma API REST e um servidor MCP para emitir notas fiscais eletrônicas brasileiras, com foco em empresas **MEI e Simples Nacional**. O centro dele é a **NFS-e** (serviços) no padrão nacional; a **NF-e** (mercadorias, modelo 55) e a **NFC-e** (varejo, modelo 65) usam as mesmas rotas e estão disponíveis em teste. Ele cadastra as empresas emissoras, guarda os certificados A1, calcula os tributos antes de emitir, processa cada nota em segundo plano, guarda o PDF e o XML e avisa cada mudança de status por webhook. O painel e os agentes de IA (Claude Code, Cursor, Codex e outros) usam a mesma API.
+A NotaPF é uma API REST e um servidor MCP para emitir notas fiscais eletrônicas brasileiras, com foco em empresas **MEI e Simples Nacional**. O centro dele é a **NFS-e** (serviços) no padrão nacional; a **NF-e** (mercadorias, modelo 55) e a **NFC-e** (varejo, modelo 65) usam as mesmas rotas e estão disponíveis em teste. Ele cadastra as empresas emissoras, guarda os certificados A1, calcula os tributos antes de emitir, processa cada nota em segundo plano, guarda o PDF e o XML e avisa cada mudança de status por webhook. O painel e os agentes de IA (Claude Code, Cursor, Codex e outros) usam a mesma API.
 
 [Início rápido](#início-rápido) · [Usar a API](#usar-a-api) · [Agentes de IA](#agentes-de-ia-mcp) · [Deploy](#deploy-em-produção) · [Desenvolver](#desenvolver) · [Documentação](#documentação) · [Contribuir](CONTRIBUTING.md)
+
+## Pessoa física com CNPJ técnico
+
+Em **Cadastros → Novo cadastro**, você pode salvar o perfil de autônomo ou profissional liberal, locador de imóveis ou produtor rural pessoa física. Abra o cadastro para calcular os tributos e solicitar uma NFS-e de serviços ou locação, ou uma NF-e rural. A produção fica desativada por padrão. Consulte o [guia de cadastro e os limites da versão](docs/fiscal/cnpj-pessoa-fisica.md).
 
 ## Conteúdo
 
@@ -47,7 +54,7 @@ O Corvo é uma API REST e um servidor MCP para emitir notas fiscais eletrônicas
 | Várias empresas | Gerencie vários emissores, cada um com seu perfil fiscal e certificado A1, num único workspace. |
 | Documentos e entrega | Guarda PDF e XML, links de download assinados, envio por e-mail e webhooks assinados a cada mudança de status (com novas tentativas automáticas e registro dos envios). |
 | Integrações de vendas e pagamentos | Conecte uma plataforma e cada venda aprovada vira nota sozinha, com as suas regras e novas tentativas, e cancelamento opcional no reembolso. Conectores na `main`: Stripe, AbacatePay, Woovi, PushinPay, Hotmart e Kiwify. Veja [como criar um conector](docs/integrations/new-connector.md) (em inglês). |
-| SDKs | SDKs oficiais para Node.js, Python, Go, PHP, Ruby, Rust, Java, Elixir e .NET, todos sobre a mesma API (lista na [referência da API](https://corvo.tech/pt/docs/sdks)). |
+| SDKs | SDKs oficiais para Node.js, Python, Go, PHP, Ruby, Rust, Java, Elixir e .NET, todos sobre a mesma API (lista na [referência da API](https://emissa.kodenk.com.br/pt/docs/sdks)). |
 | Agentes de IA | Um servidor MCP remoto permite que agentes emitam, consultem, cancelem, importem e agendem notas, e o `llms.txt` permite que um agente de código escreva a integração para você. |
 | Painel | Empresas, notas, chaves de API, membros, cobrança e agentes conectados, em português ou inglês. |
 | Ambientes fiscais | Teste e produção ficam separados. Nenhuma nota de teste tem valor fiscal. Por padrão (`NFSE_TEST_PROVIDER=sefin`) o teste emite na Produção Restrita da Sefin e precisa de um certificado A1 ativo; com `NFSE_TEST_PROVIDER=fake` é simulado, sem Receita e sem certificado. Veja o [SELF_HOSTING.md](SELF_HOSTING.md). |
@@ -55,7 +62,7 @@ O Corvo é uma API REST e um servidor MCP para emitir notas fiscais eletrônicas
 | Self-hosted | Rode no seu servidor com `DEPLOYMENT_MODE=self_hosted`: sem cobrança, sem créditos e sem limite de plano. Veja o [SELF_HOSTING.md](SELF_HOSTING.md). |
 
 > [!NOTE]
-> A **NFS-e** (serviços) é o produto em produção. A **NF-e** (mercadorias, modelo 55) e a **NFC-e** (varejo, modelo 65) funcionam em teste (homologação) para toda conta, pelas mesmas rotas `/v1/invoices` com `type: "nfe"` ou `type: "nfce"`. A produção das duas continua bloqueada (`422 NFE_PRODUCTION_DISABLED`) até `NFE_PRODUCTION_ENABLED=true`. Para empresas do Simples Nacional e MEI, você informa CFOP, NCM e CSOSN (102, 101, 400 ou 500) de cada item; o Corvo calcula o crédito do CSOSN 101 e o total aproximado de tributos (`vTotTrib`, pela tabela IBPT, que pode estar indisponível para a UF ou o NCM; nesse caso a nota segue com um aviso). Veja as [limitações fiscais](docs/fiscal/limitations.md).
+> A **NFS-e** (serviços) é o produto em produção. A **NF-e** (mercadorias, modelo 55) e a **NFC-e** (varejo, modelo 65) funcionam em teste (homologação) para toda conta, pelas mesmas rotas `/v1/invoices` com `type: "nfe"` ou `type: "nfce"`. A produção das duas continua bloqueada (`422 NFE_PRODUCTION_DISABLED`) até `NFE_PRODUCTION_ENABLED=true`. Para empresas do Simples Nacional e MEI, você informa CFOP, NCM e CSOSN (102, 101, 400 ou 500) de cada item; a NotaPF calcula o crédito do CSOSN 101 e o total aproximado de tributos (`vTotTrib`, pela tabela IBPT, que pode estar indisponível para a UF ou o NCM; nesse caso a nota segue com um aviso). Veja as [limitações fiscais](docs/fiscal/limitations.md).
 
 ## Como funciona
 
@@ -63,7 +70,7 @@ O Corvo é uma API REST e um servidor MCP para emitir notas fiscais eletrônicas
 Seu app / ERP / agente de IA
         │  REST (X-API-Key)  ou  MCP (OAuth)
         ▼
-   API do Corvo  ──►  fila + worker  ──►  motor fiscal  ──►  NFS-e nacional (Sefin)
+   API da NotaPF  ──►  fila + worker  ──►  motor fiscal  ──►  NFS-e nacional (Sefin)
         │                                   │
         │                                   └─ calculadora de tributos (RTC, IBS/CBS)
         ▼
@@ -81,8 +88,8 @@ Você precisa de **Docker com Compose v2** e **Node.js 24**. O Docker instala as
 ### 1. Clone e gere a configuração
 
 ```bash
-git clone https://github.com/corvo-technology/corvo-nfse.git
-cd corvo-nfse
+git clone https://github.com/kodenkk/emissa-nf.git
+cd emissa-nf
 node scripts/setup-env.mjs
 ```
 
@@ -113,25 +120,25 @@ O `deploy/.env.local` gerado tem tudo o que é preciso para começar. Para entra
 # deploy/.env.local
 RESEND_API_KEY=sua_chave_de_api_do_provedor_de_email
 RESEND_BASE_URL=https://api.millionsend.com
-EMAIL_FROM=Corvo <noreply@seudominio.com>
+EMAIL_FROM=NotaPF <noreply@seudominio.com>
 ```
 
 Use um remetente autorizado pelo seu provedor. Os valores locais do Stripe só permitem que a aplicação inicie; troque por credenciais de teste do Stripe para experimentar a cobrança da nuvem (ou use `DEPLOYMENT_MODE=self_hosted` para desligar a cobrança). Depois de editar o arquivo de ambiente, rode o mesmo comando do Compose de novo. Com o Yarn, `yarn local:logs` acompanha os logs e `yarn local:down` para o ambiente.
 
 ## Usar a API
 
-Crie uma chave de API no painel (**Chaves de API**; chaves que começam com `corvo_test_` usam o ambiente de teste), depois cadastre uma empresa e emita uma nota:
+Crie uma chave de API no painel (**Chaves de API**; chaves que começam com `emissa_test_` usam o ambiente de teste), depois cadastre uma empresa e emita uma nota:
 
 ```bash
 export BASE_URL=http://localhost:3000/v1
-export CORVO_API_KEY=corvo_test_sua_chave
+export EMISSA_API_KEY=emissa_test_sua_chave
 
 curl -X POST "$BASE_URL/companies" \
-  -H "X-API-Key: $CORVO_API_KEY" -H "Content-Type: application/json" \
+  -H "X-API-Key: $EMISSA_API_KEY" -H "Content-Type: application/json" \
   -d '{"legalName":"Empresa Exemplo Ltda","taxId":"11222333000181","taxRegime":"MEI","municipalityCode":"3550308","defaultServiceCode":"060101"}'
 
 curl -X POST "$BASE_URL/invoices" \
-  -H "X-API-Key: $CORVO_API_KEY" -H "Content-Type: application/json" \
+  -H "X-API-Key: $EMISSA_API_KEY" -H "Content-Type: application/json" \
   -H "Idempotency-Key: pedido_123" \
   -d '{"companyTaxId":"11222333000181","service":{"description":"Corte de cabelo"},"amount":50,"competenceDate":"2026-10-16"}'
 ```
@@ -140,7 +147,7 @@ A segunda chamada devolve `202` com a nota no estado `queued`. Com o padrão `NF
 
 ## SDKs e CLI
 
-Os SDKs oficiais envolvem a API, então você não precisa escrever as chamadas HTTP. Cada um lê `CORVO_API_KEY` e `CORVO_BASE_URL` do ambiente. Veja a [lista de SDKs](https://corvo.tech/pt/docs/sdks).
+Os SDKs oficiais envolvem a API, então você não precisa escrever as chamadas HTTP. Antes de usar um SDK, defina `CORVO_BASE_URL=https://emissa-api.kodenk.com.br` e configure `CORVO_API_KEY` com o valor de `EMISSA_API_KEY`. Veja a [lista de SDKs](https://emissa.kodenk.com.br/pt/docs/sdks).
 
 | Linguagem | Instalar | Apontar para a sua instância | Repositório |
 | --- | --- | --- | --- |
@@ -164,7 +171,7 @@ A ferramenta de linha de comando `corvo` vem junto com o SDK Node.js: `npm insta
 Os agentes se conectam a um único endereço e aprovam o acesso no navegador:
 
 ```bash
-claude mcp add --transport http corvo http://localhost:3000/mcp
+claude mcp add --transport http notapf http://localhost:3000/mcp
 ```
 
 A pessoa entra, escolhe o workspace e escolhe **teste** ou **produção** na tela de aprovação. A página **Agentes de IA** do painel lista os aplicativos conectados, o uso deles e permite revogar o acesso. Para que um agente de código escreva a integração no seu projeto, entregue a ele o `/llms-full.txt`. Veja [Agentes de IA (MCP)](http://localhost:4000/pt/docs/mcp) e [Construa com IA](http://localhost:4000/pt/docs/llms).
@@ -236,9 +243,9 @@ A API e o worker compartilham código de backend e rodam como processos separado
 | --- | --- |
 | Referência da API em `/pt/docs` e `/en/docs` (no ambiente local: [localhost:4000/pt/docs](http://localhost:4000/pt/docs)) | Endpoints, erros, webhooks, cobrança e agentes de IA. |
 | `/llms.txt` e `/llms-full.txt` (código: [web/lib/llms.ts](web/lib/llms.ts)) | A mesma documentação para ferramentas de IA. |
-| [SELF_HOSTING.md](SELF_HOSTING.md) | Rodar o Corvo na sua própria infraestrutura (Compose, Caddy ou Dokploy), em inglês. |
+| [SELF_HOSTING.md](SELF_HOSTING.md) | Rodar a NotaPF na sua própria infraestrutura (Compose, Caddy ou Dokploy), em inglês. |
 | [deploy/README.md](deploy/README.md) | Arquivos Docker e a calculadora de tributos. |
-| [docs/openapi](docs/openapi) | O contrato da API pública (`openapi.json`, também em `https://corvo.tech/openapi.json`), a tabela de rotas e o changelog para quem mantém os SDKs. |
+| [docs/openapi](docs/openapi) | O contrato da API pública (`openapi.json`, também em `https://emissa.kodenk.com.br/openapi.json`), a tabela de rotas e o changelog para quem mantém os SDKs. |
 | [docs/integrations](docs/integrations) | [Como criar um conector](docs/integrations/new-connector.md) (em inglês) e o [desenho](docs/integrations/architecture.md) das integrações de vendas e pagamentos. |
 | [docs/architecture.md](docs/architecture.md) | Como funciona por dentro: outbox, ledger de créditos, transações, status e filas, com diagramas. |
 | [docs/fiscal](docs/fiscal) | Regras fiscais, exemplos, limitações, observabilidade e runbooks, incluindo NF-e e NFC-e. |
@@ -246,8 +253,8 @@ A API e o worker compartilham código de backend e rodam como processos separado
 
 ## Aviso legal
 
-O Corvo emite documentos fiscais. Quem o executa é responsável pelos dados da empresa, pelo certificado A1 e pelo que é emitido. É software, não consultoria tributária: confira as [limitações fiscais](docs/fiscal/limitations.md) antes de emitir em produção. Se você trata dados pessoais, a LGPD se aplica a você como operador.
+A NotaPF emite documentos fiscais. Quem o executa é responsável pelos dados da empresa, pelo certificado A1 e pelo que é emitido. É software, não consultoria tributária: confira as [limitações fiscais](docs/fiscal/limitations.md) antes de emitir em produção. Se você trata dados pessoais, a LGPD se aplica a você como operador.
 
 ## Comunidade e licença
 
-O Corvo NFS-e é licenciado sob a [GNU Affero General Public License, versão 3](LICENSE) (`AGPL-3.0-only`). A participação segue o nosso [Código de Conduta](CODE_OF_CONDUCT.md); siga o [CONTRIBUTING.md](CONTRIBUTING.md) para contribuir. Para relatos privados de vulnerabilidade, veja o [SECURITY.md](SECURITY.md).
+A NotaPF NFS-e é licenciado sob a [GNU Affero General Public License, versão 3](LICENSE) (`AGPL-3.0-only`). A participação segue o nosso [Código de Conduta](CODE_OF_CONDUCT.md); siga o [CONTRIBUTING.md](CONTRIBUTING.md) para contribuir. Para relatos privados de vulnerabilidade, veja o [SECURITY.md](SECURITY.md).

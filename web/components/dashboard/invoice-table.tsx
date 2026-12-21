@@ -133,7 +133,7 @@ export function InvoiceTable({ invoices, emptyText, loading, maxRows, timeAgoT }
           href={copyInvoiceHref(inv.id)}
           aria-label={t("copyInvoice", { name: inv.customerName || t("anonymousCustomer") })}
           title={t("copyAction")}
-          className="-my-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text"
+          className="-my-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-hover hover:text-text"
         >
           <Copy size={16} aria-hidden />
         </Link>
@@ -149,7 +149,7 @@ export function InvoiceTable({ invoices, emptyText, loading, maxRows, timeAgoT }
           href={invoiceHref(inv)}
           aria-label={t("viewInvoice", { name: inv.customerName || t("anonymousCustomer") })}
           title={t("view")}
-          className="-my-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text"
+          className="-my-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-hover hover:text-text"
         >
           <Eye size={16} aria-hidden />
         </Link>

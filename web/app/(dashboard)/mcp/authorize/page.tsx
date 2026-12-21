@@ -1,4 +1,5 @@
 "use client";
+import { productionOnly } from "@/lib/fiscal-mode";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { NotaPFWordmark } from "@/components/ui/notapf-logo";
 
 const REQUIRED = ["client_id", "redirect_uri", "state", "code_challenge", "code_challenge_method"] as const;
 
@@ -50,7 +51,7 @@ const TOOL_GROUPS = {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-bg px-4 py-10 text-text">
-      <CorvoWordmark size={18} variant="green" />
+      <NotaPFWordmark width={144} />
       <Card className="w-full max-w-[460px] p-6">{children}</Card>
     </div>
   );
@@ -65,7 +66,7 @@ function AuthorizeContent() {
   const [context, setContext] = useState<McpConsentContext | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [environment, setEnvironment] = useState<"test" | "live">("test");
+  const [environment, setEnvironment] = useState<"test" | "live">(productionOnly ? "live" : "test");
   const [extras, setExtras] = useState<string[]>([]);
   const [busy, setBusy] = useState<"allow" | "deny" | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -239,7 +240,9 @@ function AuthorizeContent() {
           })}
         </fieldset>
 
-        <fieldset className="flex flex-col gap-2">
+        {productionOnly ? (
+          <p className="banner"><strong>{t("envLive")}</strong> · {t("envLiveHint")}</p>
+        ) : <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-[13px] font-medium">{t("environment")}</legend>
           {(["test", "live"] as const).map((value) => (
             <label key={value} className={cn("flex cursor-pointer items-start gap-3 rounded-[10px] border px-3 py-2.5 text-sm", environment === value ? "border-accent-border bg-accent-surface" : "border-border")}>
@@ -250,7 +253,7 @@ function AuthorizeContent() {
               </span>
             </label>
           ))}
-        </fieldset>
+        </fieldset>}
 
         <p className="text-[12.5px] text-text-3">{t("manage")}</p>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}

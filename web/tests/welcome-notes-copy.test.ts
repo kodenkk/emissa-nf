@@ -4,9 +4,14 @@ import en from "@/messages/en.json";
 import { buildLlmsTxt } from "@/lib/llms";
 
 describe("welcome grant copy: 5 free notes", () => {
-  it("says 5 on the login tag in both languages", () => {
-    expect(JSON.stringify(pt)).toContain('"freeCreditsTag":"5 NOTAS GRÁTIS"');
-    expect(JSON.stringify(en)).toContain('"freeCreditsTag":"5 INVOICES FREE"');
+  it("offers five free invoices to businesses without promising issuance on the shared login", () => {
+    expect(pt.FreeTrial.title).toContain("5 primeiras notas são grátis");
+    expect(en.FreeTrial.title).toContain("first 5 invoices are free");
+    for (const messages of [pt, en]) {
+      expect(messages.FreeTrial.subtitle).toContain("MEI");
+      expect(messages.FreeTrial.subtitle).toContain("Simples Nacional");
+      expect(messages.Login.freeCreditsTag).not.toMatch(/notas grátis|invoices free/i);
+    }
   });
 
   it("never says the first note alone is free", () => {

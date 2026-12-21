@@ -19,7 +19,7 @@ const present = (value: string | undefined): string | null =>
 
 const overrideField = (
   fiscal: ServiceFiscalInput | null,
-  field: keyof ServiceFiscalInput,
+  field: 'nbsCode' | 'classCode' | 'operationIndicator' | 'cst',
 ): string | null => (fiscal === null ? null : present(fiscal[field]));
 
 const hasOverride = (fiscal: ServiceFiscalInput | null): boolean =>

@@ -129,15 +129,15 @@ describe('NfeValidateService', () => {
     const { service } = setup({
       config: {
         NFE_RESP_TEC_CNPJ: '11222333000181',
-        NFE_RESP_TEC_CONTACT: 'Corvo',
-        NFE_RESP_TEC_EMAIL: 'suporte@corvo.tech',
+        NFE_RESP_TEC_CONTACT: 'NotaPF',
+        NFE_RESP_TEC_EMAIL: 'administrativo@ajesolucoestec.com.br',
         NFE_RESP_TEC_PHONE: '1133334444',
         APP_VERSION: '1.2.3',
       },
     });
     const result = await run(service, true);
-    expect(result.xml).toContain('<xContato>Corvo</xContato>');
-    expect(result.xml).toContain('<verProc>Corvo 1.2.3</verProc>');
+    expect(result.xml).toContain('<xContato>NotaPF</xContato>');
+    expect(result.xml).toContain('<verProc>NotaPF 1.2.3</verProc>');
   });
 
   it('turns a failed precondition into a configuration error, before numbering', async () => {

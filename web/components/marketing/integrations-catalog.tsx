@@ -49,7 +49,7 @@ export function IntegrationsCatalog({ filters, groups, groupLabel, connectHref }
               onClick={() => setActive(filter.id)}
               className={
                 on
-                  ? "min-h-11 rounded-full border border-ink bg-ink px-5 text-[15px] font-medium text-paper"
+                  ? "min-h-11 rounded-full border border-accent bg-accent px-5 text-[15px] font-medium text-white"
                   : "min-h-11 rounded-full border border-ink/30 px-5 text-[15px] font-medium text-ink transition-colors hover:border-ink/60"
               }
             >
@@ -69,7 +69,7 @@ export function IntegrationsCatalog({ filters, groups, groupLabel, connectHref }
             {group.cards.map((card) => (
               <article key={card.id} className="flex flex-col gap-4 rounded-[18px] border border-ink/15 bg-white/40 p-5">
                 <div className="flex items-center gap-3">
-                  <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-ink text-[15px] font-semibold text-paper">{card.initial}</span>
+                  <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-accent text-[15px] font-semibold text-white">{card.initial}</span>
                   <div className="min-w-0">
                     <h4 className="text-[17px] font-semibold leading-tight text-ink">{card.name}</h4>
                     <p className="text-[13px] text-ink-2">{card.pays}</p>
@@ -78,7 +78,7 @@ export function IntegrationsCatalog({ filters, groups, groupLabel, connectHref }
                 <ul className="flex flex-col gap-2 text-[14px] leading-snug text-ink">
                   {[card.emit, card.cancel, card.extra].map((line) => (
                     <li key={line} className="flex items-start gap-2">
-                      <Check aria-hidden size={14} strokeWidth={2.4} className="mt-[3px] shrink-0 text-[#0f6b4f]" />
+                      <Check aria-hidden size={14} strokeWidth={2.4} className="mt-[3px] shrink-0 text-accent" />
                       <span>{line}</span>
                     </li>
                   ))}
@@ -86,7 +86,7 @@ export function IntegrationsCatalog({ filters, groups, groupLabel, connectHref }
                 <p className="mt-auto w-fit rounded-full border border-ink/25 px-2.5 py-1 font-mono text-[11.5px] text-ink-2">{card.note}</p>
                 <Link
                   href={connectHref}
-                  className="inline-flex items-center justify-center rounded-[6px] bg-ink px-4 py-2.5 text-[14px] font-medium text-paper transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:scale-[1.02] hover:opacity-90 active:scale-[0.98]"
+                  className="inline-flex items-center justify-center rounded-[6px] bg-accent px-4 py-2.5 text-[14px] font-medium text-white transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:scale-[1.02] hover:opacity-90 active:scale-[0.98]"
                 >
                   {card.connect}
                 </Link>

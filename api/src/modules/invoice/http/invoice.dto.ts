@@ -222,6 +222,37 @@ export class CustomerDto {
  */
 export class ServiceFiscalDto {
   @ApiPropertyOptional({
+    description:
+      'PF no regime regular de IBS/CBS, sem retenções ou tratamento especial adicional.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  regularIndividual?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'ISS municipal em percentual para serviços de PF.',
+  })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  issRate?: number;
+
+  @ApiPropertyOptional({
+    description: 'CIB de um imóvel de titular único, sem pontuação.',
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Z0-9]{8}$/)
+  propertyCib?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Redutor social disponível para o imóvel residencial na competência, em reais.',
+  })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  socialDeduction?: number;
+
+  @ApiPropertyOptional({
     example: '010101001',
     description: 'NBS code (9 digits, [0-9]{9}).',
   })
@@ -537,7 +568,7 @@ export class CreateInvoiceDto {
   @ApiPropertyOptional({
     example: 40,
     description:
-      'Deduction from the ISS tax base declared by the issuer, in BRL (> 0 and < amount - discount, max 2 decimals). Sent in the DPS as vDedRed/vDR. The issuer is responsible for the declared value; Corvo does not check whether the deduction is allowed for the service or municipality.',
+      'Deduction from the ISS tax base declared by the issuer, in BRL (> 0 and < amount - discount, max 2 decimals). Sent in the DPS as vDedRed/vDR. The issuer is responsible for the declared value; NotaPF does not check whether the deduction is allowed for the service or municipality.',
   })
   @IsOptional()
   @IsNumber()

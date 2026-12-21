@@ -20,7 +20,7 @@ export interface PaymentIntent {
   cycle: 'monthly' | 'annual' | null;
   units: number | null;
   amountCents: number;
-  provider: 'woovi' | 'stripe';
+  provider: 'woovi' | 'stripe' | 'asaas';
   /** Woovi correlationID. */
   providerRef: string;
   idempotencyKey: string | null;
@@ -41,6 +41,10 @@ export interface PixCheckout {
   expiresAt: string | null;
   /** Provider's own id for the contract (Woovi globalID), used to cancel it. */
   providerId?: string | null;
+  asaasSubscription?: string;
+  asaasCustomer?: string;
+  asaasEnvironment?: 'sandbox' | 'production';
+  lastDueDate?: string;
   /** Our payment id, so the screen can ask whether this very payment was confirmed. */
   paymentId?: string;
 }

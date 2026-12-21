@@ -20,7 +20,7 @@ describe('company_update tool', () => {
     update.mockResolvedValue({
       toSnapshot: () => ({
         id: companyId,
-        legalName: 'Corvo',
+        legalName: 'NotaPF',
         tradeName: 'Novo',
         taxId: '11222333000181',
         municipalityCode: '3550308',
@@ -90,7 +90,7 @@ describe('company_update tool', () => {
     function setup() {
       const snapshot = () => ({
         id: companyId,
-        legalName: 'Corvo',
+        legalName: 'NotaPF',
         taxId: '11222333000181',
         certificateId: CERT,
         dpsSeries: '2',

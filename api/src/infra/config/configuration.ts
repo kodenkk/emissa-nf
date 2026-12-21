@@ -166,8 +166,18 @@ export default function configuration(): AppConfiguration {
     payments: {
       allowedProviders: env.PAYMENT_ALLOWED_PROVIDERS.split(',')
         .map((provider) => provider.trim())
-        .filter(Boolean) as Array<'stripe' | 'woovi'>,
+        .filter(Boolean) as Array<'stripe' | 'woovi' | 'asaas'>,
       defaultProvider: env.PAYMENT_DEFAULT_PROVIDER,
+    },
+    asaas: {
+      webhookOnly: env.ASAAS_WEBHOOK_ONLY === 'true',
+      enabled: env.PAYMENT_ALLOWED_PROVIDERS.split(',').some(
+        (p) => p.trim() === 'asaas',
+      ),
+      environment: env.ASAAS_ENVIRONMENT,
+      apiKey: env.ASAAS_API_KEY ?? '',
+      webhookToken: env.ASAAS_WEBHOOK_TOKEN ?? '',
+      webOrigin: env.ASAAS_WEB_ORIGIN ?? '',
     },
     woovi: {
       enabled: env.PAYMENT_ALLOWED_PROVIDERS.split(',')

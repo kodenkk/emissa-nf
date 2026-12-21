@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { certificates, companies, invoices } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { readFlag, writeFlag } from "@/lib/onboarding-flags";
+import { businessIssuer } from "@/lib/issuer-kind";
+import { productionOnly } from "@/lib/fiscal-mode";
 
 interface Facts { scope: string; companyId: string | null; hasCertificate: boolean; hasDps: boolean; established: boolean }
 export type StepKey = "company" | "certificate" | "dps" | "invoice";
@@ -34,10 +36,14 @@ export function useGettingStarted(): GettingStarted | null {
     const abort = new AbortController();
     (async () => {
       const page = await companies.list({ limit: 100 }, abort.signal);
-      const items = [...page.items].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      const items = page.items.filter(businessIssuer).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      if (page.items.length > 0 && !items.length) {
+        if (!abort.signal.aborted) setFacts(null);
+        return;
+      }
       const [certificateFlags, authorizedTest, authorizedLive, anyInvoice] = await Promise.all([
         Promise.all(items.slice(0, 5).map((company) => certificates.list(company.id, { limit: 20 }, abort.signal).then((p) => p.items.some((c) => c.status === "active")))),
-        invoices.list({ status: "authorized", limit: 1 }, abort.signal, "test").then((p) => p.items.length > 0),
+        productionOnly ? false : invoices.list({ status: "authorized", limit: 1 }, abort.signal, "test").then((p) => p.items.length > 0),
         invoices.list({ status: "authorized", limit: 1 }, abort.signal, "live").then((p) => p.items.length > 0),
         invoices.list({ limit: 1 }, abort.signal).then((p) => p.items.length > 0),
       ]);

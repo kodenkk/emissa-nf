@@ -126,7 +126,7 @@ function Steps({ state }: { state: State }) {
             )}
           >
             {step.complete && (
-              <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 text-[#06110d]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.4 2.3 4.6-5" /></svg>
+              <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 text-bg" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.4 2.3 4.6-5" /></svg>
             )}
             {step.active && (
               <>

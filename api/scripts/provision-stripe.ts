@@ -26,7 +26,7 @@ async function provision() {
       }
     }
     product ??= await stripe.products.create(
-      { name: `Corvo ${quote.name}`, metadata: { corvo_product: productKey } },
+      { name: `NotaPF ${quote.name}`, metadata: { corvo_product: productKey } },
       { idempotencyKey: productKey },
     );
     const lookup = `corvo_${quote.slug}_monthly`;
@@ -80,7 +80,7 @@ async function provision() {
   const portalParams: Stripe.BillingPortal.ConfigurationCreateParams = {
     metadata: { corvo_configuration: portalKey },
     default_return_url: returnUrl,
-    business_profile: { headline: 'Gerenciar cobrança Corvo' },
+    business_profile: { headline: 'Gerenciar cobrança NotaPF' },
     features: {
       invoice_history: { enabled: true },
       payment_method_update: { enabled: true },

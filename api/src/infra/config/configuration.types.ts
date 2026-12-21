@@ -181,8 +181,8 @@ export type LifecycleEmailsConfig = {
 };
 
 export type PaymentsConfig = {
-  allowedProviders: Array<'stripe' | 'woovi'>;
-  defaultProvider: 'stripe' | 'woovi';
+  allowedProviders: Array<'stripe' | 'woovi' | 'asaas'>;
+  defaultProvider: 'stripe' | 'woovi' | 'asaas';
 };
 
 export type TurnstileConfig = {
@@ -264,6 +264,14 @@ export type AppConfiguration = {
   sentry: SentryConfig;
   stripe: StripeConfig;
   woovi: WooviConfig;
+  asaas: {
+    webhookOnly: boolean;
+    enabled: boolean;
+    environment: 'sandbox' | 'production';
+    apiKey: string;
+    webhookToken: string;
+    webOrigin: string;
+  };
   lifecycleEmails: LifecycleEmailsConfig;
   payments: PaymentsConfig;
   turnstile: TurnstileConfig;

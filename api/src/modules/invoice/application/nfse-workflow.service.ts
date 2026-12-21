@@ -1,3 +1,4 @@
+import { assertIssuanceAvailable } from '@/modules/company/domain/issuer-kind';
 import { QUEUE_RETENTION } from '@/infra/redis/queue-retention';
 import { nationalAddressOf } from '../domain/customer-national-address';
 import { queueFor } from '@/infra/redis/queue-routing';
@@ -1364,6 +1365,7 @@ export class NfseWorkflowService {
     const taxId = customer?.taxId
       ? customer.taxId.replace(/[./\s-]/g, '').toUpperCase()
       : null;
+    assertIssuanceAvailable(company, 'nfse', invoice.environment);
     const municipality = company.municipalityCode;
     if (!municipality || !/^\d{7}$/.test(municipality)) {
       throw new Error('Company municipalityCode is missing or invalid');
@@ -1379,14 +1381,19 @@ export class NfseWorkflowService {
     );
     // The fiscal regime is read from the company's effective fiscal profile on
     // the invoice competence date (the Company aggregate no longer stores it).
-    const profile = await this.profiles.findEffective(
-      company.id,
-      invoice.tenantId,
-      // The competence date is a calendar date stored at UTC midnight; converting
-      // it to the establishment timezone would shift it to the previous day.
-      new Date(snapshot.competenceDate).toISOString().slice(0, 10),
-    );
-    if (!profile) {
+    const individual =
+      company.issuerKind === 'pfae_services' ||
+      company.issuerKind === 'pfae_rental';
+    const profile = individual
+      ? null
+      : await this.profiles.findEffective(
+          company.id,
+          invoice.tenantId,
+          // The competence date is a calendar date stored at UTC midnight; converting
+          // it to the establishment timezone would shift it to the previous day.
+          new Date(snapshot.competenceDate).toISOString().slice(0, 10),
+        );
+    if (!profile && !individual) {
       throw new Error(
         'Company fiscal profile not found for the invoice competence date',
       );
@@ -1408,13 +1415,13 @@ export class NfseWorkflowService {
         codMunicipio: municipality,
         regime: {
           opSimpNac:
-            profile.taxRegime === 'MEI'
+            profile?.taxRegime === 'MEI'
               ? 2
-              : profile.taxRegime === 'SIMPLES_NACIONAL'
+              : profile?.taxRegime === 'SIMPLES_NACIONAL'
                 ? 3
                 : 1,
           regApTribSN: 1,
-          regEspTrib: Number(profile.specialTaxRegime ?? 0),
+          regEspTrib: Number(profile?.specialTaxRegime ?? 0),
         },
       },
       serie: snapshot.dpsSeries!,
@@ -1438,6 +1445,19 @@ export class NfseWorkflowService {
       invoice.tenantId,
     );
     // Flag off / engine did not run: byte-identical legacy payload, no DPS build.
+    if (
+      individual &&
+      fiscalSnapshot?.result.applicability.strategy !== company.issuerKind
+    )
+      throw new DpsBuildRejectionError(
+        fiscalError({
+          code: 'FISCAL_VALIDATION_FAILED',
+          message: 'Cálculo da pessoa física ausente ou incompatível.',
+          category: 'VALIDATION',
+          step: 'NfseWorkflow',
+          details: {},
+        }),
+      );
     if (fiscalSnapshot === null) {
       // The legacy payload cannot carry a deduction: issuing it would silently
       // tax the full amount, so a declared deduction is rejected instead.
@@ -1563,12 +1583,12 @@ export class NfseWorkflowService {
           cnpj: company.taxId,
           municipalReg: company.municipalRegForDps ?? null,
           municipalityCode: company.municipalityCode,
-          specialTaxRegime: profile.specialTaxRegime ?? null,
+          specialTaxRegime: profile?.specialTaxRegime ?? null,
           simplesIssRate:
-            profile.taxRegime === 'SIMPLES_NACIONAL'
+            profile?.taxRegime === 'SIMPLES_NACIONAL'
               ? (company.simplesIssRate ?? null)
-              : (profile.simplesIssRate ?? null),
-          ...this.simplesTotTribFor(profile, company),
+              : (profile?.simplesIssRate ?? null),
+          ...(profile ? this.simplesTotTribFor(profile, company) : {}),
         },
       },
       this.config.getOrThrow<RtcConfig>('rtc').dpsLayout,

@@ -10,11 +10,11 @@ export interface PaymentRecord {
   cycle: 'monthly' | 'annual' | null;
   units: number | null;
   amount_cents: number;
-  provider: 'woovi' | 'stripe';
+  provider: 'woovi' | 'stripe' | 'asaas';
   paid_at: string | null;
 }
 
-/** What the customer has actually paid Corvo, through any provider. Unpaid attempts are not history. */
+/** What the customer has actually paid NotaPF, through any provider. Unpaid attempts are not history. */
 @Injectable()
 export class PaymentHistoryService {
   constructor(private readonly intents: PaymentIntentStore) {}

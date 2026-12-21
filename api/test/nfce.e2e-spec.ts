@@ -76,14 +76,14 @@ describe('NFC-e emission routes (e2e)', () => {
     db = ctx.dataSource;
     tenantId = ctx.tenantId;
     const hex = randomBytes(20).toString('hex');
-    key = `corvo_test_${hex}`;
+    key = `emissa_test_${hex}`;
     await db.query(
       `INSERT INTO "${schema}".api_keys (id, tenant_id, name, environment, key_prefix, key_hash, scope, created_at)
        VALUES ($1, $2, 'e2e-nfce-emit', 'test', $3, $4, 'full_access', NOW())`,
       [
         randomUUID(),
         tenantId,
-        `corvo_test_${hex.substring(0, 12)}`,
+        `emissa_test_${hex.substring(0, 12)}`,
         await argon2.hash(key),
       ],
     );

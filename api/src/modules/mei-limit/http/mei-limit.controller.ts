@@ -50,7 +50,7 @@ export class SetMeiManualRevenueDto {
 
   @ApiProperty({
     example: 12500.5,
-    description: 'Reais billed outside Corvo in the year (0 clears it).',
+    description: 'Reais billed outside NotaPF in the year (0 clears it).',
   })
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
@@ -88,7 +88,7 @@ export class MeiLimitController {
   @Put('manual-revenue')
   @ApiKeyEndpoint()
   @RequirePermission('nfse.companies.manage')
-  @ApiOperation({ summary: 'Set the revenue billed outside Corvo in a year' })
+  @ApiOperation({ summary: 'Set the revenue billed outside NotaPF in a year' })
   async setManualRevenue(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: SetMeiManualRevenueDto,

@@ -12,8 +12,8 @@ const walk = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
   return statSync(path).isDirectory() ? walk(path) : path.endsWith(".ts") && !path.endsWith(".spec.ts") ? [path] : [];
 });
 
-/** Codes that never reach a user as an error: config validation, a notice, and the ERROR_HTTP_<status> prefix. */
-const NOT_USER_FACING = new Set(["custom", "declared_deduction_applied", "http_"]);
+/** Configuration, calculation notices, the HTTP prefix and the rural settlement label are not errors. */
+const NOT_USER_FACING = new Set(["custom", "declared_deduction_applied", "http_", "pf_declared", "dctfweb"]);
 
 const publicCodes = (): Map<string, string> => {
   const found = new Map<string, string>();

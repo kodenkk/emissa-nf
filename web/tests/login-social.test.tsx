@@ -20,7 +20,6 @@ vi.mock("next/navigation", () => ({
 const assign = vi.fn();
 const renderLogin = () => render(<NextIntlClientProvider locale="en" messages={messages}><LoginPage /></NextIntlClientProvider>);
 const google = () => screen.getByRole("button", { name: /Google/ }) as HTMLButtonElement;
-const github = () => screen.getByRole("button", { name: /GitHub/ }) as HTMLButtonElement;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -30,37 +29,42 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("login: social buttons", () => {
-  it("stay disabled when the server has no provider configured", async () => {
+  it.each(["login", "signup"])("hide social buttons and the divider in %s when no provider is configured", async (mode) => {
+    mocks.query = "mode=" + mode;
     mocks.providers.mockResolvedValue({ google: false, github: false });
     renderLogin();
     await waitFor(() => expect(mocks.providers).toHaveBeenCalled());
-    expect(google().disabled).toBe(true);
-    expect(github().disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: /Google|GitHub/ })).toBeNull();
+    expect(screen.queryByText("OR")).toBeNull();
+    expect(screen.getByPlaceholderText(/email/i)).toBeTruthy();
   });
 
-  it("enable only the configured provider and start the flow on click", async () => {
-    mocks.providers.mockResolvedValue({ google: true, github: false });
+  it.each(["login", "signup"])("show only Google in %s even if both providers are configured", async (mode) => {
+    mocks.query = "mode=" + mode;
+    mocks.providers.mockResolvedValue({ google: true, github: true });
     renderLogin();
     await waitFor(() => expect(google().disabled).toBe(false));
-    expect(github().disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: /GitHub/ })).toBeNull();
+    expect(screen.getByText(/Use your Google account or get a code by email/)).toBeTruthy();
+    expect(screen.getByText("OR")).toBeTruthy();
     fireEvent.click(google());
     expect(assign).toHaveBeenCalledWith("/api/proxy/v1/auth/oauth/google/authorize");
   });
 
   it("carry the page to resume on, such as the AI agent consent screen", async () => {
     mocks.query = "mode=login&next=%2Fmcp%2Fauthorize%3Fclient_id%3Dx";
-    mocks.providers.mockResolvedValue({ google: false, github: true });
+    mocks.providers.mockResolvedValue({ google: true, github: false });
     renderLogin();
-    await waitFor(() => expect(github().disabled).toBe(false));
-    fireEvent.click(github());
-    expect(assign).toHaveBeenCalledWith(`/api/proxy/v1/auth/oauth/github/authorize?next=${encodeURIComponent("/mcp/authorize?client_id=x")}`);
+    fireEvent.click(await screen.findByRole("button", { name: /Google/ }));
+    expect(assign).toHaveBeenCalledWith(`/api/proxy/v1/auth/oauth/google/authorize?next=${encodeURIComponent("/mcp/authorize?client_id=x")}`);
   });
 
   it("keep working with the email code when the providers request fails", async () => {
     mocks.providers.mockRejectedValue(new Error("down"));
     renderLogin();
     await waitFor(() => expect(mocks.providers).toHaveBeenCalled());
-    expect(google().disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: /Google|GitHub/ })).toBeNull();
+    expect(screen.queryByText("OR")).toBeNull();
     expect(screen.getByPlaceholderText(/email/i)).toBeTruthy();
   });
 

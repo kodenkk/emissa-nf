@@ -81,7 +81,7 @@ export function Modal({ open, onClose, title, children, wide }: ModalProps) {
   return createPortal(
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === overlayRef.current) onClose();
       }}
@@ -104,7 +104,7 @@ export function Modal({ open, onClose, title, children, wide }: ModalProps) {
             type="button"
             onClick={onClose}
             aria-label={tc("close")}
-            className="-mr-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text"
+            className="-mr-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-hover hover:text-text"
           >
             <X size={16} aria-hidden />
           </button>

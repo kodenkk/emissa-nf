@@ -1,40 +1,53 @@
 @import "tailwindcss";
 
+/* Fontsource Variable 5.3.1, Latin subset. Licenses live alongside the fonts. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* Shared Gov.br blue-warm-vivid palette for public pages and the dashboard. */
 :root {
-  --bg: #0a0a0a;
-  --surface: #0d0d0d;
-  --surface-alt: #0c0c0c;
-  --border: #1f1f1f;
-  --border-soft: #1a1a1a;
-  --border-strong: #2b2b2b;
-  --text: #ededec;
-  --text-2: #a1a1a1;
-  --text-3: #8f8f8f;
-  --text-4: #7d7d7d;
-  --text-5: #6b6b6b;
-  --accent: oklch(0.82 0.14 165);
-  --accent-surface: #0e1512;
-  --accent-border: #2f3d38;
-  --warn: #c9b96e;
-  --danger: #c98a6e;
-  --info: #9ec9ff;
-  --hover: #141414;
-  --active: #1a1a1a;
-  --track: #1f1f1f;
-  --ok: #4ade80;
-  --danger-surface: #1c1210;
-  --danger-border: #3a2218;
-  --paper: #e9e7df;
-  --paper-edge: #d3d0c5;
-  --ink: #0d0d0c;
-  --ink-2: #4a4944;
+  color-scheme: light;
+  --bg: #fff;
+  --surface: #fff;
+  --surface-alt: #f5f7fa;
+  --border: #d6dce5;
+  --border-soft: #e7ebf0;
+  --border-strong: #737d8c;
+  --text: #071d41;
+  --text-2: #333;
+  --text-3: #455468;
+  --text-4: #526073;
+  --text-5: #586578;
+  --accent: #1351b4;
+  --accent-surface: #edf5ff;
+  --accent-border: #adcdff;
+  --hover: #edf5ff;
+  --active: #d4e5ff;
+  --track: #e1e7f1;
+  --info: #0c326f;
+  --warn: #7a4d00;
+  --ok: #116b1c;
+  --danger: #b50909;
+  --danger-surface: #fff3f2;
+  --danger-border: #f6b1b1;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-paper-edge: var(--paper-edge);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
+  --color-paper: var(--accent-surface);
+  --color-paper-edge: var(--accent-border);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-3);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-alt: var(--surface-alt);
@@ -70,15 +83,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  border-color: var(--border);
-}
-
 ::selection {
-  background: oklch(0.82 0.14 165 / 0.3);
+  color: var(--text);
+  background: var(--active);
 }
 
 @layer base {
+  * {
+    border-color: var(--border);
+  }
+
   a {
     color: inherit;
     text-decoration: none;
@@ -138,12 +152,12 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2b2b2b;
+  background: var(--border-strong);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a3a3a;
+  background: var(--text-3);
 }
 
 /* Toast animation */
@@ -163,45 +177,45 @@ html {
 }
 
 /* Pricing volume slider */
-.corvo-range {
+.notapf-range {
   -webkit-appearance: none;
   appearance: none;
   height: 22px;
   background: transparent;
   cursor: pointer;
 }
-.corvo-range:focus-visible { outline: none; }
-.corvo-range::-webkit-slider-runnable-track {
+.notapf-range:focus-visible { outline: none; }
+.notapf-range::-webkit-slider-runnable-track {
   height: 3px;
   border-radius: 999px;
   background: transparent;
 }
-.corvo-range::-moz-range-track {
+.notapf-range::-moz-range-track {
   height: 3px;
   border-radius: 999px;
   background: transparent;
 }
-.corvo-range::-webkit-slider-thumb {
+.notapf-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 22px;
   height: 22px;
   margin-top: -9.5px;
   border-radius: 50%;
-  background: #f5f5f5;
+  background: var(--accent);
   border: 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 0 6px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 6px rgb(7 29 65 / 20%), 0 0 0 5px rgb(19 81 180 / 10%);
   transition: box-shadow 0.15s, transform 0.15s;
 }
-.corvo-range::-moz-range-thumb {
+.notapf-range::-moz-range-thumb {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #f5f5f5;
+  background: var(--accent);
   border: 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 0 6px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 6px rgb(7 29 65 / 20%), 0 0 0 5px rgb(19 81 180 / 10%);
 }
-.corvo-range:active::-webkit-slider-thumb { transform: scale(1.08); box-shadow: 0 2px 10px rgba(0,0,0,.5), 0 0 0 9px rgba(255,255,255,.08); }
-.corvo-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent); }
+.notapf-range:active::-webkit-slider-thumb { transform: scale(1.08); box-shadow: 0 0 0 8px rgb(19 81 180 / 15%); }
+.notapf-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent); }
 
 /* ------------------------------------------------------------------ */
 /*  Accessibility                                                      */
@@ -244,17 +258,15 @@ html {
   .btn-sm {
     @apply min-h-8 rounded-[7px] px-3 text-[12.5px];
   }
-  .btn-primary {
-    @apply bg-text text-bg hover:bg-white;
-  }
+  .btn-primary,
   .btn-accent {
-    @apply bg-accent text-bg hover:brightness-110;
+    @apply bg-accent text-white hover:bg-info;
   }
   .btn-secondary {
-    @apply border border-border-strong text-text hover:bg-white/5;
+    @apply border border-accent text-accent hover:bg-hover;
   }
   .btn-ghost {
-    @apply text-text-2 hover:bg-white/5 hover:text-text;
+    @apply text-text-2 hover:bg-hover hover:text-text;
   }
   .btn-danger {
     @apply border border-danger-border text-danger hover:bg-danger/10;
@@ -265,11 +277,11 @@ html {
     min-height: 42px;
   }
   .field:hover {
-    border-color: #3a3a3a;
+    border-color: var(--text-3);
   }
   .field:focus-visible {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px oklch(0.82 0.14 165 / 0.18);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
     outline: none;
   }
   .field[aria-invalid="true"] {
@@ -287,10 +299,8 @@ html {
   input[type="checkbox"],
   input[type="radio"] {
     accent-color: var(--accent);
-    color-scheme: dark;
   }
   select.field {
-    color-scheme: dark;
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
@@ -308,8 +318,8 @@ html {
     opacity: 0.55;
   }
   select.field option {
-    background-color: #151515;
-    color: #ededed;
+    background-color: var(--surface);
+    color: var(--text);
   }
   .field-label {
     @apply text-[13px] font-medium text-text-2;
@@ -329,12 +339,14 @@ html {
     @apply border-danger-border bg-danger-surface text-danger;
   }
   .banner-warn {
-    border-color: color-mix(in oklch, var(--warn) 35%, transparent);
-    background: color-mix(in oklch, var(--warn) 8%, var(--surface));
+    border-color: #ffcd07;
+    background: #fff5c2;
     color: var(--text-2);
   }
   .banner-ok {
-    @apply border-accent-border bg-accent-surface text-text-2;
+    background: #e3f5e1;
+    border-color: #80c67c;
+    color: var(--text-2);
   }
   .banner-info {
     border-color: color-mix(in oklch, var(--info) 35%, transparent);
@@ -364,8 +376,9 @@ html {
   }
 
   .row-hover {
-    @apply transition-colors hover:bg-white/[0.025];
+    @apply transition-colors hover:bg-hover;
   }
+
 }
 
 /* Dashboard page entrance */
@@ -378,7 +391,7 @@ html {
 .dash-in-2 { animation-delay: 0.1s; }
 .dash-in-3 { animation-delay: 0.15s; }
 
-/* Landing: payment platforms feeding Corvo */
+/* Landing: payment platforms feeding NotaPF */
 @keyframes flow-dash { to { stroke-dashoffset: -22; } }
 @keyframes flow-line-move { to { background-position: 22px 0; } }
 .flow-path { animation: flow-dash 1.2s linear infinite; opacity: 0.7; }
@@ -400,7 +413,7 @@ html {
 }
 .skeleton {
   border-radius: 6px;
-  background: linear-gradient(90deg, #121212 25%, #1b1b1b 50%, #121212 75%);
+  background: linear-gradient(90deg, var(--surface-alt) 25%, var(--track) 50%, var(--surface-alt) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -436,10 +449,8 @@ html {
 .premium-card {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(120% 80% at 0% 0%, color-mix(in oklch, var(--accent) 7%, transparent), transparent 55%),
-    linear-gradient(180deg, color-mix(in oklch, var(--surface) 92%, white), var(--surface));
-  box-shadow: inset 0 1px 0 color-mix(in oklch, white 6%, transparent), 0 24px 48px -32px rgb(0 0 0 / 0.8);
+  background: var(--surface);
+  box-shadow: 0 3px 12px rgb(7 29 65 / 8%);
 }
 .kpi-tile { position: relative; transition: background-color 0.2s; }
 .kpi-tile::before {

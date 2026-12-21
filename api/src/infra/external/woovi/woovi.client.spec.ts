@@ -97,8 +97,8 @@ describe('WooviClient', () => {
     correlationID: 's1',
     customerCorrelationID: 'tenant-1',
     valueCents: 5990,
-    planName: 'Corvo Solo',
-    comment: 'Corvo Solo (mensal)',
+    planName: 'NotaPF Solo',
+    comment: 'NotaPF Solo (mensal)',
     customer: payer,
   };
 
@@ -138,10 +138,10 @@ describe('WooviClient', () => {
     expect(calls[1][0]).toBe('https://api.woovi.test/api/v1/subscriptions');
     const body = JSON.parse(calls[1][1].body as string);
     expect(body).toEqual({
-      name: 'Corvo Solo',
+      name: 'NotaPF Solo',
       correlationID: 's1',
       value: 5990,
-      comment: 'Corvo Solo (mensal)',
+      comment: 'NotaPF Solo (mensal)',
       frequency: 'MONTHLY',
       type: 'PIX_RECURRING',
       pixRecurringOptions: {

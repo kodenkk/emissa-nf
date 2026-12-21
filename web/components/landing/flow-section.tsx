@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
+import { useReducedMotion } from "./use-reduced-motion";
 import { useTranslations } from "next-intl";
 import { Facet } from "@/components/ui/facet";
 

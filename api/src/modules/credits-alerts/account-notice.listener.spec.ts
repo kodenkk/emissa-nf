@@ -30,7 +30,7 @@ function build(
       ? jest.fn().mockRejectedValue(new Error('queue down'))
       : jest.fn().mockResolvedValue(undefined),
   };
-  const config = { get: jest.fn().mockReturnValue('https://corvo.tech/app') };
+  const config = { get: jest.fn().mockReturnValue('https://emissa.kodenk.com.br/app') };
   const locks = {
     acquire: jest.fn().mockImplementation(async (key: string) => {
       if (opts.first === false) return null;
@@ -275,7 +275,7 @@ describe('AccountNoticeListener', () => {
     expect(message.text).toContain('Inscrição Municipal');
     expect(message.text).not.toContain('IM do prestador');
     expect(message.html).toContain('Corrigir e emitir de novo');
-    expect(message.html).toContain('https://corvo.tech/app/invoices/i1');
+    expect(message.html).toContain('https://emissa.kodenk.com.br/app/invoices/i1');
   });
 
   it('does not repeat the hint when the stored reason already carries it', async () => {
@@ -483,7 +483,7 @@ describe('AccountNoticeListener', () => {
       { subject: string; html: string; text: string },
     ];
     expect(to).toBe('owner@x.com');
-    expect(message.html).toContain('https://corvo.tech/app/webhooks');
+    expect(message.html).toContain('https://emissa.kodenk.com.br/app/webhooks');
     expect(message.html).toContain('nfse.invoice.authorized');
     expect(message.text).not.toMatch(/secret|signature|payload/i);
   });
@@ -521,7 +521,7 @@ describe('AccountNoticeListener', () => {
     expect(to).toBe('new@x.com');
     expect(message.subject).toContain('Convite');
     expect(message.html).toContain(
-      'https://corvo.tech/accept-invite#token=tok_123',
+      'https://emissa.kodenk.com.br/accept-invite#token=tok_123',
     );
     expect(message.html).not.toContain('accept-invite?token');
     // The invitee is greeted by the name the admin typed, and it cannot inject markup.
@@ -613,7 +613,7 @@ describe('AccountNoticeListener', () => {
           ownerEmailsFor: jest.fn().mockResolvedValue(['owner@x.com']),
         } as never,
         made.email as never,
-        { get: jest.fn().mockReturnValue('https://corvo.tech/app') } as never,
+        { get: jest.fn().mockReturnValue('https://emissa.kodenk.com.br/app') } as never,
         locks as never,
       );
       return { listener, email: made.email };

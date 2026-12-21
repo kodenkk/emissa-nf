@@ -29,7 +29,11 @@ export function nfeReadinessMissing(
   if (blank(settings?.stateRegistration)) missing.push('state_registration');
   // With no settings yet the IE is already listed; the CRT follows the tax regime, so it only
   // counts as missing when the settings exist and the regime has no CRT (anything but Simples/MEI).
-  if (settings && (settings.crt === null || settings.crt === undefined))
+  if (
+    company.issuerKind !== 'prpf' &&
+    settings &&
+    (settings.crt === null || settings.crt === undefined)
+  )
     missing.push('crt');
   return missing;
 }

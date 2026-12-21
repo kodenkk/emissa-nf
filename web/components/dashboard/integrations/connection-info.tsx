@@ -56,7 +56,7 @@ export function ConnectionInfo({ connection, provider, companyName }: Connection
       <div className="flex flex-col gap-1.5">
         <span className="field-label">{t("detail.webhookUrl")}</span>
         <div className="flex items-center gap-2">
-          <code className="min-w-0 flex-1 break-all rounded-[10px] border border-border bg-black/20 px-3 py-2 font-mono text-[12.5px] text-text-2">{connection.webhookUrl}</code>
+          <code className="min-w-0 flex-1 break-all rounded-[10px] border border-border bg-surface-alt px-3 py-2 font-mono text-[12.5px] text-text-2">{connection.webhookUrl}</code>
           <Button
             variant="secondary"
             size="sm"

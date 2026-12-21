@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Bot,
+  Bot, CalendarDays, Wallet, FileSpreadsheet, Sprout, House, BriefcaseBusiness,
   Building2,
   CreditCard,
   FileText,
@@ -21,13 +21,14 @@ import {
   Contact,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useProfiles } from "@/components/individual/profile-context";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { canOpenPath } from "@/lib/route-permissions";
 import { billing } from "@/lib/api";
 import type { BillingPlan } from "@/lib/types";
 import { useBillingEnabled } from "@/lib/deployment-config-context";
-import { CorvoLogo } from "@/components/ui/corvo-logo";
+import { NotaPFWordmark } from "@/components/ui/notapf-logo";
 import { NotesBalance } from "@/components/dashboard/notes-balance";
 import { SidebarHelp } from "@/components/support/support-contacts";
 
@@ -74,7 +75,24 @@ interface SidebarProps {
 
 export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarProps) {
   const t = useTranslations();
-  const { can, tenantId, isPlatformAdmin } = useAuth();
+  const current=useProfiles()?.current;
+  const { can, tenantId, isPlatformAdmin, session } = useAuth();
+  const rural=current?.issuerKind==="prpf";
+  const rent=current?.issuerKind==="pfae_rental";
+  const integra: NavItem[] = session?.context.role === "admin" && can("nfse.companies.manage") ? [{key:"Book.integra",href:"/app/pessoa/integra-contador",icon:ShieldCheck}] : [];
+  const personal: NavItem[]=[
+    {key:"Book.home",href:"/app",icon:LayoutDashboard},
+    {key:"Book."+current?.issuerKind,href:"/app/pessoa/atividade",icon:rural?Sprout:rent?House:BriefcaseBusiness},
+    {key:rent?"Book.tenants":rural?"Book.buyers":"Book.clients",href:"/app/pessoa/contatos",icon:Contact},
+    {key:"Book.center",href:"/app/pessoa/notas",icon:Inbox},
+    {key:"Book.finance",href:"/app/pessoa/financeiro",icon:Wallet},
+    {key:"Book.agenda",href:"/app/pessoa/agenda",icon:CalendarDays},
+    {key:"Book.report",href:"/app/pessoa/irpf",icon:FileSpreadsheet},
+    ...integra,
+    rural?navMain[4]:navMain[2],
+    {key:"Book.profiles",href:"/app/companies",icon:Users},
+  ];
+
   const [plan, setPlan] = useState<BillingPlan | null>(null);
   // `can` changes identity on every session refresh (e.g. each window focus);
   // depend on the boolean so the plan is not refetched each time.
@@ -108,11 +126,11 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
           aria-current={active ? "page" : undefined}
           className={cn(
             "group relative flex min-h-10 items-center gap-3 rounded-[8px] px-3 text-[14.5px] transition-colors",
-            active ? "bg-active text-text" : "text-text-3 hover:bg-hover hover:text-text"
+            active ? "bg-active font-semibold text-info" : "text-accent hover:bg-hover hover:text-info"
           )}
         >
           {active && <span aria-hidden className="absolute -left-[14px] top-2 bottom-2 w-[2px] rounded-full bg-accent" />}
-          <Icon size={16} aria-hidden className={cn("flex-none transition-colors", active ? "text-accent" : "text-text-4 group-hover:text-text-2")} />
+          <Icon size={16} aria-hidden className="flex-none" />
           <NavLabel text={t(key)} />
         </Link>
       </li>
@@ -131,26 +149,29 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
     >
       <div className="flex items-center justify-between px-2">
         <Link href="/app" onClick={onClose} className="flex items-center gap-2.5 rounded-md py-1">
-          <CorvoLogo size={16} variant="green" />
-          <span className="text-[16px] font-semibold tracking-tight">{t("Common.brand")}</span>
+          <NotaPFWordmark />
         </Link>
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
           aria-label={t("Common.closeMenu")}
-          className="-mr-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text lg:hidden"
+          className="-mr-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-hover hover:text-text lg:hidden"
         >
           <X size={18} aria-hidden />
         </button>
       </div>
 
       <nav aria-label={t("Common.mainNavigation")} className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
-        <ul className="flex flex-col gap-0.5">{navMain.map(renderItem)}</ul>
+        <ul className="flex flex-col gap-0.5">{(current ? personal : [...navMain, ...integra]).map(renderItem)}</ul>
         <div className="flex flex-col gap-1">
           <p className="eyebrow px-3 py-1 text-text-5">{t("Sidebar.account")}</p>
-          <ul className="flex flex-col gap-0.5">{navAccount.map(renderItem)}</ul>
+          <ul className="flex flex-col gap-0.5">{(current?navAccount.filter(item=>item.href==="/app/billing" || item.href==="/app/settings"):navAccount).map(renderItem)}</ul>
         </div>
+        {current && <details open={navAccount.slice(0,4).some(item=>isActive(item.href))||["/app/customers","/app/members","/app/received",rural?"/app/invoices":"/app/nfe"].some(isActive)}>
+          <summary className="cursor-pointer px-3 py-2 text-sm text-text-3">{t("Book.more")}</summary>
+          <ul>{[navMain[3],rural?navMain[2]:navMain[4],navMain[5],...navAccount.filter(item=>item.href!=="/app/billing"&&item.href!=="/app/settings")].map(renderItem)}</ul>
+        </details>}
         <SidebarHelp onNavigate={onClose} />
         {isPlatformAdmin && <ul className="flex flex-col gap-0.5">{renderItem(navAdmin)}</ul>}
       </nav>

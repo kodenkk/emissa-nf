@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 interface NfeSettingsFormProps {
+  rural?: boolean;
   companyId: string;
   /** State (UF) of the company, to show an IE example. */
   state?: string;
@@ -25,7 +26,7 @@ interface NfeSettingsFormProps {
 }
 
 /** The NF-e data of a company: state registration (IE), tax regime (CRT), series and the Simples defaults. */
-export function NfeSettingsForm({ companyId, state: uf = "", canManage, nfce = false, onSettings }: NfeSettingsFormProps) {
+export function NfeSettingsForm({ rural = false, companyId, state: uf = "", canManage, nfce = false, onSettings }: NfeSettingsFormProps) {
   const t = useTranslations("Nfe.settings");
   const apiError = useApiErrorText();
   const [settings, setSettings] = useState<NfeSettings | null>(null);
@@ -116,11 +117,11 @@ export function NfeSettingsForm({ companyId, state: uf = "", canManage, nfce = f
       </div>
       <RegistrationStatus notice={notice} checking={checking} canManage={canManage} onCheck={() => void check(undefined, true)} />
       <form noValidate onSubmit={save} className="grid items-start gap-4 sm:grid-cols-2">
-        <NfeFields values={values} onChange={change} uf={uf} disabled={!canManage} nfce={nfce} ieError={ieError ?? undefined} pCredError={pCredError ?? undefined} afterIe={
+        <NfeFields showCsosn={!rural} values={values} onChange={change} uf={uf} disabled={!canManage} nfce={nfce} ieError={ieError ?? undefined} pCredError={pCredError ?? undefined} afterIe={
           <div className="flex flex-col gap-1.5" data-testid="nfe-regime">
             <span className="field-label">{t("crt")}</span>
-            {regime ? <p className="field text-text-2">{t(regime === "mei" ? "crt4" : "crt1")}</p> : <p role="status" className="banner banner-warn">{t("crtUnsupported")}</p>}
-            <p className="field-hint">{t("crtFollows")} <Link href={`/app/companies/${companyId}#fiscal`} className="underline">{t("crtEdit")}</Link></p>
+            {rural ? <p className="field text-text-2">CRT 3 · PRPF</p> : regime ? <p className="field text-text-2">{t(regime === "mei" ? "crt4" : "crt1")}</p> : <p role="status" className="banner banner-warn">{t("crtUnsupported")}</p>}
+            {!rural && <p className="field-hint">{t("crtFollows")} <Link href={`/app/companies/${companyId}#fiscal`} className="underline">{t("crtEdit")}</Link></p>}
           </div>
         } />
         <div className="flex flex-col justify-end gap-2 sm:col-span-2">

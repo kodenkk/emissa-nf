@@ -193,8 +193,8 @@ export class ProductCalculationItemDto {
   })
   vTotTrib!: string | null;
 
-  @ApiProperty({ type: IcmsSnResponseDto })
-  icmsSn!: IcmsSnResponseDto;
+  @ApiProperty({ type: IcmsSnResponseDto, nullable: true })
+  icmsSn!: IcmsSnResponseDto | null;
 
   @ApiProperty({
     type: ApproximateTaxesResponseDto,
@@ -209,7 +209,7 @@ export class ProductCalculationItemDto {
     additionalProperties: true,
     nullable: true,
     description:
-      'IBS/CBS group of the item; null while the NF-e does not require it.',
+      'Rural producer: ICMS, CBS, IBS by jurisdiction, classCode and vItem. Null for Simples.',
   })
   ibsCbs!: Record<string, unknown> | null;
 

@@ -3,6 +3,10 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter, usePathname } from "next/navigation";
 
+export function rememberLocale(locale: string) {
+  document.cookie = `NEXT_LOCALE=${encodeURIComponent(locale)};path=/;max-age=${30 * 24 * 60 * 60}`;
+}
+
 export function LocaleSwitcher() {
   const locale = useLocale();
   const router = useRouter();
@@ -14,7 +18,7 @@ export function LocaleSwitcher() {
 
     // Persist preference
     localStorage.setItem("locale", next);
-    document.cookie = `NEXT_LOCALE=${next};path=/;max-age=${30 * 24 * 60 * 60}`;
+    rememberLocale(next);
 
     // Check if current path has locale prefix (landing pages)
     const hasLocalePrefix = /^\/(en|pt)(\/|$)/.test(pathname);

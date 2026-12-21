@@ -1,3 +1,6 @@
+import { ruralTax, ruralTotals } from '../../domain/rural-tax';
+import { dhEmiFor } from '@/infra/external/nfe/sefaz/uf';
+import { assertIssuanceAvailable } from '@/modules/company/domain/issuer-kind';
 import { Inject, Injectable } from '@nestjs/common';
 import { isUf } from '@/infra/external/nfe/sefaz/uf';
 import { CompanyService } from '@/modules/company/application/company.service';
@@ -24,7 +27,7 @@ export interface ProductCalculationInput {
   companyId: string;
   /** Which note the preview is for; the credit of CSOSN 101 only fits a NF-e to an ICMS contributor. */
   type?: 'nfe' | 'nfce';
-  recipient?: { indIeDest?: number };
+  recipient?: { indIeDest?: number; state?: string };
   items: (Pick<NfeItemInput, 'ncm' | 'cfop' | 'quantity' | 'unitPrice'> &
     Partial<NfeItemInput> & { origin?: number })[];
 }
@@ -39,7 +42,7 @@ export interface ProductCalculationItem {
   vProd: string;
   /** Approximate taxes of the item (`vTotTrib`): the customer's value, or the IBPT total. */
   vTotTrib: string | null;
-  icmsSn: { csosn: string; pCredSN?: string; vCredICMSSN?: string };
+  icmsSn: null | { csosn: string; pCredSN?: string; vCredICMSSN?: string };
   approximateTaxes: {
     federal: string;
     state: string;
@@ -141,6 +144,7 @@ export class ProductCalculationService {
       tenantId,
       environment,
     );
+    assertIssuanceAvailable(company, input.type === 'nfce' ? 'nfce' : 'nfe');
     const settings = await this.settingsRepository.find(
       input.companyId,
       tenantId,
@@ -160,6 +164,48 @@ export class ProductCalculationService {
       ...item,
       tax: { ...item.tax, origin: item.tax?.origin ?? item.origin },
     }));
+    if (company.issuerKind === 'prpf') {
+      if (input.recipient?.state && input.recipient.state.toUpperCase() !== uf)
+        throw nfeValidationFailed([
+          {
+            field: 'recipient.state',
+            code: 'INVALID_UF',
+            message: 'A venda rural deve ocorrer dentro da UF do produtor.',
+          },
+        ]);
+      const totals = computeTotals(items);
+      const year = Number(dhEmiFor(uf, new Date()).slice(0, 4));
+      const rural = items.map((item, index) =>
+        ruralTax(item, totals.items[index], year),
+      );
+      return {
+        items: rural.map((tax, index) => ({
+          nItem: index + 1,
+          vProd: centsToString(totals.items[index].vProd),
+          icmsSn: null,
+          approximateTaxes: null,
+          vTotTrib: null,
+          ibsCbs: tax,
+          warnings: [],
+        })),
+        totals: {
+          vProd: centsToString(totals.vProd),
+          vTotTrib: null,
+          vTotTribPercent: null,
+          vCredICMSSN: '0.00',
+          ibsCbs: ruralTotals(rural),
+        },
+        warnings: [],
+      };
+    }
+    if (items.some((item) => item.tax.regularIndividual))
+      throw nfeValidationFailed([
+        {
+          field: 'items.tax',
+          code: 'INVALID_ISSUER',
+          message: 'Selecione um produtor rural.',
+        },
+      ]);
     const taxes = applyTaxDefaults(items, {
       ...NFE_SETTINGS_DEFAULTS,
       ...(settings ?? {}),

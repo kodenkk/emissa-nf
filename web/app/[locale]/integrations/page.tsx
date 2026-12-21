@@ -100,7 +100,7 @@ export default async function IntegrationsPage({ params }: Props) {
           <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-text">{t("behaviors.title")}</h2>
           <dl className="mt-6 grid gap-3 sm:grid-cols-2">
             {BEHAVIORS.map((item) => (
-              <div key={item} className="flex flex-col gap-2 rounded-[18px] border border-white/[0.08] bg-[#101010] p-5">
+              <div key={item} className="flex flex-col gap-2 rounded-[18px] border border-border bg-surface p-5">
                 <dt className="text-[15.5px] font-semibold text-text">{t(`behaviors.items.${item}.title`)}</dt>
                 <dd className="text-[14px] leading-relaxed text-text-2">{t(`behaviors.items.${item}.body`)}</dd>
               </div>

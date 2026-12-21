@@ -11,7 +11,7 @@ const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 function OwnerAvatar({ url }: { url: string | null }) {
   return (
-    <span className="relative flex h-7 w-7 flex-none items-center justify-center rounded-full bg-[#232323] text-text-3">
+    <span className="relative flex h-7 w-7 flex-none items-center justify-center rounded-full bg-track text-text-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {url ? <img src={url} alt="" className="h-7 w-7 rounded-full object-cover" referrerPolicy="no-referrer" /> : <HelpCircle size={15} aria-hidden />}
       <span aria-hidden className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-bg bg-[#25d366] text-black">
@@ -32,7 +32,7 @@ export function SupportPills() {
     <div className="hidden items-center gap-2 xl:flex">
       {c.communityUrl && (
         <a href={c.communityUrl} {...EXTERNAL} className={pill}>
-          <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-[#232323] text-text-3"><Users size={15} aria-hidden /></span>
+          <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-track text-text-3"><Users size={15} aria-hidden /></span>
           <span className="flex flex-col leading-tight">
             <span className="text-[12.5px] font-medium text-text">{t("community")}</span>
             <span className="text-[11.5px] text-text-3">{t("communityHint")}</span>

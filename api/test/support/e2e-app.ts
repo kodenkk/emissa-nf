@@ -66,8 +66,8 @@ export async function createSeededE2eApp(
 
   // Create API key DIRECTLY in DB (bypasses all guards/CSRF)
   const tokenHex = randomBytes(20).toString('hex');
-  const prefix = `corvo_live_${tokenHex.substring(0, 12)}`;
-  const fullKey = `corvo_live_${tokenHex}`;
+  const prefix = `emissa_live_${tokenHex.substring(0, 12)}`;
+  const fullKey = `emissa_live_${tokenHex}`;
   const keyHash = await argon2.hash(fullKey);
 
   await dataSource.query(

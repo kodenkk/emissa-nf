@@ -2,16 +2,23 @@ import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { isBot, proxy } from "@/proxy";
 import { localizedAlternates } from "@/lib/seo";
+import { activityLinks } from "@/lib/activity-links";
 
 const request = (path: string, headers: Record<string, string> = {}) =>
-  new NextRequest(`https://www.corvo.tech${path}`, { headers });
+  new NextRequest(`https://emissa.kodenk.com.br${path}`, { headers });
 
 describe("locale proxy", () => {
-  it("sends an apex root to www and the locale in one hop", () => {
-    const response = proxy(new NextRequest("https://corvo.tech/"));
+  it.each(activityLinks)("serves the Portuguese guide $slug and redirects aliases", ({ slug }) => {
+    expect(proxy(request("/pt/" + slug)).status).toBe(200);
+    for (const prefix of ["/", "/en/"]) {
+      expect(proxy(request(prefix + slug)).headers.get("location")).toBe("https://emissa.kodenk.com.br/pt/" + slug);
+    }
+  });
+  it("sends an www alias root to www and the locale in one hop", () => {
+    const response = proxy(new NextRequest("https://www.emissa.kodenk.com.br/"));
     expect(response.status).toBe(307);
     const loc = new URL(response.headers.get("location")!);
-    expect(loc.origin).toBe("https://www.corvo.tech");
+    expect(loc.origin).toBe("https://emissa.kodenk.com.br");
     expect(loc.pathname).toBe("/pt");
   });
 
@@ -21,9 +28,26 @@ describe("locale proxy", () => {
     expect(new URL(response.headers.get("location")!).pathname).toBe("/pt");
   });
 
-  it("sends the root to /en for English browsers", () => {
+  it("keeps the home in Portuguese for English browsers", () => {
     const response = proxy(request("/", { "accept-language": "en-US,en;q=0.9" }));
-    expect(new URL(response.headers.get("location")!).pathname).toBe("/en");
+    expect(new URL(response.headers.get("location")!).pathname).toBe("/pt");
+  });
+
+  it.each(["/", "/en", "/en/"])("sends %s to the Portuguese home even with an English preference", (path) => {
+    const response = proxy(request(path + "?utm_source=teste", { cookie: "NEXT_LOCALE=en" }));
+    expect(response.headers.get("location")).toBe("https://emissa.kodenk.com.br/pt?utm_source=teste");
+  });
+
+  it.each(["/questionario", "/en/questionario", "/en/questionario/"])("keeps %s in Portuguese", (path) => {
+    const response = proxy(request(path, { cookie: "NEXT_LOCALE=en" }));
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("https://emissa.kodenk.com.br/pt/questionario");
+  });
+
+  it.each(["/plano-emissao", "/en/plano-emissao", "/en/plano-emissao/"])("keeps the offer at %s in Portuguese", (path) => {
+    const response = proxy(request(path, { cookie: "NEXT_LOCALE=en" }));
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("https://emissa.kodenk.com.br/pt/plano-emissao");
   });
 
   it("sends the root to /pt for Portuguese browsers", () => {
@@ -40,7 +64,7 @@ describe("locale proxy", () => {
   it("sends crawlers from the root to /pt with a permanent 308", () => {
     const response = proxy(request("/", { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" }));
     expect(response.status).toBe(308);
-    expect(response.headers.get("location")).toBe("https://www.corvo.tech/pt");
+    expect(response.headers.get("location")).toBe("https://emissa.kodenk.com.br/pt");
   });
 
   it("does not send a hreflang Link header that could disagree with the HTML", () => {
@@ -56,6 +80,6 @@ describe("locale proxy", () => {
   });
 
   it("uses /pt as x-default in the HTML alternates", () => {
-    expect(localizedAlternates("en", "").languages["x-default"]).toBe("https://www.corvo.tech/pt");
+    expect(localizedAlternates("en", "").languages["x-default"]).toBe("https://emissa.kodenk.com.br/pt");
   });
 });

@@ -31,14 +31,14 @@ export function BillingSummary({
   busy: string | null;
   onPortal: () => void;
   onCancelPix: () => void;
-  onBuyNotes: () => void;
+  onBuyNotes?: () => void;
   onResumePix: (pix: PixSubscription) => void;
 }) {
   const t = useTranslations("Billing");
   const tp = useTranslations("Pricing");
   const intl = useLocale() === "pt" ? "pt-BR" : "en-US";
   const { usage, subscription: sub } = billing;
-  const hasPlan = PLANS.some((p) => p.slug === billing.slug);
+  const hasPlan = billing.slug === "emissao" || PLANS.some((p) => p.slug === billing.slug);
   const available = availableNotes(billing);
   const total = usage.monthlyAllowance;
   const planLeft = sub.blocked ? 0 : usage.creditsRemaining;
@@ -87,7 +87,7 @@ export function BillingSummary({
           ? {
               kind: "out-of-quota",
               tone: "border-warn/40 bg-warn/10 text-warn",
-              text: t("blockedBuy"),
+              text: t(onBuyNotes ? "blockedBuy" : "noNotesLeft"),
               role: "alert",
             }
           : sub.cancelAtPeriodEnd
@@ -100,7 +100,7 @@ export function BillingSummary({
             : sub.scheduledPlan
               ? {
                   kind: "scheduled",
-                  tone: "border-white/15 bg-white/[0.04] text-text-2",
+                  tone: "border-border-strong bg-surface-alt text-text-2",
                   text: t("scheduled", {
                     plan: planName(sub.scheduledPlan),
                     date: sub.paidUntil ? date(sub.paidUntil) : "—",
@@ -206,7 +206,7 @@ export function BillingSummary({
         <div
           data-testid="pix-state"
           data-status={pix.status}
-          className="flex flex-col gap-3 rounded-[10px] border border-white/10 bg-white/[0.03] p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-[10px] border border-border bg-surface-alt p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[14px] font-medium text-text">
@@ -263,7 +263,7 @@ export function BillingSummary({
             : companies}
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          {canManage && (
+          {canManage && onBuyNotes && (
             <Button
               variant="accent"
               size="sm"

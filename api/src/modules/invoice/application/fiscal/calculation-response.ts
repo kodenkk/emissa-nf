@@ -140,7 +140,7 @@ export function toCalculationResponse({
     status: error === null ? 'ready' : 'blocked',
     disclaimer: CALCULATION_DISCLAIMER,
     competenceDate: context.invoice.competenceDate,
-    taxRegime: context.companyProfile?.taxRegime ?? null,
+    taxRegime: result?.taxRegime ?? context.companyProfile?.taxRegime ?? null,
     classification: context.classification ?? null,
     applicability: applicability ?? null,
     taxes,
@@ -153,7 +153,7 @@ export function toCalculationResponse({
       applicability || legacy || rtc
         ? {
             source: result?.calculationSource ?? calculationSourceOf(context),
-            calculatorVersion: rtc?.calculatorVersion ?? null,
+            calculatorVersion: result?.calculatorVersion ?? rtc?.calculatorVersion ?? null,
             rulesVersion: applicability?.rulesVersion ?? null,
             legalReferences: references,
           }

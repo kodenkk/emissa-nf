@@ -36,7 +36,7 @@ const DEFAULT_LIMIT = 81000;
 
 /**
  * The yearly revenue limit of a MEI (R$ 81.000, `MEI_ANNUAL_LIMIT`; proportional in the year the
- * company opened). Year revenue is A (notes Corvo issued) + B (NFS-e issued outside Corvo and read
+ * company opened). Year revenue is A (notes NotaPF issued) + B (NFS-e issued outside NotaPF and read
  * from the national portal) + C (what the MEI typed). Only the live environment counts.
  */
 @Injectable()

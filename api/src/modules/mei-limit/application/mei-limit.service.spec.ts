@@ -52,7 +52,7 @@ describe('MeiLimitService', () => {
     ).resolves.toEqual([]);
   });
 
-  it('answers the figures of a MEI with the note about NF-e and NFC-e outside Corvo', async () => {
+  it('answers the figures of a MEI with the note about NF-e and NFC-e outside NotaPF', async () => {
     revenue.mockResolvedValue({
       corvo: cents(40000),
       portal: cents(5000),

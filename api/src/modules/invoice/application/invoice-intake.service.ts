@@ -1,3 +1,6 @@
+import { individualCalculation } from '../domain/fiscal/individual-calculation';
+import { toNormalizedInvoice } from './fiscal/fiscal-engine.service';
+import { assertIssuanceAvailable } from '@/modules/company/domain/issuer-kind';
 import {
   BadRequestException,
   Injectable,
@@ -24,6 +27,7 @@ import { CustomerDirectory } from '../domain/customer-directory';
 import { parseCustomerTaxId } from '@/shared/tax-id';
 import {
   DEFAULT_SERVICE_CODE,
+  knownServiceCode,
   defaultServiceDescription,
 } from '../infra/fiscal/service-defaults';
 
@@ -71,6 +75,11 @@ export class InvoiceIntakeService {
           tenantId,
           environment,
         );
+    assertIssuanceAvailable(
+      company,
+      'nfse',
+      mode?.allowFutureCompetence ? undefined : environment,
+    );
     if (!/^\d{7}$/.test(company.municipalityCode ?? '')) {
       throw new FiscalValidationError([
         {
@@ -96,10 +105,56 @@ export class InvoiceIntakeService {
       },
       environment,
       {
-        code: company.defaultServiceCode ?? DEFAULT_SERVICE_CODE,
+        code:
+          company.issuerKind === 'pfae_rental'
+            ? '990301'
+            : (company.defaultServiceCode ??
+              (company.issuerKind === 'pfae_services'
+                ? ''
+                : DEFAULT_SERVICE_CODE)),
         municipalityCode: company.municipalityCode,
       },
     );
+    if (
+      company.issuerKind === 'pfae_services' ||
+      company.issuerKind === 'pfae_rental'
+    ) {
+      if (
+        company.issuerKind === 'pfae_services' &&
+        !knownServiceCode(normalized.service.code)
+      )
+        throw new FiscalValidationError([
+          {
+            field: 'service.code',
+            code: 'required',
+            message: 'Informe um código nacional do catálogo de serviços.',
+          },
+        ]);
+      const operation = toNormalizedInvoice(
+        normalized,
+        company,
+        tenantId,
+        environment,
+        'preview',
+      );
+      const checked = individualCalculation(operation);
+      if (!checked.ok)
+        throw new FiscalValidationError([
+          {
+            field: 'service.fiscal',
+            code: 'incomplete_classification',
+            message: checked.error.message,
+          },
+        ]);
+    } else if (normalized.service.fiscal?.regularIndividual) {
+      throw new FiscalValidationError([
+        {
+          field: 'service.fiscal',
+          code: 'invalid_option',
+          message: 'O cadastro selecionado não é de pessoa física.',
+        },
+      ]);
+    }
     // One profile lookup per invoice, shared by the checks below.
     let profileLookup: Promise<CompanyFiscalProfile | undefined> | undefined;
     const profile = () =>

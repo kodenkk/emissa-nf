@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { NotaPFWordmark } from "@/components/ui/notapf-logo";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SITE_NAME, pageMetadata, pageUrl, seoLocale } from "@/lib/seo";
 import { breadcrumbList } from "@/lib/structured-data";
@@ -42,7 +42,7 @@ export default async function StartPage({ params }: Props) {
       <JsonLd data={[howTo, breadcrumbList([{ name: SITE_NAME, url: pageUrl(locale) }, { name: copy.title, url: pageUrl(locale, START_PATH) }])]} />
       <nav className="border-b border-border-soft px-6 sm:px-10 py-4 flex items-center justify-between">
         <Link href={`/${locale}`} aria-label={copy.backToHome}>
-          <CorvoWordmark size={16} variant="green" />
+          <NotaPFWordmark />
         </Link>
         <Link href={`/${locale}/docs`} className="text-sm text-text-3 hover:text-text transition-colors">
           {copy.docsLabel}
@@ -86,14 +86,14 @@ export default async function StartPage({ params }: Props) {
 
         <section aria-labelledby="snippet" className="mb-12">
           <h2 id="snippet" className="text-[20px] font-semibold mb-4">{copy.snippetTitle}</h2>
-          <pre className="overflow-x-auto rounded-[10px] border border-border-soft bg-white/[0.02] p-4 text-[13px] font-mono leading-relaxed">
+          <pre className="overflow-x-auto rounded-[10px] border border-border-soft bg-surface-alt p-4 text-[13px] font-mono leading-relaxed">
             <code>{START_SNIPPET}</code>
           </pre>
         </section>
 
         <Link
           href={SIGNUP_HREF}
-          className="inline-flex items-center justify-center bg-[#ededec] text-[#0a0a0a] px-5 py-2.5 rounded-[8px] text-[14px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90"
+          className="inline-flex items-center justify-center bg-accent text-white px-5 py-2.5 rounded-[8px] text-[14px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90"
         >
           {free("startFree")}
         </Link>

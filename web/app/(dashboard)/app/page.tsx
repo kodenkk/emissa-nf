@@ -15,6 +15,8 @@ import { GettingStartedBanner } from "@/components/dashboard/getting-started-ban
 import { OfficeQuestion } from "@/components/office/office-question";
 import { InvoiceHeatmap } from "@/components/dashboard/invoice-heatmap";
 import { billing as billingApi, invoices as invoicesApi } from "@/lib/api";
+import { ProfileBoundary, useProfiles } from "@/components/individual/profile-context";
+import { IndividualDashboard } from "@/components/individual/dashboard";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import type { BillingPlan } from "@/lib/types";
@@ -23,7 +25,25 @@ import { useBillingEnabled } from "@/lib/deployment-config-context";
 import { AlertTriangle } from "lucide-react";
 import { useInvoiceErrorText } from "@/lib/use-api-error";
 
-export default function OverviewPage() {
+export default function OverviewPage(){
+  return <ProfileBoundary><OverviewSwitch /></ProfileBoundary>;
+}
+
+function OverviewSwitch(){
+  const profiles=useProfiles()!;
+  const t=useTranslations("Book");
+  const {can}=useAuth();
+  const [corporate,setCorporate]=useState(false);
+  if (profiles.loading) return <p role="status" className="text-text-3">{t("loading")}</p>;
+  const individual=profiles.current || (!profiles.failed && !profiles.business && can("nfse.companies.manage"));
+  if (profiles.failed) return <IndividualDashboard section="inicio"/>;
+  if (!individual) return <CorporateOverview/>;
+  return <>
+    {profiles.business && <button type="button" onClick={()=>setCorporate(!corporate)} className="mb-4 text-sm text-accent hover:underline">{corporate?t("personalView"):t("businessView")} →</button>}
+    {corporate && profiles.business ? <CorporateOverview/> : <IndividualDashboard section="inicio"/>}
+  </>;
+}
+function CorporateOverview() {
   const t = useTranslations("Overview");
   const invoiceError = useInvoiceErrorText();
   const { can, tenantId, fiscalEnvironment } = useAuth();

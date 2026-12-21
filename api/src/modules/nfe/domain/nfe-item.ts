@@ -34,6 +34,7 @@ export interface Icms500Info {
  * item, so every later attempt builds exactly the same XML.
  */
 export interface NfeItemCalc {
+  rural?: import('./rural-tax').RuralTax;
   approximateTaxes: ApproximateTaxes | null;
   /** `vTotTrib` of the item: the customer's value, or the IBPT total. Null when neither exists. */
   vTotTrib: string | null;

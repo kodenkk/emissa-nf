@@ -2,6 +2,10 @@ import type { ExecutionEnvironment } from '@/shared/domain/execution-environment
 import type { DecimalString } from './money';
 
 export interface ServiceFiscalInput {
+  regularIndividual?: boolean;
+  issRate?: number;
+  propertyCib?: string;
+  socialDeduction?: number;
   nbsCode?: string;
   cst?: string;
   classCode?: string;
@@ -21,6 +25,7 @@ export interface NormalizedInvoice {
   tenantId: string;
   environment: ExecutionEnvironment;
   company: {
+    issuerKind?: import('@/modules/company/domain/company').IssuerKind;
     id: string;
     taxId: string;
     municipalityCode: string;

@@ -1,4 +1,4 @@
-# Arquitetura do Corvo
+# Arquitetura da NotaPF
 
 Como uma NFS-e anda pelo sistema: do pedido na API até a autorização no portal nacional, passando pela outbox, pelos créditos e pelas filas. Para cada passo, diz o que é gravado **junto** na mesma transação e o que acontece se algo falhar no meio.
 
@@ -25,7 +25,7 @@ São dois processos com o mesmo código: a **API**, que recebe pedidos e respond
 flowchart LR
   client["Seu app / ERP / agente de IA"] -->|"REST (X-API-Key) ou MCP"| api
 
-  subgraph corvo["Corvo"]
+  subgraph corvo["NotaPF"]
     api["API (NestJS)<br/>valida, reserva crédito,<br/>grava a nota e responde 202"]
     worker["Worker (NestJS)<br/>outbox relay, filas BullMQ,<br/>rotinas agendadas"]
   end

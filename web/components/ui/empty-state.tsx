@@ -22,7 +22,7 @@ export function EmptyState({ icon: Icon, title, description, action, tone = "neu
           aria-hidden
           className={cn(
             "flex h-10 w-10 items-center justify-center rounded-full border",
-            tone === "danger" ? "border-danger-border bg-danger-surface text-danger" : "border-border-strong bg-white/[0.03] text-text-3"
+            tone === "danger" ? "border-danger-border bg-danger-surface text-danger" : "border-border-strong bg-surface-alt text-text-3"
           )}
         >
           <Icon size={18} />

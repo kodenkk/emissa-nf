@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check, FileText, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { CorvoLogo } from "@/components/ui/corvo-logo";
+import { NotaPFLogo } from "@/components/ui/notapf-logo";
 import { INTEGRATION_PLATFORMS } from "@/lib/integrations-catalog";
 
 const PLATFORMS = [
@@ -15,13 +15,13 @@ const STEPS = ["connect", "webhook", "done"] as const;
 /** Platforms listed on the integrations page beyond the two drawn here and the three named in the link. */
 const MORE_PLATFORMS = INTEGRATION_PLATFORMS.length - PLATFORMS.length - 3;
 
-/** Dark tiles, like the rest of the page: Woovi's green works as it is and AbacatePay's logo is the white version. */
+/** Use blue behind the white AbacatePay artwork. */
 function PlatformTile({ id, name, logo, width, height }: (typeof PLATFORMS)[number]) {
   const t = useTranslations("LandingIntegrations");
   return (
-    <div className="flex h-[92px] flex-col items-center justify-center gap-1.5 rounded-[16px] border border-white/[0.08] bg-[#141414] px-5 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_18px_40px_-22px_rgba(0,0,0,0.9)]">
+    <div className={`flex h-[92px] flex-col items-center justify-center gap-1.5 rounded-[16px] border border-border px-5 shadow-sm ${id === "woovi" ? "bg-surface text-text-3" : "bg-info text-white"}`}>
       <Image src={logo} alt={name} width={width} height={height} className={id === "woovi" ? "h-[26px] w-auto" : "h-[38px] w-auto"} />
-      <p className="text-[11.5px] leading-none text-text-3">{t(`platforms.${id}`)}</p>
+      <p className="text-[11.5px] leading-none">{t(`platforms.${id}`)}</p>
     </div>
   );
 }
@@ -29,7 +29,7 @@ function PlatformTile({ id, name, logo, width, height }: (typeof PLATFORMS)[numb
 /** A thin dashed line that carries the eye down on narrow screens, where the side-by-side drawing does not fit. */
 const DownLine = () => <span aria-hidden className="mx-auto block h-8 w-0 border-l-[1.5px] border-dashed border-ink/30 xl:hidden" />;
 
-/** Two payment platforms feed Corvo, which hands back an invoice. Decorative: the text beside it says the same. */
+/** Two payment platforms feed NotaPF, which hands back an invoice. Decorative: the text beside it says the same. */
 function FlowVisual() {
   const t = useTranslations("LandingIntegrations");
   const locale = useLocale();
@@ -57,8 +57,8 @@ function FlowVisual() {
         </svg>
       </div>
 
-      <div aria-hidden className="grid h-[76px] w-[76px] shrink-0 place-items-center self-center rounded-[22px] border border-accent-border bg-accent-surface shadow-[0_0_60px_-14px_rgba(89,224,173,0.45)] xl:mt-[62px] xl:self-start">
-        <CorvoLogo size={40} />
+      <div aria-hidden className="grid h-[76px] w-[76px] shrink-0 place-items-center self-center rounded-[22px] border border-accent-border bg-accent-surface shadow-sm xl:mt-[62px] xl:self-start">
+        <NotaPFLogo size={40} />
       </div>
 
       <DownLine />
@@ -67,14 +67,14 @@ function FlowVisual() {
         <span className="flow-line absolute inset-0" />
       </div>
 
-      <div aria-hidden className="w-full shrink-0 rounded-[18px] border border-white/[0.08] bg-[#101010] p-4 shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)] xl:mt-[22px] xl:w-[180px]">
+      <div aria-hidden className="w-full shrink-0 rounded-[18px] border border-border bg-surface p-4 shadow-sm xl:mt-[22px] xl:w-[180px]">
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-[12px] text-text-3"><FileText size={13} aria-hidden /> NFS-e</span>
           <span className="inline-flex items-center gap-1 rounded-full border border-accent-border bg-accent-surface px-2 py-0.5 text-[11px] text-accent"><Check size={11} aria-hidden /> {t("invoice.status")}</span>
         </div>
         <p className="mt-4 text-[26px] font-semibold tracking-[-0.03em] text-text">{t("invoice.amount")}</p>
         <p className="mt-0.5 text-[13px] text-text-2">{t("invoice.customer")}</p>
-        <p className="mt-3 border-t border-white/[0.06] pt-3 text-[12px] text-text-3">{t("invoice.email")}</p>
+        <p className="mt-3 border-t border-border pt-3 text-[12px] text-text-3">{t("invoice.email")}</p>
       </div>
     </div>
   );
@@ -106,7 +106,7 @@ export function IntegrationsSection() {
 
             <div className="mt-6 flex max-w-[460px] items-start gap-3.5 rounded-[6px] border border-ink/15 bg-white/40 px-4 py-3.5">
               <span aria-hidden className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-[6px] bg-ink">
-                <Undo2 size={14} className="text-accent" strokeWidth={1.7} aria-hidden />
+                <Undo2 size={14} className="text-white" strokeWidth={1.7} aria-hidden />
               </span>
               <div>
                 <p className="text-[14.5px] font-medium text-ink">{t("refund.title")}</p>
@@ -117,7 +117,7 @@ export function IntegrationsSection() {
             <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link
                 href="/login?mode=signup"
-                className="inline-flex items-center justify-center rounded-[6px] bg-ink px-4 py-2 text-[14px] font-medium text-paper transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:scale-[1.02] hover:opacity-90 active:scale-[0.98]"
+                className="inline-flex items-center justify-center rounded-[6px] bg-accent px-4 py-2 text-[14px] font-medium text-white transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:scale-[1.02] hover:opacity-90 active:scale-[0.98]"
               >
                 {t("cta")}
               </Link>

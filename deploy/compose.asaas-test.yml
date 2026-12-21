@@ -1,0 +1,77 @@
+# Testes locais da NotaPF. Banco, cache e credenciais exclusivos da homologação.
+name: emissa-asaas-test
+x-api: &api
+  image: corvo-api:local
+  pull_policy: never
+  volumes:
+    - ../api/tmp/asaas-dist:/app/dist:ro
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: corvo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: emissa_asaas
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U corvo -d emissa_asaas']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+  migrations:
+    <<: *api
+    environment:
+      NODE_ENV: development
+      MIGRATION_DATABASE_URL: postgresql://corvo:${POSTGRES_PASSWORD:?}@postgres:5432/emissa_asaas
+      POSTGRES_RUNTIME_PASSWORD: ${POSTGRES_RUNTIME_PASSWORD:?}
+    command: ['node', 'scripts/deploy-migrate.mjs']
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    <<: *api
+    ports:
+      - '127.0.0.1:4317:3000'
+    environment:
+      NODE_ENV: development
+      PORT: '3000'
+      DEPLOYMENT_MODE: cloud
+      DATABASE_URL: postgresql://corvo_backend_runtime:${POSTGRES_RUNTIME_PASSWORD:?}@postgres:5432/emissa_asaas
+      REDIS_URL: redis://redis:6379
+      DB_SCHEMA: corvo
+      STORAGE_PROVIDER: unavailable
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?}
+      AUTH_CSRF_SIGNING_SECRET: ${AUTH_CSRF_SIGNING_SECRET:?}
+      SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:?}
+      OTP_HMAC_SECRET: ${OTP_HMAC_SECRET:?}
+      NFSE_MASTER_KEY: ${NFSE_MASTER_KEY:?}
+      PUBLIC_CUSTOMER_SESSION_HMAC_SECRET: ${PUBLIC_CUSTOMER_SESSION_HMAC_SECRET:?}
+      PAYMENT_ALLOWED_PROVIDERS: asaas
+      PAYMENT_DEFAULT_PROVIDER: asaas
+      ASAAS_ENVIRONMENT: sandbox
+      ASAAS_API_KEY: ${ASAAS_API_KEY:-local-webhook-test-only}
+      ASAAS_WEBHOOK_TOKEN: ${ASAAS_WEBHOOK_TOKEN:?}
+      ASAAS_WEB_ORIGIN: ${ASAAS_WEB_ORIGIN:-https://localhost:4318}
+      PUBLIC_API_URL: ${ASAAS_API_ORIGIN:-http://127.0.0.1:4317}
+      CORS_ORIGINS: http://localhost:4318
+      DASHBOARD_URL: http://localhost:4318
+      EMAIL_PROVIDER: smtp
+      SMTP_URL: smtp://mailpit:1025
+      PORTAL_PROBE_ENABLED: 'false'
+      TURNSTILE_DEVELOPMENT_BYPASS_ENABLED: 'true'
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+      mailpit:
+        condition: service_started
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '127.0.0.1:8317:8025'
+volumes:
+  postgres:

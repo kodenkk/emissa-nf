@@ -234,6 +234,17 @@ export class CompanyBatchService {
           ),
         };
       const profile = lookup.profile;
+      if (
+        profile.legalNatureCode === '4138' ||
+        profile.legalNatureCode === '4120'
+      )
+        return {
+          result: fail(
+            cnpj,
+            'TAX_REGIME_NOT_SUPPORTED',
+            'Cadastre esta pessoa física individualmente e selecione a atividade.',
+          ),
+        };
       if (!profile.active)
         return {
           result: fail(

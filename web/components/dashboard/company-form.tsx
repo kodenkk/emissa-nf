@@ -21,6 +21,8 @@ import { useApiErrorText } from "@/lib/use-api-error";
 import { Select } from "@/components/ui/select";
 import { NfeFields, NFE_FIELD_DEFAULTS, type NfeFieldValues } from "@/components/companies/nfe-fields";
 import { updateNfeSettings } from "@/lib/nfe";
+import { INDIVIDUAL_KINDS, issuerMatches, type IssuerKind } from "@/lib/issuer-kind";
+import { CnpjGuide } from "@/components/individual/cnpj-guide";
 
 const posthogConfigured = Boolean(
   process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
@@ -30,6 +32,7 @@ const STEPS = ["cnpj", "data", "fiscal", "certificate"] as const;
 type Step = (typeof STEPS)[number];
 
 interface CompanyFormProps {
+  initialKind?: IssuerKind;
   /** Present → edit mode (single form). Absent → create wizard. */
   company?: Company;
   onSave: (input: CompanyFormInput) => Promise<Company | void>;
@@ -60,7 +63,7 @@ function Stepper({ current, reached, labels }: { current: number; reached: numbe
   );
 }
 
-export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyFormProps) {
+export function CompanyForm({ initialKind = "company", company, onSave, onCancel, onFinish }: CompanyFormProps) {
   const t = useTranslations("CompanyForm");
   const billingEnabled = useBillingEnabled();
   const apiError = useApiErrorText();
@@ -68,6 +71,12 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
   const te = useTranslations("ApiErrors");
   const { can, fiscalEnvironment } = useAuth();
   const wizard = !company;
+  const ti = useTranslations("Individual");
+  const [kind, setKind] = useState<IssuerKind>(company?.issuerKind ?? initialKind);
+  const currentKind = useRef(kind);
+  const individual = kind !== "company";
+  const services = kind === "company" || kind === "pfae_services";
+  const nameLabel = individual ? ti("name") : t("legalName");
   const canUploadCertificate = can("nfse.certificates.manage");
   const address = company?.address;
   const [values, setValues] = useState<Record<string, string>>({
@@ -89,12 +98,12 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
   // Review step: the summary card, until the person asks to edit the data.
   const [editing, setEditing] = useState(false);
   // The rate is asked only of a Simples Nacional company; a MEI sees no extra field.
-  const isSimples = (wizard ? values.taxRegime : company?.taxRegime) === "Simples Nacional";
+  const isSimples = !individual && (wizard ? values.taxRegime : company?.taxRegime) === "Simples Nacional";
   const rateValue = (name: string) => values[name].trim().replace(",", ".");
   const showTaxId = !wizard || step === "cnpj";
   const showFiscal = !wizard || step === "fiscal";
   // NF-e is for Simples Nacional and MEI for now; only who manages NF-e can set it up.
-  const nfeAvailable = wizard && step === "fiscal" && can("nfe.documents.manage") && (values.taxRegime === "Simples Nacional" || values.taxRegime === "MEI");
+  const nfeAvailable = !individual && wizard && step === "fiscal" && can("nfe.documents.manage") && (values.taxRegime === "Simples Nacional" || values.taxRegime === "MEI");
 
   const set = (name: string, value: string) => {
     setValues((previous) => ({ ...previous, [name]: value }));
@@ -117,7 +126,7 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
 
   // CNPJ first: the lookup fills the company; "unavailable" falls back to typing the data by hand.
   const [cnpjState, setCnpjState] = useState<"idle" | "loading" | "found" | "notFound" | "unavailable">("idle");
-  const [cnpjInfo, setCnpjInfo] = useState<{ active: boolean; situation: string; simples: boolean | null; mei: boolean | null; legalName: string; city: string; state: string } | null>(null);
+  const [cnpjInfo, setCnpjInfo] = useState<{ legalNatureCode?: string; active: boolean; situation: string; simples: boolean | null; mei: boolean | null; legalName: string; city: string; state: string } | null>(null);
   const cnpjRequest = useRef<AbortController | null>(null);
   const autoRegime = useRef(false);
   // Service code suggested by the company's main activity; offered on the fiscal step, never applied by itself.
@@ -139,6 +148,7 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
     cnpjApi.lookup(cleanTaxId(masked), controller.signal).then((profile) => {
       if (controller.signal.aborted) return;
       const a = profile.address;
+      const business = currentKind.current === "company";
       autoRegime.current = true;
       setValues((previous) => ({
         ...previous,
@@ -146,9 +156,10 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
         zip: a.zip ? maskZip(a.zip) : "", street: a.street, number: a.number, complement: a.complement,
         district: a.district, city: a.city, state: a.state,
         municipalityCode: profile.municipalityCode ?? "",
-        taxRegime: previous.taxRegime || (profile.mei ? "MEI" : profile.simples ? "Simples Nacional" : ""),
+        taxRegime: !business ? "" : previous.taxRegime || (profile.mei ? "MEI" : profile.simples ? "Simples Nacional" : ""),
       }));
-      setCnpjInfo({ active: profile.active, situation: profile.situation, simples: profile.simples, mei: profile.mei, legalName: profile.legalName, city: a.city, state: a.state });
+      setCnpjInfo({ legalNatureCode: profile.legalNatureCode, active: profile.active, situation: profile.situation, simples: profile.simples, mei: profile.mei, legalName: profile.legalName, city: a.city, state: a.state });
+      if (!profile.legalName) setEditing(true);
       setSuggestedService(profile.suggestedServiceCode ?? null);
       setCnpjState("found");
     }).catch((cause: unknown) => {
@@ -200,20 +211,32 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
     : cnpjState === "unavailable" ? "unavailable"
     : cnpjInfo?.active === false ? "inactive" : "found";
   const manualEntry = outcome === "unavailable" || (outcome === "not_found" && manualAnyway);
-  const canContinue = outcome === "found" || manualEntry;
+  const mismatch = outcome === "found" && !issuerMatches(kind, cnpjInfo?.legalNatureCode);
+  const canContinue = !mismatch && (outcome === "found" || manualEntry);
+  const manualName = manualEntry || (outcome === "found" && !cnpjInfo?.legalName && !mismatch);
+  function changeKind(next: IssuerKind) {
+    currentKind.current = next;
+    setKind(next);
+    setError(null);
+    setFieldErrors({});
+    setNfeOn(false);
+    setSendMunicipalReg(false);
+    setValues((old) => ({ ...old, tradeName: "", defaultServiceCode: "", municipalReg: "", openingDate: "", simplesRate: "", simplesIssRate: "",
+      taxRegime: next !== "company" ? "" : cnpjInfo?.mei ? "MEI" : cnpjInfo?.simples ? "Simples Nacional" : "" }));
+  }
   useEffect(() => {
     if (outcome && posthogConfigured) posthog.capture("cnpj_lookup_result", { result: outcome });
   }, [outcome]);
 
   type FieldOptions = { required?: boolean; maxLength?: number; mask?: (value: string) => string; inputMode?: "numeric" | "text"; autoComplete?: string; mono?: boolean; span?: boolean; hint?: string; readOnly?: boolean; autoFocus?: boolean };
   const field = (name: string, { required = false, maxLength = 200, mask, inputMode, autoComplete, mono, span, hint, readOnly, autoFocus }: FieldOptions = {}) => (
-    <Field key={name} label={t(name)} error={fieldErrors[name] || undefined} required={required} optionalLabel={required ? undefined : t("optional")} hint={hint} className={span ? "sm:col-span-2" : undefined}>
-      {(props) => <input {...props} className={mono ? "field font-mono tabular-nums" : "field"} value={values[name]} required={required} readOnly={readOnly} aria-readonly={readOnly} autoFocus={autoFocus} maxLength={maxLength} inputMode={inputMode} autoComplete={autoComplete ?? "off"} spellCheck={false} placeholder={t.has(`placeholders.${name}`) ? t(`placeholders.${name}`) : undefined} onChange={(event) => (name === "taxId" ? onTaxIdChange(event.target.value) : set(name, mask ? mask(event.target.value) : event.target.value))} />}
+    <Field key={name} label={name === "legalName" ? nameLabel : name === "taxId" && individual ? ti("taxId") : t(name)} error={fieldErrors[name] || undefined} required={required} optionalLabel={required ? undefined : t("optional")} hint={hint} className={span ? "sm:col-span-2" : undefined}>
+      {(props) => <input {...props} className={mono ? "field font-mono tabular-nums" : "field"} value={values[name]} required={required} readOnly={readOnly} aria-readonly={readOnly} autoFocus={autoFocus} maxLength={maxLength} inputMode={inputMode} autoComplete={autoComplete ?? "off"} spellCheck={false} placeholder={name === "legalName" && individual ? ti("example") : t.has(`placeholders.${name}`) ? t(`placeholders.${name}`) : undefined} onChange={(event) => (name === "taxId" ? onTaxIdChange(event.target.value) : set(name, mask ? mask(event.target.value) : event.target.value))} />}
     </Field>
   );
 
   function validateCompany(): string | null {
-    if (!values.legalName.trim() || (wizard && !values.taxId.trim())) return t("required");
+    if (!values.legalName.trim() || (wizard && !values.taxId.trim())) return individual ? ti("required") : t("required");
     if (wizard && !isValidCnpj(values.taxId)) return t("cnpjInvalid");
     return null;
   }
@@ -229,7 +252,7 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
     if (wizard && step === "data") { setStepIndex(2); setReached((r) => Math.max(r, 2)); return; }
     if (wizard && step === "certificate") return;
     const fiscalErrors: Record<string, string> = {};
-    if (wizard && !(SUPPORTED_TAX_REGIMES as readonly string[]).includes(values.taxRegime)) fiscalErrors.taxRegime = t("regimeRequired");
+    if (wizard && !individual && !(SUPPORTED_TAX_REGIMES as readonly string[]).includes(values.taxRegime)) fiscalErrors.taxRegime = t("regimeRequired");
     if (isSimples) {
       const reasons = { invalid: t("rateInvalid"), range: t("rateRange"), decimals: t("rateDecimals") };
       const total = values.simplesRate.trim() === "" ? "invalid" : simplesRateError(rateValue("simplesRate"));
@@ -250,9 +273,9 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
       const municipalReg = optional(values.municipalReg);
       const result = await onSave({
         legalName: values.legalName.trim(), ...(wizard ? { taxId: cleanTaxId(values.taxId) } : {}),
-        ...(wizard ? { taxRegime: values.taxRegime as TaxRegime, simpleNational: isSimpleNational(values.taxRegime as TaxRegime), specialRegime: !allowsSpecialTaxRegime(values.taxRegime as TaxRegime) || values.specialRegime === "0" ? undefined : values.specialRegime } : {}),
+        ...(wizard && individual ? { issuerKind: kind } : wizard ? { taxRegime: values.taxRegime as TaxRegime, simpleNational: isSimpleNational(values.taxRegime as TaxRegime), specialRegime: !allowsSpecialTaxRegime(values.taxRegime as TaxRegime) || values.specialRegime === "0" ? undefined : values.specialRegime } : {}),
         ...(isSimples ? { simplesRate: rateValue("simplesRate"), simplesIssRate: rateValue("simplesIssRate") || (company?.simplesIssRate ? null : undefined) } : {}),
-        tradeName: optional(values.tradeName), municipalityCode: values.municipalityCode,
+        tradeName: individual ? undefined : optional(values.tradeName), municipalityCode: values.municipalityCode,
         defaultServiceCode: optional(values.defaultServiceCode) ?? (company?.defaultServiceCode ? null : undefined),
         // Optional text is omitted when empty; null explicitly clears on update.
         municipalReg: municipalReg ?? (company?.municipalReg ? null : undefined),
@@ -262,6 +285,7 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
         address: hasAddress ? addressFields : company && Object.values(company.address).some(Boolean) ? null : undefined,
       });
       if (wizard && result) {
+        if (individual) { onFinish?.(result); return; }
         if (posthogConfigured) {
           posthog.capture("company_created", {
             tax_regime: values.taxRegime,
@@ -337,11 +361,20 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
   const last = !wizard || step === "fiscal";
   const summaryAddress = [[values.street, values.number].filter(Boolean).join(", "), values.district, [values.city, values.state].filter(Boolean).join("/"), values.zip].filter(Boolean).join(" · ");
   return <form onSubmit={submit} className="company-sheet flex flex-col gap-6" aria-busy={saving} noValidate={wizard && step !== "cnpj"}>
-    {wizard && <Stepper current={stepIndex} reached={reached} labels={STEPS.map((s) => t(`steps.${s}`))} />}
+    {wizard && <Stepper current={stepIndex} reached={reached} labels={individual ? [ti("identity"), t("steps.data"), ti("location")] : STEPS.map((s) => t(`steps.${s}`))} />}
 
     {showTaxId && <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2">
-      {section(t("sectionCompany"), wizard ? t("stepHint.cnpj") : undefined)}
-      {!wizard && <>{field("legalName", { required: true, span: true })}{field("tradeName")}</>}
+      {wizard && <Field label={ti("activity")} className="sm:col-span-2">{(props) => (
+        <Select {...props} value={kind} onChange={(event) => changeKind(event.target.value as IssuerKind)}>
+          {INDIVIDUAL_KINDS.map((key) => <option key={key} value={key}>{ti(key)}</option>)}
+          <option value="company">{ti("company")}</option>
+        </Select>
+      )}</Field>}
+      {individual ? <div className="sm:col-span-2 rounded-lg border border-accent-border bg-accent-surface px-4 py-3 text-sm text-text-2">
+        <p className="font-medium text-text">{ti(kind)} · {kind === "prpf" ? "PRPF 412-0" : "PFAE 413-8"}</p>
+        <CnpjGuide kind={kind} />
+      </div> : section(t("sectionCompany"), wizard ? t("stepHint.cnpj") : undefined)}
+      {!wizard && <>{field("legalName", { required: true, span: true })}{!individual && field("tradeName")}</>}
       {field("taxId", { required: true, maxLength: 18, mask: maskCnpj, inputMode: "text", mono: true, readOnly: !wizard, autoFocus: wizard, span: wizard, hint: wizard ? (cnpjState === "idle" ? t("cnpj.hint") : undefined) : t("hints.taxIdLocked") })}
       {wizard && <div className="sm:col-span-2 -mt-2 flex flex-col gap-3" role="status" aria-live="polite">
         {(cnpjState === "loading" || (cnpjValid && !preflight.ready && cnpjState !== "idle")) && <p className="flex items-center gap-2 text-[13px] text-text-3"><Loader2 size={14} className="animate-spin" aria-hidden />{t("cnpj.loading")}</p>}
@@ -353,23 +386,24 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
           {!manualAnyway && <Button variant="ghost" onClick={() => { setManualAnyway(true); setEditing(true); if (posthogConfigured) posthog.capture("cnpj_lookup_result", { result: "not_found", manual: true }); }}>{t("cnpj.manualAnyway")}</Button>}
         </div>}
         {outcome === "unavailable" && <p role="alert" className="banner banner-warn">{t("cnpj.unavailable")}</p>}
-        {outcome === "found" && cnpjInfo && <div className="flex items-start gap-3 rounded-[12px] border border-accent-border bg-accent-surface px-4 py-3.5">
+        {mismatch && <p role="alert" className="banner banner-danger">{ti("mismatch", { code: cnpjInfo?.legalNatureCode ?? "" })}</p>}
+        {outcome === "found" && !mismatch && cnpjInfo?.legalName && <div className="flex items-start gap-3 rounded-[12px] border border-accent-border bg-accent-surface px-4 py-3.5">
           <Search size={16} aria-hidden className="mt-0.5 flex-none text-accent" />
-          <p className="text-[14px] text-text">{t("cnpj.found", { summary: [cnpjInfo.legalName, [cnpjInfo.city, cnpjInfo.state].filter(Boolean).join("/"), cnpjInfo.mei ? t("cnpj.isMei") : cnpjInfo.simples ? t("cnpj.isSimples") : ""].filter(Boolean).join(" · ") })}</p>
+          <p className="text-[14px] text-text">{t("cnpj.found", { summary: [cnpjInfo.legalName, [cnpjInfo.city, cnpjInfo.state].filter(Boolean).join("/"), individual ? ti(kind) : cnpjInfo.mei ? t("cnpj.isMei") : cnpjInfo.simples ? t("cnpj.isSimples") : ""].filter(Boolean).join(" · ") })}</p>
         </div>}
       </div>}
-      {wizard && manualEntry && <>{field("legalName", { required: true, span: true })}{field("tradeName", { span: true })}</>}
+      {wizard && manualName && <>{field("legalName", { required: true, span: true })}{!individual && field("tradeName", { span: true })}</>}
     </fieldset>}
 
     {wizard && step === "data" && !editing && <div className="flex flex-col gap-4">
       <div>
-        <span className="eyebrow block border-b border-border-soft pb-2">{t("sectionCompany")}</span>
+        <span className="eyebrow block border-b border-border-soft pb-2">{individual ? ti(kind) : t("sectionCompany")}</span>
         <span className="mt-2 block text-[13px] text-text-3">{t("stepHint.data")}</span>
       </div>
       <div className="flex items-start justify-between gap-4 rounded-[12px] border border-border bg-surface px-4 py-4">
         <dl className="flex min-w-0 flex-col gap-3 text-[14px]">
-          <div><dt className="field-label">{t("legalName")}</dt><dd className="text-text">{values.legalName || "—"}</dd></div>
-          {values.tradeName && <div><dt className="field-label">{t("tradeName")}</dt><dd className="text-text">{values.tradeName}</dd></div>}
+          <div><dt className="field-label">{nameLabel}</dt><dd className="text-text">{values.legalName || "—"}</dd></div>
+          {!individual && values.tradeName && <div><dt className="field-label">{t("tradeName")}</dt><dd className="text-text">{values.tradeName}</dd></div>}
           <div><dt className="field-label">{t("address")}</dt><dd className="text-text">{summaryAddress || <span className="text-text-3">{t("addressMissing")}</span>}</dd></div>
         </dl>
         <Button variant="ghost" onClick={() => setEditing(true)}>{t("edit")}</Button>
@@ -377,9 +411,9 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
     </div>}
 
     {wizard && step === "data" && editing && <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2">
-      {section(t("sectionCompany"), t("stepHint.data"))}
+      {section(individual ? ti(kind) : t("sectionCompany"), t("stepHint.data"))}
       {field("legalName", { required: true, span: true })}
-      {field("tradeName", { span: true })}
+      {!individual && field("tradeName", { span: true })}
     </fieldset>}
 
     {(!wizard || (step === "data" && editing)) && <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-6">
@@ -402,26 +436,26 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
     </fieldset>}
 
     {showFiscal && <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2">
-      {section(t("sectionFiscal"), wizard ? t("stepHint.fiscal") : undefined)}
-      {wizard && <><Field label={t("taxRegime")} required error={fieldErrors.taxRegime}>{(props) => <Select {...props} value={values.taxRegime} onChange={(event) => { set("taxRegime", event.target.value); if (!allowsSpecialTaxRegime(event.target.value as TaxRegime)) set("specialRegime", "0"); }}><option value="">{t("selectTaxRegime")}</option>{SUPPORTED_TAX_REGIMES.map((regime) => <option key={regime}>{regime}</option>)}</Select>}</Field>
+      {section(individual ? ti("location") : t("sectionFiscal"), individual ? ti("guide." + kind) : wizard ? t("stepHint.fiscal") : undefined)}
+      {wizard && !individual && <><Field label={t("taxRegime")} required error={fieldErrors.taxRegime}>{(props) => <Select {...props} value={values.taxRegime} onChange={(event) => { set("taxRegime", event.target.value); if (!allowsSpecialTaxRegime(event.target.value as TaxRegime)) set("specialRegime", "0"); }}><option value="">{t("selectTaxRegime")}</option>{SUPPORTED_TAX_REGIMES.map((regime) => <option key={regime}>{regime}</option>)}</Select>}</Field>
       {allowsSpecialTaxRegime(values.taxRegime as TaxRegime) && <Field label={t("specialRegime")} hint={t("specialRegimeHint")} error={fieldErrors.specialRegime}>{(props) => <Select {...props} value={values.specialRegime} onChange={(event) => set("specialRegime", event.target.value)}>{SPECIAL_TAX_REGIME_CODES.map((code) => <option key={code} value={code}>{t(`specialRegimes.${code}`)}</option>)}</Select>}</Field>}
       <p className="text-sm text-text-3 sm:col-span-2">{t("regimeDerived")}</p></>}
       {isSimples && <>
         {field("simplesRate", { required: true, maxLength: 6, mono: true, inputMode: "text", hint: t("hints.simplesRate") })}
         {field("simplesIssRate", { maxLength: 6, mono: true, inputMode: "text", hint: t("hints.simplesIssRate") })}
       </>}
-      {field("municipalReg", { maxLength: 20, mono: true, hint: t("hints.municipalReg") })}
-      {values.municipalReg.trim() && (
+      {services && field("municipalReg", { maxLength: 20, mono: true, hint: individual ? undefined : t("hints.municipalReg") })}
+      {services && values.municipalReg.trim() && (
         <label className="flex items-start gap-2.5 text-[13px] text-text-2 sm:col-span-2">
           <input type="checkbox" className="mt-0.5" checked={sendMunicipalReg} onChange={(event) => setSendMunicipalReg(event.target.checked)} />
           <span>{t("sendMunicipalReg")}<span className="mt-0.5 block text-[12px] text-text-4">{t("hints.sendMunicipalReg")}</span></span>
         </label>
       )}
-      <Field label={t("openingDate")} optionalLabel={t("optional")} error={fieldErrors.openingDate || undefined} hint={t("hints.openingDate")}>
+      {!individual && <Field label={t("openingDate")} optionalLabel={t("optional")} error={fieldErrors.openingDate || undefined} hint={t("hints.openingDate")}>
         {(props) => <input {...props} type="date" className="field" value={values.openingDate} onChange={(event) => set("openingDate", event.target.value)} />}
-      </Field>
+      </Field>}
       {field("municipalityCode", { required: true, maxLength: 7, mask: maskDigits(7), inputMode: "numeric", mono: true })}
-      <MunicipalityAgreementNotice municipalityCode={values.municipalityCode} taxRegime={values.taxRegime} className="sm:col-span-2" />
+      {services && <><MunicipalityAgreementNotice municipalityCode={values.municipalityCode} taxRegime={values.taxRegime} className="sm:col-span-2" />
       <Field label={t("defaultServiceCode")} optionalLabel={t("optional")} error={fieldErrors.defaultServiceCode || undefined} hint={t("hints.defaultServiceCode")} className="sm:col-span-2">
         {(props) => <ServiceCodeCombobox {...props} value={values.defaultServiceCode} onChange={(code) => set("defaultServiceCode", code)} />}
       </Field>
@@ -431,7 +465,8 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
           <Button variant="ghost" onClick={() => set("defaultServiceCode", suggestedService.code)}>{t("serviceSuggestion.use")}</Button>
         </div>
       )}
-      {!wizard && <p className="field-hint sm:col-span-2">{t("editFiscalHint")}</p>}
+      </>}
+      {!individual && !wizard && <p className="field-hint sm:col-span-2">{t("editFiscalHint")}</p>}
     </fieldset>}
 
     {nfeAvailable && <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2">
@@ -448,9 +483,10 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
       <div>{wizard && stepIndex > 0 && <Button variant="ghost" onClick={() => { setError(null); setStepIndex((i) => i - 1); }} disabled={saving}>{t("back")}</Button>}</div>
       <div className="flex gap-3">
         <Button variant="ghost" onClick={onCancel} disabled={saving}>{t("cancel")}</Button>
-        <Button type="submit" variant="accent" loading={saving} disabled={wizard && step === "cnpj" && !canContinue}>{last ? (wizard ? t("createCompany") : t("save")) : t("next")}</Button>
+        <Button type="submit" variant="accent" loading={saving} disabled={wizard && step === "cnpj" && !canContinue}>{last ? (individual ? ti("save") : wizard ? t("createCompany") : t("save")) : t("next")}</Button>
       </div>
     </div>
-    {wizard && last && <p className="-mt-3 text-left text-[12.5px] text-text-4">{canUploadCertificate ? t("certificateNext") : td("noCertificatePermission")}</p>}
+    {wizard && last && individual && <p className="text-sm text-text-3">{ti("limit")}</p>}
+    {wizard && last && !individual && <p className="-mt-3 text-left text-[12.5px] text-text-4">{canUploadCertificate ? t("certificateNext") : td("noCertificatePermission")}</p>}
   </form>;
 }

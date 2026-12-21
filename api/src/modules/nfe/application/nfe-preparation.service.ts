@@ -1,3 +1,6 @@
+import { ruralDraft } from '../domain/rural-tax';
+import { dhEmiFor } from '@/infra/external/nfe/sefaz/uf';
+import { assertIssuanceAvailable } from '@/modules/company/domain/issuer-kind';
 import { Inject, Injectable } from '@nestjs/common';
 import { ICertificateRepository } from '@/modules/certificate/domain/certificate.repository';
 import { CompanyService } from '@/modules/company/application/company.service';
@@ -49,6 +52,18 @@ export class NfePreparation {
       tenantId,
       environment,
     );
+    assertIssuanceAvailable(company, 'nfe', environment);
+    if (
+      company.issuerKind !== 'prpf' &&
+      input.items.some((item) => item.tax?.regularIndividual)
+    )
+      throw nfeValidationFailed([
+        {
+          field: 'items.tax',
+          code: 'INVALID_ISSUER',
+          message: 'Selecione um produtor rural.',
+        },
+      ]);
     const settings = await this.settingsRepository.find(
       input.companyId,
       tenantId,
@@ -71,16 +86,25 @@ export class NfePreparation {
     if (blocked) throw nfeConfigurationError(blocked);
     const issuer = nfeIssuerOf(company, settings);
     // `settings` is set: `nfeIssuerOf` would have thrown otherwise.
-    const built = buildDraft(
-      input,
-      issuer,
-      settings as NfeSettings,
-      environment,
-    );
+    let built = buildDraft(input, issuer, settings as NfeSettings, environment);
+    if (issuer.rural)
+      built = ruralDraft(
+        built,
+        input.items,
+        Number(dhEmiFor(issuer.uf, new Date()).slice(0, 4)),
+      );
     const issues = await runValidators(NFE_PRE_SEND_VALIDATORS, built, {
       environment,
     });
     if (issues.length > 0) throw nfeValidationFailed(issues);
+    if (issuer.rural)
+      return {
+        company,
+        settings: settings as NfeSettings,
+        issuer,
+        draft: built,
+        warnings: [],
+      };
     // The fiscal engine fills vTotTrib, the Simples credit and the like; what the customer sent wins.
     const { draft, warnings } = await this.productFiscal.enrich(
       built,

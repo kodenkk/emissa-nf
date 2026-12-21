@@ -1,4 +1,4 @@
-# Corvo NFS-e — API and worker
+# NotaPF NFS-e — API and worker
 
 <p>
   <img alt="NestJS 11" src="https://img.shields.io/badge/NestJS-11-e0234e" />
@@ -6,7 +6,7 @@
   <img alt="License: AGPL-3.0-only" src="https://img.shields.io/badge/license-AGPL--3.0--only-blue" />
 </p>
 
-NestJS backend that registers companies, calculates taxes, issues NFS-e on the national standard (and NF-e and NFC-e, live only when `NFE_PRODUCTION_ENABLED=true`) and reports the result by webhook. Part of the [Corvo monorepo](../README.md); the dashboard is in [`web/`](../web/README.md).
+NestJS backend that registers companies, calculates taxes, issues NFS-e on the national standard (and NF-e and NFC-e, live only when `NFE_PRODUCTION_ENABLED=true`) and reports the result by webhook. Part of the [NotaPF monorepo](../README.md); the dashboard is in [`web/`](../web/README.md).
 
 ## 📑 Contents
 

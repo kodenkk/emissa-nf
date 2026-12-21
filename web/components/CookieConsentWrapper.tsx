@@ -8,6 +8,7 @@ import { useCookieConsent } from "@/lib/consent";
 export function CookieConsentWrapper() {
   const consent = useCookieConsent();
   const pathname = usePathname();
+  if (pathname === "/pt/questionario") return null;
   const documentOrAccount = /^\/(?:en\/|pt\/)?(?:login|app|terms|privacy|dpa|security)(?:\/|$)/.test(pathname);
 
   if (consent === "accepted") {

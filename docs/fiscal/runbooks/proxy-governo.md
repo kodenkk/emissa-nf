@@ -21,7 +21,7 @@ fica **fora da Guara**. Fora disso, tudo vai direto, como sempre.
 - **O que passa por ele:** NFS-e (Sefin e ADN), NF-e e NFC-e (SEFAZ e SVC). A consulta de CNPJ, a
   calculadora RTC e qualquer outro site **não** passam.
 - **Segurança:** o proxy só faz um túnel (`CONNECT`). O certificado A1 da empresa e as notas
-  continuam cifrados de ponta a ponta entre a Corvo e o governo; o proxy só vê bytes cifrados.
+  continuam cifrados de ponta a ponta entre a NotaPF e o governo; o proxy só vê bytes cifrados.
   A senha do proxy nunca vai para log nem para e-mail (aparece como `http://***@host:porta`).
 - **Lista de hosts:** exata, nada de `*.gov.br`. A API e o proxy usam a mesma lista (um teste
   confere que são iguais).

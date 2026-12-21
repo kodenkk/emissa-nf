@@ -1,3 +1,5 @@
+import { rentalXmlOf } from '@/modules/invoice/domain/fiscal/dps/rental-xml';
+import { validateDpsXmlShared } from '@/infra/xsd/dps-xsd-validator';
 import {
   resolveDpsLayout,
   XML_LAYOUT,
@@ -25,6 +27,7 @@ import {
   TipoAmbienteDps,
   buildDpsId,
   buildDpsXml,
+  signDpsXml,
   pendingEmissionId,
   ReceitaRejectionError,
   ValidationError,
@@ -415,9 +418,28 @@ export class OpenNfseProvider
     payload: IIssuePayload,
   ): Promise<PendingEvent> {
     const prepared = payload.preparedDps;
-    let signed: DpsDryRunResult;
+    let signed: Pick<DpsDryRunResult, 'dryRun' | 'xmlDpsAssinado'>;
     let idDps: string;
-    if (prepared) {
+    const rental = prepared && rentalXmlOf(prepared);
+    if (prepared && rental) {
+      const layout = this.xmlLayoutFor(
+        payload.environment,
+        new Date(prepared.infDPS.dhEmi ?? payload.issuedAt!),
+      );
+      if (
+        layout !== 'nt009-r1' ||
+        (!wasDpsXmlValidated(rental, layout) &&
+          !(await validateDpsXmlShared(rental, layout)).valid)
+      )
+        throw new Error('XML de locação inválido para o leiaute atual');
+      const cert = this.certificates.get(
+        payload.tenantId,
+        payload.pfxBuffer,
+        payload.p12Password,
+      );
+      signed = { dryRun: true, xmlDpsAssinado: signDpsXml(rental, cert) };
+      idDps = prepared.infDPS.Id;
+    } else if (prepared) {
       // The DpsBuilder just validated this exact XML; the XSD (the costliest step of an emission)
       // is skipped only when the bytes and the layout are the ones it validated.
       const xmlLayout = this.xmlLayoutFor(

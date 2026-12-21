@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { activityLinks } from "@/lib/activity-links";
 import { DOC_SLUGS } from "@/lib/docs/registry";
 import { BLOG_LOCALE, POSTS } from "@/lib/blog/registry";
 import { BLOG_PATH, postPath } from "@/lib/blog/seo";
@@ -23,9 +24,15 @@ export const LAST_MODIFIED = {
   legal: "2026-10-27",
 } as const;
 
-/** Paths (without locale) that exist in every language. */
+/** Paths without locale, with optional language restrictions. */
 export const PAGES: SitemapPage[] = [
-  { path: "", changeFrequency: "weekly", priority: 1, lastModified: LAST_MODIFIED.marketing },
+  { path: "", locales: ["pt"], changeFrequency: "weekly", priority: 1, lastModified: "2026-12-17" },
+  ...activityLinks.map(({ slug }): SitemapPage => ({
+    path: "/" + slug, locales: ["pt"], changeFrequency: "monthly", priority: 0.8, lastModified: "2026-12-17",
+  })),
+  { path: "/questionario", locales: ["pt"], changeFrequency: "monthly", priority: 0.9, lastModified: "2026-12-15" },
+  { path: "/plano-emissao", locales: ["pt"], changeFrequency: "monthly", priority: 0.8, lastModified: "2026-12-17" },
+  { path: "/empresas", changeFrequency: "weekly", priority: 0.9, lastModified: "2026-12-15" },
   { path: "/start", changeFrequency: "monthly", priority: 0.9, lastModified: LAST_MODIFIED.marketing },
   { path: "/integrations", changeFrequency: "monthly", priority: 0.8, lastModified: LAST_MODIFIED.products },
   { path: "/nf-e", changeFrequency: "monthly", priority: 0.7, lastModified: LAST_MODIFIED.products },

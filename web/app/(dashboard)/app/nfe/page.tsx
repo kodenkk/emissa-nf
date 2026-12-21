@@ -1,5 +1,6 @@
 "use client";
 
+import { useProfiles } from "@/components/individual/profile-context";
 import { Select } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -19,6 +20,12 @@ import { PageHeader } from "@/components/ui/page-header";
 
 /** Notes of goods (NF-e): newest first, filtered by company and state. */
 export default function NfeListPage() {
+  const profiles=useProfiles();
+  if(profiles?.loading)return null;
+  const id=profiles?.current?.issuerKind==="prpf"?profiles.current.id:"";
+  return <GoodsHistory key={id} initialId={id}/>;
+}
+function GoodsHistory({initialId}:{initialId:string}) {
   const t = useTranslations("Nfe");
   const tc = useTranslations("Common");
   const locale = useLocale();
@@ -30,7 +37,7 @@ export default function NfeListPage() {
         ? t("liveNotice")
         : t("form.productionLocked");
   const [model, setModel] = useState<NfeKind | "all">("nfe");
-  const [companyId, setCompanyId] = useState("");
+  const [companyId, setCompanyId] = useState(initialId);
   const [status, setStatus] = useState<NfeStatus | "">("");
   const [companies, setCompanies] = useState<Company[]>([]);
   const { items, loading, loadingMore, hasMore, error, loadMore } = useCursorPagination(
@@ -79,7 +86,7 @@ export default function NfeListPage() {
         actions={
           <>
             <Link href="/app/nfe/number-gaps" className="btn btn-secondary"><ListChecks size={15} aria-hidden />{t("gaps.open")}</Link>
-            {can("nfe.documents.issue") && <Link href="/app/nfe/new" className="btn btn-accent"><Plus size={15} aria-hidden />{t("new.open")}</Link>}
+            {can("nfe.documents.issue") && <Link href={companies.some(c=>c.id===companyId&&c.issuerKind==="prpf")||companyId&&companyId===initialId?"/app/companies/"+companyId+"#emitir":"/app/nfe/new"} className="btn btn-accent"><Plus size={15} aria-hidden />{t("new.open")}</Link>}
           </>
         }
       />

@@ -8,22 +8,23 @@ import { getDocsTree } from "@/lib/docs/registry";
 const WEB = join(__dirname, "..");
 const read = (path: string) => readFileSync(join(WEB, path), "utf8");
 
-/** Every corvo.tech URL that the site actually serves. */
+/** Every emissa.kodenk.com.br URL that the site actually serves. */
 const knownUrls = () =>
   new Set([
     ...sitemap().map((entry) => entry.url),
-    "https://www.corvo.tech/llms.txt",
-    "https://www.corvo.tech/llms-full.txt",
-    "https://www.corvo.tech/pt/llms.txt",
-    "https://www.corvo.tech/pt/llms-full.txt",
-    "https://www.corvo.tech/sitemap.xml",
-    "https://www.corvo.tech/robots.txt",
+    "https://emissa.kodenk.com.br/openapi.json",
+    "https://emissa.kodenk.com.br/llms.txt",
+    "https://emissa.kodenk.com.br/llms-full.txt",
+    "https://emissa.kodenk.com.br/pt/llms.txt",
+    "https://emissa.kodenk.com.br/pt/llms-full.txt",
+    "https://emissa.kodenk.com.br/sitemap.xml",
+    "https://emissa.kodenk.com.br/robots.txt",
   ]);
 
 const siteLinks = (text: string) =>
-  [...text.matchAll(/https:\/\/www\.corvo\.tech(\/[^\s)`"'<>]*)?/g)]
+  [...text.matchAll(/https:\/\/emissa\.kodenk\.com\.br(\/[^\s)`"'<>]*)?/g)]
     .map((match) => match[0].replace(/[.,;:]+$/, ""))
-    .filter((url) => !url.includes("/login") && url !== "https://www.corvo.tech");
+    .filter((url) => !url.includes("/login") && url !== "https://emissa.kodenk.com.br");
 
 describe("links in the generated llms.txt and llms-full.txt", () => {
   for (const locale of ["en", "pt"] as const) {

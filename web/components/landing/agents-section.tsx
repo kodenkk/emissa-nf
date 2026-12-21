@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
+import { useReducedMotion } from "./use-reduced-motion";
 import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { MCP_SERVER_URL } from "@/lib/mcp-config";
 import { cn } from "@/lib/utils";
 
-const CONNECT_COMMAND = `claude mcp add --transport http corvo ${MCP_SERVER_URL}`;
+const CONNECT_COMMAND = `claude mcp add --transport http notapf ${MCP_SERVER_URL}`;
 const AGENTS = ["Claude Code", "Claude Desktop", "Cursor", "VS Code", "Codex", "Windsurf"] as const;
 
 /** Delays (s) of the scripted conversation; reduced motion shows everything at once. */
@@ -28,15 +29,15 @@ function CopyCommand() {
     }
   };
   return (
-    <div className="flex items-start gap-2 rounded-[11px] border border-white/[0.08] bg-[#080808] py-1.5 pl-4 pr-1.5">
+    <div className="flex items-start gap-2 rounded-[11px] border border-border bg-surface-alt py-1.5 pl-4 pr-1.5">
       <span aria-hidden className="select-none py-2 font-mono text-[13px] leading-snug text-accent">$</span>
       <code className="min-w-0 flex-1 py-1.5 font-mono text-[12.5px] leading-snug text-text-2">
-        claude mcp add --transport http corvo <span className="whitespace-nowrap">{MCP_SERVER_URL}</span>
+        claude mcp add --transport http notapf <span className="wrap-anywhere">{MCP_SERVER_URL}</span>
       </code>
       <button
         type="button"
         onClick={() => void copy()}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-white/[0.08] px-3 py-2 text-[12px] text-text-2 transition-colors hover:bg-white/[0.05] hover:text-text"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-border px-3 py-2 text-[12px] text-text-2 transition-colors hover:bg-hover hover:text-text"
       >
         {copied ? <Check size={13} className="text-accent" aria-hidden /> : <Copy size={13} aria-hidden />}
         {copied ? t("copied") : t("copy")}
@@ -61,10 +62,10 @@ function ToolCall({ name, result, delay, show, instant }: { name: string; result
   );
 }
 
-/** The Claude Code conversation that issues an invoice through the Corvo MCP server. */
+/** The Claude Code conversation that issues an invoice through the NotaPF MCP server. */
 export function Conversation({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("LandingAgents.chat");
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const [authorized, setAuthorized] = useState(false);
@@ -87,8 +88,8 @@ export function Conversation({ compact = false }: { compact?: boolean }) {
   });
 
   return (
-    <div ref={ref} className="relative overflow-hidden rounded-[8px] border border-border-strong bg-[#0a0a0a]">
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-3.5">
+    <div ref={ref} className="relative overflow-hidden rounded-[8px] border border-border-strong bg-surface">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
         <span className="flex items-center gap-2.5 font-mono text-[11.5px] text-text-3">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/60" />
@@ -96,13 +97,13 @@ export function Conversation({ compact = false }: { compact?: boolean }) {
           </span>
           {t("status")}
         </span>
-        <span className="rounded-full border border-white/[0.08] px-2.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-text-3">{t("env")}</span>
+        <span className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-text-3">{t("env")}</span>
       </div>
 
       <div className={cn("flex flex-col", compact ? "gap-3 px-4 py-4" : "min-h-[392px] gap-5 px-5 py-6 sm:px-6")}>
         <motion.div {...fade(STEP.you)} className="max-w-[88%] self-end">
           {!compact && <p className="mb-1.5 text-right font-mono text-[10px] tracking-[0.14em] text-text-4">{t("you")}</p>}
-          <p className={cn("rounded-2xl rounded-tr-md border border-white/[0.08] bg-white/[0.05] text-text", compact ? "line-clamp-2 px-3 py-2 text-[12.5px] leading-snug" : "px-4 py-3 text-[14px] leading-relaxed")}>{t("prompt")}</p>
+          <p className={cn("rounded-2xl rounded-tr-md border border-border bg-accent-surface text-text", compact ? "line-clamp-2 px-3 py-2 text-[12.5px] leading-snug" : "px-4 py-3 text-[14px] leading-relaxed")}>{t("prompt")}</p>
         </motion.div>
 
         <div className={cn("flex flex-col", compact ? "gap-2.5" : "gap-3")}>
@@ -113,7 +114,7 @@ export function Conversation({ compact = false }: { compact?: boolean }) {
           </div>
           {!compact && <motion.p {...fade(STEP.reply)} className="text-[14px] leading-relaxed text-text-2">{t("reply")}</motion.p>}
 
-          <motion.div {...fade(STEP.card)} className={cn("flex items-center justify-between gap-4 rounded-[14px] border border-white/[0.08] bg-[#101010]", compact ? "p-3" : "mt-1 p-4")}>
+          <motion.div {...fade(STEP.card)} className={cn("flex items-center justify-between gap-4 rounded-[14px] border border-border bg-bg", compact ? "p-3" : "mt-1 p-4")}>
             <div className="min-w-0">
               <p className="font-mono text-[10px] tracking-[0.14em] text-text-4">{t("card.label")}</p>
               <p className={cn("mt-1 font-semibold tracking-[-0.03em] tabular-nums text-text", compact ? "text-[18px]" : "text-[22px]")}>R$ 450,00</p>
@@ -125,7 +126,7 @@ export function Conversation({ compact = false }: { compact?: boolean }) {
               aria-live="polite"
               className={cn(
                 "shrink-0 rounded-full border px-3 py-1.5 font-mono text-[11px] tracking-[0.04em] transition-colors duration-500",
-                authorized ? "border-accent/40 bg-accent/10 text-accent" : "border-white/[0.1] bg-white/[0.04] text-text-3",
+                authorized ? "border-accent/40 bg-accent/10 text-accent" : "border-border bg-surface-alt text-text-3",
               )}
             >
               {authorized ? t("card.authorized") : t("card.queued")}

@@ -78,7 +78,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
     idempotent: true,
   }),
   company_update: write('Update a company', { idempotent: true }),
-  mei_limit_set_manual_revenue: write('Set revenue billed outside Corvo', {
+  mei_limit_set_manual_revenue: write('Set revenue billed outside NotaPF', {
     idempotent: true,
   }),
   customer_update: write('Update a customer', { idempotent: true }),

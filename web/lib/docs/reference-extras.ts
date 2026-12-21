@@ -4,7 +4,7 @@ import type { DocBlock, DocsLocale, EndpointBlock, ParamRow } from "./types";
  * Reference blocks for the public routes that have no hand-written entry in the
  * content trees. Both languages come from one builder so they cannot drift apart.
  * The shapes follow the public contract (docs/openapi/openapi.json, also served at
- * https://corvo.tech/openapi.json): when a field changes there, change it here.
+ * https://emissa.kodenk.com.br/openapi.json): when a field changes there, change it here.
  */
 const FULL = ["full_access"];
 const READ = ["full_access", "invoices_view", "invoices_read_write"];
@@ -34,7 +34,7 @@ interface Spec {
 
 function endpoint(s: Spec): EndpointBlock {
   const url = `$BASE_URL${s.path.replace("/v1", "")}${s.query ?? ""}`;
-  const key = `-H "X-API-Key: $CORVO_API_KEY"`;
+  const key = `-H "X-API-Key: $EMISSA_API_KEY"`;
   const hasBody = s.body !== undefined;
   const curl = [
     `curl ${s.method === "GET" ? "" : `-X ${s.method} `}"${url}"`.replace(
@@ -52,7 +52,7 @@ function endpoint(s: Spec): EndpointBlock {
   const nodePath = s.path.replace("/v1", "") + (s.query ?? "");
   const node = `const res = await fetch(BASE_URL + "${nodePath}", {${s.method === "GET" ? "" : `\n  method: "${s.method}",`}
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,${hasBody ? `\n    "Content-Type": "application/json",` : ""}
+    "X-API-Key": process.env.EMISSA_API_KEY,${hasBody ? `\n    "Content-Type": "application/json",` : ""}
   },${hasBody ? `\n  body: JSON.stringify(${JSON.stringify(s.body)}),` : ""}
 });
 const body = await res.json();`;
@@ -423,8 +423,8 @@ export function companyToolsBlocks(locale: DocsLocale): DocBlock[] {
     {
       kind: "text",
       body: t(
-        "On the 1st of each month Corvo e-mails the accountant a ZIP with the XML and PDF of the previous month (see `GET /v1/companies/:companyId/invoice-package`). Live companies only.",
-        "No dia 1º de cada mês a Corvo envia ao contador, por e-mail, um ZIP com o XML e o PDF do mês anterior (veja `GET /v1/companies/:companyId/invoice-package`). Somente empresas em produção.",
+        "On the 1st of each month NotaPF e-mails the accountant a ZIP with the XML and PDF of the previous month (see `GET /v1/companies/:companyId/invoice-package`). Live companies only.",
+        "No dia 1º de cada mês a NotaPF envia ao contador, por e-mail, um ZIP com o XML e o PDF do mês anterior (veja `GET /v1/companies/:companyId/invoice-package`). Somente empresas em produção.",
       ),
     },
     endpoint({
@@ -517,8 +517,8 @@ export function companyToolsBlocks(locale: DocsLocale): DocBlock[] {
     {
       kind: "text",
       body: t(
-        "A MEI company can see how much of the yearly limit (R$ 81,000; proportional in the year the company opened) is used. Revenue is the sum of the NFS-e issued by Corvo, the NFS-e from the national portal issued elsewhere, and an amount you inform for what was issued outside Corvo (NF-e and NFC-e issued elsewhere only count if you inform them). Up to 20% over the limit (R$ 97,200) the company pays tax on the excess and becomes ME the next year; above that it is excluded from MEI retroactively to January. The limit only warns: it never blocks an emission. Set `openingDate` (`YYYY-MM-DD`) on the company, with `POST` or `PATCH /v1/companies`, to get the proportional limit in the first year.",
-        "Uma empresa MEI vê quanto do limite do ano (R$ 81.000; proporcional no ano de abertura) já foi usado. O faturamento soma as NFS-e emitidas pela Corvo, as NFS-e do portal nacional emitidas em outro lugar e o valor que você informa do que foi emitido fora da Corvo (NF-e e NFC-e emitidas em outro sistema só contam se você informar). Até 20% acima do limite (R$ 97.200) a empresa paga imposto sobre o excesso e vira ME no ano seguinte; acima disso é desenquadrada do MEI desde janeiro. O limite só avisa: nunca bloqueia uma emissão. Informe `openingDate` (`YYYY-MM-DD`) na empresa, com `POST` ou `PATCH /v1/companies`, para ter o limite proporcional no primeiro ano.",
+        "A MEI company can see how much of the yearly limit (R$ 81,000; proportional in the year the company opened) is used. Revenue is the sum of the NFS-e issued by NotaPF, the NFS-e from the national portal issued elsewhere, and an amount you inform for what was issued outside NotaPF (NF-e and NFC-e issued elsewhere only count if you inform them). Up to 20% over the limit (R$ 97,200) the company pays tax on the excess and becomes ME the next year; above that it is excluded from MEI retroactively to January. The limit only warns: it never blocks an emission. Set `openingDate` (`YYYY-MM-DD`) on the company, with `POST` or `PATCH /v1/companies`, to get the proportional limit in the first year.",
+        "Uma empresa MEI vê quanto do limite do ano (R$ 81.000; proporcional no ano de abertura) já foi usado. O faturamento soma as NFS-e emitidas pela NotaPF, as NFS-e do portal nacional emitidas em outro lugar e o valor que você informa do que foi emitido fora da NotaPF (NF-e e NFC-e emitidas em outro sistema só contam se você informar). Até 20% acima do limite (R$ 97.200) a empresa paga imposto sobre o excesso e vira ME no ano seguinte; acima disso é desenquadrada do MEI desde janeiro. O limite só avisa: nunca bloqueia uma emissão. Informe `openingDate` (`YYYY-MM-DD`) na empresa, com `POST` ou `PATCH /v1/companies`, para ter o limite proporcional no primeiro ano.",
       ),
     },
     endpoint({
@@ -555,8 +555,8 @@ export function companyToolsBlocks(locale: DocsLocale): DocBlock[] {
       scopes: FULL,
       success: "200 OK",
       summary: t(
-        "Sets what the company invoiced outside Corvo in a year (NF-e and NFC-e from other systems, for example). Answers like the `GET`. Needs `nfse.companies.manage`.",
-        "Define o que a empresa faturou fora da Corvo em um ano (NF-e e NFC-e de outros sistemas, por exemplo). Responde como o `GET`. Exige `nfse.companies.manage`.",
+        "Sets what the company invoiced outside NotaPF in a year (NF-e and NFC-e from other systems, for example). Answers like the `GET`. Needs `nfse.companies.manage`.",
+        "Define o que a empresa faturou fora da NotaPF em um ano (NF-e e NFC-e de outros sistemas, por exemplo). Responde como o `GET`. Exige `nfse.companies.manage`.",
       ),
       body: { year: 2026, amount: 2000 },
       params: {

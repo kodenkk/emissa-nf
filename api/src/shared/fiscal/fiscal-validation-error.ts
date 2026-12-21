@@ -1,4 +1,6 @@
 export type FiscalIssueCode =
+  | 'issuer_kind_mismatch'
+  | 'individual_issuance_unavailable'
   | 'required'
   | 'blank'
   | 'too_long'

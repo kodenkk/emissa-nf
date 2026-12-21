@@ -12,6 +12,7 @@ export const CLIENT_NAMESPACES = [
   "Nav",
   "Language",
   "Hero",
+  "Individual",
   "Dashboard",
   "Flow",
   "FreeTrial",

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Este formulário ajuda a separar o problema em um de três grupos: **configuração do emitente**, **bug da Corvo** ou **mudança do lado do provedor** (Sefin Nacional, Calculadora RTC ou parametrização do município). / This form helps split a rejection into: issuer configuration, Corvo bug, or a provider-side change.
+        Este formulário ajuda a separar o problema em um de três grupos: **configuração do emitente**, **bug da NotaPF** ou **mudança do lado do provedor** (Sefin Nacional, Calculadora RTC ou parametrização do município). / This form helps split a rejection into: issuer configuration, NotaPF bug, or a provider-side change.
 
         **Não informe dados privados.** Esta issue é pública. Não cole CNPJ, CPF, nomes, e-mails, endereços, valores de notas, chaves de acesso, números de nota, chaves de API, certificados ou tokens, nem reais nem "trocados".
 
@@ -17,15 +17,15 @@ body:
     attributes:
       label: Onde roda
       options:
-        - Corvo nuvem (corvo.tech)
+        - NotaPF nuvem (emissa.kodenk.com.br)
         - Self-hosted
     validations:
       required: true
   - type: input
     id: corvo-version
     attributes:
-      label: Versão ou commit da Corvo
-      description: Version or commit of Corvo.
+      label: Versão ou commit da NotaPF
+      description: Version or commit of NotaPF.
       placeholder: "main em abc1234"
     validations:
       required: true

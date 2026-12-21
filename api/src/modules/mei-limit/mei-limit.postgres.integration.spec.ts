@@ -101,7 +101,7 @@ describePostgres('MEI limit on PostgreSQL', () => {
     );
   };
 
-  it('A: counts authorized notes of Corvo, NFS-e by its value and NF-e/NFC-e by vNF, and leaves out cancelled, rejected and test notes', async () => {
+  it('A: counts authorized notes of NotaPF, NFS-e by its value and NF-e/NFC-e by vNF, and leaves out cancelled, rejected and test notes', async () => {
     await addInvoice(1000, '2026-03-10T12:00:00Z');
     await addInvoice(500, '2026-03-11T12:00:00Z', { status: 'cancelled' });
     await addInvoice(500, '2026-03-11T12:00:00Z', { status: 'rejected' });
@@ -122,7 +122,7 @@ describePostgres('MEI limit on PostgreSQL', () => {
     expect((await revenue(2026)).corvo).toBe(130000 + 1000);
   });
 
-  it('B: counts the NFS-e of the portal that are not Corvo notes, once, and not the cancelled ones', async () => {
+  it('B: counts the NFS-e of the portal that are not NotaPF notes, once, and not the cancelled ones', async () => {
     const outside = KEY_OF_COMPANY.replace(/1$/, '2');
     const corvoNote = KEY_OF_COMPANY.replace(/1$/, '3');
     const cancelled = KEY_OF_COMPANY.replace(/1$/, '4');
@@ -135,7 +135,7 @@ describePostgres('MEI limit on PostgreSQL', () => {
 
     const result = await revenue();
     expect(result.portal).toBe(300000);
-    // The Corvo note is counted once, in A.
+    // The NotaPF note is counted once, in A.
     expect(result.corvo).toBe(130000 + 1000 + 80000);
   });
 

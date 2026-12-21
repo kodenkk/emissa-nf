@@ -6,12 +6,13 @@ import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
 import { shouldResumeInvite } from "@/lib/invite-token";
 import { useCompleteRegistration } from "@/lib/use-complete-registration";
+import { ProfileBoundary } from "@/components/individual/profile-context";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { ProfileNamePrompt } from "@/components/profile/name-prompt";
 import { canOpenPath, parentSection, permissionForPath } from "@/lib/route-permissions";
 import { Topbar } from "@/components/dashboard/topbar";
-import { CorvoLogo } from "@/components/ui/corvo-logo";
+import { NotaPFLogo } from "@/components/ui/notapf-logo";
 import { PortalStatusBanner } from "@/components/dashboard/portal-status-banner";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -30,6 +31,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const pathToPage: Record<string, string> = {
     "/app": t("Overview.title"),
+    "/app/pessoa": t("Book.space"),
+    "/app/pessoa/atividade": t("Book.activity"),
+    "/app/pessoa/notas": t("Book.center"),
+    "/app/pessoa/financeiro": t("Book.finance"),
+    "/app/pessoa/agenda": t("Book.agenda"),
+    "/app/pessoa/irpf": t("Book.report"),
+    "/app/pessoa/contatos": t("Book.contacts"),
     "/app/companies": t("Companies.title"),
     "/app/invoices": t("Invoices.title"),
     "/app/invoices/new": t("Invoices.newTitle"),
@@ -48,6 +56,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     "/app/settings": t("Settings.title"),
     "/app/admin": t("Admin.title"),
     "/app/admin/users": `${t("Admin.title")} / ${t("Admin.users.title")}`,
+    "/app/admin/questionario": `${t("Admin.title")} / ${t("Admin.nav.questionnaire")}`,
     "/app/admin/attention": `${t("Admin.title")} / ${t("Admin.attention.title")}`,
     "/app/admin/audit": `${t("Admin.title")} / ${t("Admin.audit.title")}`,
   };
@@ -111,7 +120,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         aria-live="polite"
         className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-bg text-[14px] text-text-3"
       >
-        <CorvoLogo size={22} variant="green" />
+        <NotaPFLogo size={32} alt="NotaPF" />
         <span>{t("Common.loading")}</span>
       </div>
     );
@@ -119,6 +128,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const permission = permissionForPath(pathname);
   return (
+    <ProfileBoundary path={pathname}>
     <div key={tenantId} className="flex min-h-dvh flex-row bg-bg font-sans text-text">
       {/* Mobile scrim */}
       {sidebarOpen && (
@@ -143,5 +153,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </main>
       </div>
     </div>
+    </ProfileBoundary>
   );
 }

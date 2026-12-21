@@ -1,3 +1,4 @@
+import { withRentalXml, rentalXmlOf } from './rental-xml';
 import {
   JustificativaSubstituicao,
   CodigoNaoNif,
@@ -63,7 +64,7 @@ function tribIssqnFor(
  * `regEspTrib` (RTC v1.01 `TSRegEspTrib`) from the stored special tax
  * regime. Rejects free text that predates this validation (old rows may
  * still hold it) and enforces E0174 (MEI) / E0175 (ME/EPP via Simples
- * Nacional, the only `regApTribSN` Corvo sends): both require regEspTrib=0.
+ * Nacional, the only `regApTribSN` NotaPF sends): both require regEspTrib=0.
  */
 function resolveRegEspTrib(
   specialTaxRegime: string | null,
@@ -569,7 +570,7 @@ export class DpsBuilder {
       dCompet: new Date(
         `${input.invoice.competenceDate.slice(0, 10)}T12:00:00Z`,
       ),
-      verAplic: input.invoice.environment === 'live' ? 'Corvo' : 'Corvo-test',
+      verAplic: input.invoice.environment === 'live' ? 'NotaPF' : 'NotaPF-test',
       servico: {
         cTribNac: serviceCode,
         // TSCodTribMun is 3 digits and '000' is E0315; a profile value in any other shape is not sent.
@@ -779,7 +780,9 @@ export class DpsBuilder {
 
     try {
       const xmlLayout = XML_LAYOUT[layout.id];
-      const dpsXml = buildDpsXml(dps, { layout: xmlLayout });
+      const serialized = buildDpsXml(dps, { layout: xmlLayout });
+      dps = withRentalXml(dps, serialized, result);
+      const dpsXml = rentalXmlOf(dps) ?? serialized;
       const validation = await validateDpsXmlShared(dpsXml, xmlLayout);
       if (validation.valid) rememberValidatedDpsXml(dpsXml, xmlLayout);
       if (!validation.valid) {
