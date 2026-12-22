@@ -2,16 +2,37 @@ import { POSTS, postToMarkdown } from "@/lib/blog/registry";
 import { blogUrl, postUrl } from "@/lib/blog/seo";
 import { DOC_GROUPS, getDocsTree } from "@/lib/docs/registry";
 import { sectionToMarkdown } from "@/lib/docs/to-markdown";
-import { faqMarkdown } from "@/lib/landing-faq";
+import { activityLinks } from "@/lib/activity-links";
+import { issuanceOffer } from "@/lib/issuance-offer";
+import { faqMarkdown, individualFaq } from "@/lib/landing-faq";
 import { nfeProductionEnabled } from "@/lib/nfe-availability";
-import { BUSINESS_COPY, SITE_URL, type SeoLocale, pageUrl } from "@/lib/seo";
+import { SITE_COPY, BUSINESS_COPY, SITE_URL, type SeoLocale, pageUrl } from "@/lib/seo";
 
 /**
  * llms.txt and llms-full.txt for both languages, generated from the docs
  * registry so the index never lists a page that does not exist.
  */
 
-/** Product summary and quick facts (English, unchanged from the former public/llms.txt). */
+function individualIntro(locale: SeoLocale) {
+  const pt = locale === "pt";
+  return [
+    "# NotaPF",
+    "> " + SITE_COPY[locale].tagline,
+    pt ? "## Nota fiscal para pessoa física" : "## Invoicing for individuals in Brazil (guides in Portuguese)",
+    [
+      `- [NotaPF — CNPJ técnico para pessoa física](${pageUrl("pt")})`,
+      `- [Preciso de CNPJ técnico?](${pageUrl("pt", "/questionario")})`,
+      ...activityLinks.map(({ slug, label }) => `- [${label}](${pageUrl("pt", "/" + slug)})`),
+      `- [${issuanceOffer.title}](${SITE_URL}${issuanceOffer.href})`,
+    ].join("\n"),
+  ].join("\n\n");
+}
+
+function businessHeading(locale: SeoLocale) {
+  const label = locale === "pt" ? "Empresas e desenvolvedores" : "Businesses and developers";
+  return `## [${label}](${pageUrl(locale, "/empresas")})`;
+}
+
 const enTypes = (live: boolean) =>
   `NotaPF covers NFS-e (services, on the national standard), NF-e (goods, model 55) and NFC-e (retail, model 65). All three use the same \`/v1/invoices\` routes, the same key and the same credit: send \`type: "nfe"\` or \`type: "nfce"\` (see the NF-e docs pages); a request without \`type\` is an NFS-e. ${
     live
@@ -26,9 +47,9 @@ const ptTypes = (live: boolean) =>
       : "A NF-e e a NFC-e estão em teste (homologação) por enquanto, sem valor fiscal; a produção chega em breve."
   } Valem para empresas do Simples Nacional e MEI, e a NotaPF calcula uma estimativa dos impostos delas (crédito do Simples e valor aproximado): você continua informando o CFOP, o NCM e o CSOSN de cada item.`;
 
-const enIntro = (live: boolean) => `# NotaPF
+const enIntro = (live: boolean) => `${businessHeading("en")}
 
-> NotaPF is a REST API and MCP server to issue Brazilian service invoices (NFS-e) on the national standard. It is built for developers, SaaS products, ERPs and AI agents that need to issue notes for MEI and Simples Nacional companies without learning the tax integration.
+> For businesses, NotaPF offers a REST API and MCP server to issue Brazilian service invoices (NFS-e) on the national standard. It is built for developers, SaaS products, ERPs and AI agents that need to issue notes for MEI and Simples Nacional companies without learning the tax integration.
 
 NotaPF registers issuer companies, stores their A1 certificates, calculates taxes before issuing, issues the NFS-e asynchronously, tracks every status change and delivers XML and PDF by link, webhook or email. ${enTypes(live)}
 
@@ -60,7 +81,7 @@ NotaPF registers issuer companies, stores their A1 certificates, calculates taxe
 - Multi-company: one account can hold many issuer companies, each with its own certificate.
 - Pricing: the first 5 invoices are free (no plan needed, no credit card) and the sandbox is always free. Plans Solo, Equipe, Empresa and Escala (monthly, or annual with 30% off) and single invoices at R$ 0,99 are public at \`GET https://emissa-api.kodenk.com.br/v1/plans\`. There is no overage billing.`;
 
-const ptIntro = (live: boolean) => `# NotaPF
+const ptIntro = (live: boolean) => `${businessHeading("pt")}
 
 > ${BUSINESS_COPY.pt.tagline}
 
@@ -164,6 +185,7 @@ export function buildLlmsTxt(locale: SeoLocale): string {
     `- ${labels.legal}`,
   ];
   return [
+    individualIntro(locale),
     (locale === "en" ? enIntro : ptIntro)(nfeProductionEnabled()),
     `## ${labels.docs}\n\n${docs.join("\n")}`,
     `## ${locale === "en" ? "Guides (blog, in Portuguese)" : "Guias (blog)"}\n\n${blogGuides(locale).join("\n")}`,
@@ -175,7 +197,11 @@ export function buildLlmsTxt(locale: SeoLocale): string {
 export function buildLlmsFull(locale: SeoLocale): string {
   const tree = getDocsTree(locale)!;
   const body = [
-    `# ${LABELS[locale].title}\n\n> ${BUSINESS_COPY[locale].tagline}\n\nBase URL: https://emissa-api.kodenk.com.br/v1 · MCP: https://emissa-api.kodenk.com.br/mcp · Site: ${pageUrl(locale, locale === "en" ? "/empresas" : "")}`,
+    individualIntro(locale),
+    `## Perguntas sobre CNPJ técnico\n\nSource: ${pageUrl("pt")}`,
+    ...individualFaq("pt").map(({ question, answer }) => `### ${question}\n\n${answer}`),
+    businessHeading(locale),
+    `## ${LABELS[locale].title}\n\n> ${BUSINESS_COPY[locale].tagline}\n\nBase URL: https://emissa-api.kodenk.com.br/v1 · MCP: https://emissa-api.kodenk.com.br/mcp · Site: ${pageUrl(locale, "/empresas")}`,
     sectionToMarkdown(tree.home, 2),
     `## ${LABELS[locale].faq}\n\n${faqMarkdown(locale)}`,
     ...allSlugs().map((slug) => `${sectionToMarkdown(tree.pages[slug], 2)}\n\nSource: ${pageUrl(locale, `/docs/${slug}`)}`),

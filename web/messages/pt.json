@@ -2483,7 +2483,7 @@
       "prpf": "Confira o município do estabelecimento rural. Tenha em mãos os dados da propriedade e verifique sua inscrição estadual com a Sefaz da sua região."
     },
     "title": "Nota fiscal para\nquem trabalha\npor conta própria.",
-    "intro": "Descubra se você precisa de um CNPJ técnico e veja como emitir notas fiscais como pessoa física, sem abrir uma empresa.",
+    "intro": "O NotaPF ajuda você a verificar se precisa de CNPJ técnico, simular tributos e emitir nota fiscal como pessoa física.",
     "start": "Cadastrar na NotaPF",
     "business": "Sou MEI ou empresa",
     "hint": "Já tem um CNPJ de pessoa física? Escolha sua atividade para começar.",

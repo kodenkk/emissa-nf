@@ -88,7 +88,7 @@ function HowItWorks() {
   ] as const;
   return (
     <section id="como-funciona" className="mx-auto max-w-[1248px] scroll-mt-20 px-5 py-14 sm:px-10 lg:py-20">
-      <h2 className="text-4xl font-semibold tracking-[-0.045em] lg:text-5xl">Do cadastro à primeira nota</h2>
+      <h2 className="text-4xl font-semibold tracking-[-0.045em] lg:text-5xl">Como emitir nota fiscal como pessoa física</h2>
       <ol className="mt-9 grid gap-8 md:grid-cols-3">
         {steps.map(([Icon, title, copy], index) => (
           <li key={title}>
@@ -175,7 +175,7 @@ export function IndividualIntro() {
         <HowItWorks />
         <IndividualDemo />
         <section id="guias" className="mx-auto max-w-[1248px] scroll-mt-20 px-5 py-14 sm:px-10 lg:py-20">
-          <h2 className="text-4xl font-semibold tracking-[-0.045em] lg:text-5xl">Guias por atividade</h2>
+          <h2 className="text-4xl font-semibold tracking-[-0.045em] lg:text-5xl">CNPJ técnico e nota fiscal por atividade</h2>
           <p className="mt-3 text-text-3">Veja quais documentos separar e o que conferir no seu caso.</p>
           <div className="mt-7 grid gap-x-12 sm:grid-cols-2">
             {activityLinks.map(({ slug, label }) => (

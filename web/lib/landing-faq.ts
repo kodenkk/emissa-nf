@@ -59,14 +59,18 @@ export function faqPageJsonLd(locale: SeoLocale) {
   return faqSchema(locale, "/empresas", landingFaq(locale));
 }
 
-export function individualFaqJsonLd(locale: SeoLocale) {
+export function individualFaq(locale: SeoLocale) {
   const copy = MESSAGES[locale].Individual;
   const items = ([1, 2, 3, 4] as const).map((n) => ({
     question: copy[`q${n}`],
     answer: copy[`a${n}`],
     url: pageUrl(locale),
   }));
-  return faqSchema(locale, "", items);
+  return items;
+}
+
+export function individualFaqJsonLd(locale: SeoLocale) {
+  return faqSchema(locale, "", individualFaq(locale));
 }
 
 function faqSchema(locale: SeoLocale, path: string, entries: Pick<FaqEntry, "question" | "answer" | "url">[]): Record<string, unknown> {

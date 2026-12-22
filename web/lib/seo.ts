@@ -35,7 +35,7 @@ export const SITE_COPY: Record<SeoLocale, SiteCopy> = {
   en: {
     title: "NotaPF — Individual CNPJ in Brazil",
     description: "Learn what an individual CNPJ is, when you might need one and how to add your existing registration to NotaPF without forming a company.",
-    tagline: "Individual CNPJ guide and profiles for independent professionals, landlords and farmers in Brazil.",
+    tagline: "NotaPF helps individuals in Brazil check whether they need a CNPJ técnico, preview taxes and issue invoices.",
     ogAlt: "NotaPF — Individual CNPJ in Brazil",
     keywords: ["individual CNPJ", "Brazil", "self-employed", "rental income", "rural producer"],
   },

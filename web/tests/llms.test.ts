@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { activityLinks } from "@/lib/activity-links";
+import { individualFaq } from "@/lib/landing-faq";
 import { DOC_SLUGS, getDocsTree } from "@/lib/docs/registry";
 import { buildLlmsFull, buildLlmsTxt } from "@/lib/llms";
 import { GET as rootIndex } from "@/app/llms.txt/route";
@@ -9,6 +11,13 @@ describe("llms.txt and llms-full.txt", () => {
     it(`lists every doc page in ${locale}`, () => {
       const index = buildLlmsTxt(locale);
       const full = buildLlmsFull(locale);
+      for (const content of [index, full]) {
+        for (const { slug } of activityLinks) expect(content).toContain(`/pt/${slug})`);
+        expect(content).toContain("/pt/questionario)");
+        expect(content).toContain("/pt/plano-emissao)");
+        expect(content.indexOf("/pt/questionario)")).toBeLessThan(content.indexOf(`/${locale}/empresas)`));
+      }
+      for (const { answer } of individualFaq("pt")) expect(full).toContain(answer);
       const tree = getDocsTree(locale)!;
       for (const slug of DOC_SLUGS) {
         expect(index).toContain(`https://emissa.kodenk.com.br/${locale}/docs/${slug})`);

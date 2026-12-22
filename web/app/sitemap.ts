@@ -26,7 +26,7 @@ export const LAST_MODIFIED = {
 
 /** Paths without locale, with optional language restrictions. */
 export const PAGES: SitemapPage[] = [
-  { path: "", locales: ["pt"], changeFrequency: "weekly", priority: 1, lastModified: "2026-12-17" },
+  { path: "", locales: ["pt"], changeFrequency: "weekly", priority: 1, lastModified: "2026-12-21" },
   ...activityLinks.map(({ slug }): SitemapPage => ({
     path: "/" + slug, locales: ["pt"], changeFrequency: "monthly", priority: 0.8, lastModified: "2026-12-17",
   })),

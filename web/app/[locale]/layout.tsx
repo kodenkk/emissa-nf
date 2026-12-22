@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CONTACT_EMAIL } from "@/lib/structured-data";
-import { ORGANIZATION_SAME_AS, ORGANIZATION_URL, SITE_COPY, SITE_NAME, SITE_URL, seoLocale } from "@/lib/seo";
+import { ORGANIZATION_SAME_AS, ORGANIZATION_URL, SITE_COPY, SITE_NAME, SITE_URL, pageUrl, seoLocale } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Providers } from "../providers";
 import { CookieConsentWrapper } from "@/components/CookieConsentWrapper";
@@ -79,8 +79,8 @@ export default async function LocaleLayout({
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         name: SITE_NAME,
-        url: `${SITE_URL}/${locale}`,
-        inLanguage: language,
+        url: pageUrl("pt"),
+        inLanguage: ["pt-BR", "en"],
         publisher: { "@id": `${SITE_URL}/#organization` },
       },
     ],
