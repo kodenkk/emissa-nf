@@ -1,0 +1,373 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		36298B62AF4D320D2BB696BD /* IssueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56A631C71FAB10676473A688 /* IssueView.swift */; };
+		3FC57E719CE5C91C3AF9B304 /* LibraryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2DE1DFC0345071376239E /* LibraryViews.swift */; };
+		7DC03CB40B60B9D3227CA336 /* receipt.png in Resources */ = {isa = PBXBuildFile; fileRef = 992D92A8E8DCC2B004BE92A1 /* receipt.png */; };
+		87F78AFB9D92B4673655AF0F /* wordmark.png in Resources */ = {isa = PBXBuildFile; fileRef = 8FD63D301C832B558F58C1C3 /* wordmark.png */; };
+		995ED0F6B29A753F1433CA8A /* SheetComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0735175FD3214B13C88FCA /* SheetComponents.swift */; };
+		9AAA3799F294DB22C981DF06 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FA3526D20F4F94C51E7A2B7 /* HomeView.swift */; };
+		9F9743831B2E71100BA8B833 /* NotaPFApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 193453608E000A3B5ECD3194 /* NotaPFApp.swift */; };
+		A15731B3A6F0EBB2672991D8 /* AccessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868876DBA83E4D6A3E6609B5 /* AccessView.swift */; };
+		BECFA82E770C2566D676D02E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 285A3D8CF074CC7643AB0B0D /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		193453608E000A3B5ECD3194 /* NotaPFApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotaPFApp.swift; sourceTree = "<group>"; };
+		285A3D8CF074CC7643AB0B0D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		56A631C71FAB10676473A688 /* IssueView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IssueView.swift; sourceTree = "<group>"; };
+		60B2DE1DFC0345071376239E /* LibraryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryViews.swift; sourceTree = "<group>"; };
+		628A7BA59BEF188EA434E7DE /* NotaPF.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NotaPF.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7FA3526D20F4F94C51E7A2B7 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		868876DBA83E4D6A3E6609B5 /* AccessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessView.swift; sourceTree = "<group>"; };
+		8FD63D301C832B558F58C1C3 /* wordmark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = wordmark.png; sourceTree = "<group>"; };
+		992D92A8E8DCC2B004BE92A1 /* receipt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = receipt.png; sourceTree = "<group>"; };
+		CF0735175FD3214B13C88FCA /* SheetComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetComponents.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		39E975643246F2822AD6520A /* NotaPF */ = {
+			isa = PBXGroup;
+			children = (
+				868876DBA83E4D6A3E6609B5 /* AccessView.swift */,
+				285A3D8CF074CC7643AB0B0D /* Assets.xcassets */,
+				7FA3526D20F4F94C51E7A2B7 /* HomeView.swift */,
+				56A631C71FAB10676473A688 /* IssueView.swift */,
+				60B2DE1DFC0345071376239E /* LibraryViews.swift */,
+				193453608E000A3B5ECD3194 /* NotaPFApp.swift */,
+				CF0735175FD3214B13C88FCA /* SheetComponents.swift */,
+			);
+			path = NotaPF;
+			sourceTree = "<group>";
+		};
+		857C62F66A75CC38205DA48D = {
+			isa = PBXGroup;
+			children = (
+				B521F1AF57595097B62C6C19 /* drawable-nodpi */,
+				39E975643246F2822AD6520A /* NotaPF */,
+				C5B63FC1DE92EF78C7F6E4FF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B521F1AF57595097B62C6C19 /* drawable-nodpi */ = {
+			isa = PBXGroup;
+			children = (
+				992D92A8E8DCC2B004BE92A1 /* receipt.png */,
+				8FD63D301C832B558F58C1C3 /* wordmark.png */,
+			);
+			name = "drawable-nodpi";
+			path = "../assets/drawable-nodpi";
+			sourceTree = "<group>";
+		};
+		C5B63FC1DE92EF78C7F6E4FF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				628A7BA59BEF188EA434E7DE /* NotaPF.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A57E44FE382B8C5DAE3EF41D /* NotaPF */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1FFAA12F6A74B0F73F8F870D /* Build configuration list for PBXNativeTarget "NotaPF" */;
+			buildPhases = (
+				F28B3FD89AFCC950721176BF /* Compilar NotaPFKit */,
+				4528A955C625C4F9D780A074 /* Sources */,
+				2DC49DDE8176AC110DAA026E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NotaPF;
+			packageProductDependencies = (
+			);
+			productName = NotaPF;
+			productReference = 628A7BA59BEF188EA434E7DE /* NotaPF.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DBC7DD1B60D49207EB74A309 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 6EE9B875CC1CDF15FB0D29F8 /* Build configuration list for PBXProject "NotaPF" */;
+			developmentRegion = "pt-BR";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"pt-BR",
+			);
+			mainGroup = 857C62F66A75CC38205DA48D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C5B63FC1DE92EF78C7F6E4FF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A57E44FE382B8C5DAE3EF41D /* NotaPF */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2DC49DDE8176AC110DAA026E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BECFA82E770C2566D676D02E /* Assets.xcassets in Resources */,
+				7DC03CB40B60B9D3227CA336 /* receipt.png in Resources */,
+				87F78AFB9D92B4673655AF0F /* wordmark.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F28B3FD89AFCC950721176BF /* Compilar NotaPFKit */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Compilar NotaPFKit";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\ncd \"$SRCROOT/..\"\nif [ -z \"${JAVA_HOME:-}\" ] && [ -d \"/Applications/Android Studio.app/Contents/jbr/Contents/Home\" ]; then\n  export JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\"\nfi\nexport ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4528A955C625C4F9D780A074 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A15731B3A6F0EBB2672991D8 /* AccessView.swift in Sources */,
+				9AAA3799F294DB22C981DF06 /* HomeView.swift in Sources */,
+				36298B62AF4D320D2BB696BD /* IssueView.swift in Sources */,
+				3FC57E719CE5C91C3AF9B304 /* LibraryViews.swift in Sources */,
+				9F9743831B2E71100BA8B833 /* NotaPFApp.swift in Sources */,
+				995ED0F6B29A753F1433CA8A /* SheetComponents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		415F43C4CD8DEEAB9059561E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		6BA9CBF39B7F5D67EFD7BC10 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = "$(inherited) \"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)\"";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = "$(inherited) -framework NotaPFKit";
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.kodenk.notapf;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E0446E1C575EB7B981808229 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E2898A3D78ACC5100FE867D0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = "$(inherited) \"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)\"";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = "$(inherited) -framework NotaPFKit";
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.kodenk.notapf;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1FFAA12F6A74B0F73F8F870D /* Build configuration list for PBXNativeTarget "NotaPF" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E2898A3D78ACC5100FE867D0 /* Debug */,
+				6BA9CBF39B7F5D67EFD7BC10 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6EE9B875CC1CDF15FB0D29F8 /* Build configuration list for PBXProject "NotaPF" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				415F43C4CD8DEEAB9059561E /* Debug */,
+				E0446E1C575EB7B981808229 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = DBC7DD1B60D49207EB74A309 /* Project object */;
+}

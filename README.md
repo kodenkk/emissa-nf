@@ -23,6 +23,8 @@ A NotaPF é uma API REST e um servidor MCP para emitir notas fiscais eletrônica
 
 [Início rápido](#início-rápido) · [Usar a API](#usar-a-api) · [Agentes de IA](#agentes-de-ia-mcp) · [Deploy](#deploy-em-produção) · [Desenvolver](#desenvolver) · [Documentação](#documentação) · [Contribuir](CONTRIBUTING.md)
 
+**Aplicativos para iPhone e Android** · [Configuração, acesso e emissão no mobile](mobile/README.md)
+
 ## Pessoa física com CNPJ técnico
 
 Em **Cadastros → Novo cadastro**, você pode salvar o perfil de autônomo ou profissional liberal, locador de imóveis ou produtor rural pessoa física. Abra o cadastro para calcular os tributos e solicitar uma NFS-e de serviços ou locação, ou uma NF-e rural. A produção fica desativada por padrão. Consulte o [guia de cadastro e os limites da versão](docs/fiscal/cnpj-pessoa-fisica.md).
