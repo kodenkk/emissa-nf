@@ -38,17 +38,21 @@ struct AccessView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: NotaSpace.section) {
                 Image(uiImage: UIImage(named: "wordmark.png") ?? UIImage())
                     .resizable().scaledToFit().frame(width: 125).padding(8)
                     .background(.white, in: RoundedRectangle(cornerRadius: 12)).accessibilityLabel("NotaPF")
                 AmountBanner(amount: "Sua NFS-e", caption: "Emissão e consulta")
                 if let challenge = model.state.challenge {
-                    Text("Confira seu e-mail").font(.title.bold())
+                    Text("Confira seu e-mail").font(NotaType.heading)
                     Text("Digite os seis números enviados para \(challenge.email).").foregroundStyle(Color.supporting)
-                    TextField("Código de acesso", text: $code)
-                        .textContentType(.oneTimeCode).keyboardType(.numberPad)
-                        .padding(16).entryBorder()
+                    EntryField(label: "Código de acesso", icon: "lock") {
+                        TextField("6 dígitos", text: $code, prompt: Text("6 dígitos").foregroundColor(.supporting))
+                            .textContentType(.oneTimeCode).keyboardType(.numberPad)
+                            .monospacedDigit().onChange(of: code) { _, input in
+                                code = String(input.filter { $0.isASCII && $0.isNumber }.prefix(6))
+                            }
+                    }
                     IssueButton(text: "Entrar", symbol: "arrow.right") {
                         model.notebook.verify(code: code)
                     }.disabled(code.count != 6)
@@ -61,20 +65,24 @@ struct AccessView: View {
                     }
                     Button("Alterar e-mail") { code = ""; model.notebook.resetCode() }.frame(minHeight: 44)
                 } else {
-                    Text("Acesse sua conta").font(.title.bold())
+                    Text("Acesse sua conta").font(NotaType.heading)
                     if useKey {
-                        SecureField("Chave da API", text: $token).textInputAutocapitalization(.never)
-                            .autocorrectionDisabled().padding(16).entryBorder()
+                        EntryField(label: "Chave da API", icon: "key") {
+                            SecureField("Cole sua chave", text: $token, prompt: Text("Cole sua chave").foregroundColor(.supporting)).textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                        }
                         Text("A chave define o ambiente. Ela precisa de acesso a empresas e notas e fica apenas na memória desta sessão.")
-                            .font(.subheadline).foregroundStyle(Color.supporting)
+                            .font(NotaType.detail).foregroundStyle(Color.supporting)
                         Link("Painel → Chaves de API", destination: URL(string: "https://emissa.kodenk.com.br/pt/app/api-keys")!)
                         IssueButton(text: "Conectar", symbol: "key") { model.notebook.connect(key: token) }
                             .disabled(token.isEmpty)
                     } else {
                         Text("Receba um código por e-mail. O acesso começa no ambiente de teste.")
                             .foregroundStyle(Color.supporting)
-                        TextField("Seu e-mail", text: $email).textContentType(.emailAddress).keyboardType(.emailAddress)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled().padding(16).entryBorder()
+                        EntryField(label: "Seu e-mail", icon: "envelope") {
+                            TextField("voce@exemplo.com", text: $email, prompt: Text("voce@exemplo.com").foregroundColor(.supporting)).textContentType(.emailAddress).keyboardType(.emailAddress)
+                                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        }
                         IssueButton(text: "Receber código", symbol: "envelope") {
                             model.notebook.requestCode(email: email)
                         }.disabled(email.isEmpty)
@@ -85,10 +93,10 @@ struct AccessView: View {
                             useKey.toggle()
                         }.frame(minHeight: 44)
                         Button("Explorar demonstração") { model.notebook.demo() }.frame(minHeight: 44)
-                    }.frame(maxWidth: .infinity)
+                    }.frame(maxWidth: .infinity).font(NotaType.action).foregroundStyle(Color.action)
                 }
                 if model.state.busy { ProgressView().frame(maxWidth: .infinity) }
-            }.padding(22)
-        }.scrollDismissesKeyboard(.interactively).disabled(model.state.busy).foregroundStyle(Color.navy)
+            }.padding(NotaSpace.page)
+        }.scrollDismissesKeyboard(.interactively).disabled(model.state.busy).foregroundStyle(Color.navy).background(Color.paper)
     }
 }

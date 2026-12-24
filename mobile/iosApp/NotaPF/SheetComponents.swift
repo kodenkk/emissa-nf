@@ -1,7 +1,6 @@
 import SwiftUI
 
 extension Color {
-    static let wash = Color.action.opacity(0.08)
     static let edge = Color.action.opacity(0.16)
     static let issue = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark ? UIColor(red: 1, green: 0.61, blue: 0.58, alpha: 1) :
@@ -32,19 +31,19 @@ struct SheetHeading: View {
     let action: () -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: NotaSpace.row) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(caption.uppercased()).tracking(1.3).font(.caption2.bold()).foregroundStyle(Color.action)
-                Text(title).font(.title.bold()).foregroundStyle(Color.navy).accessibilityAddTraits(.isHeader)
+                Text(caption.uppercased()).tracking(1.3).font(NotaType.eyebrow).foregroundStyle(Color.action)
+                Text(title).font(NotaType.heading).foregroundStyle(Color.navy).accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 0)
             Button(action: action) {
                 if editing {
-                    Label("Editar", systemImage: "pencil").font(.subheadline.bold())
+                    Label("Editar", systemImage: "pencil").font(NotaType.label)
                         .padding(.horizontal, 14).frame(minHeight: 44)
                         .background(Color.wash, in: Capsule())
                 } else {
-                    Image(systemName: "xmark").font(.body.weight(.semibold))
+                    Image(systemName: "xmark").font(NotaType.emphasis)
                         .frame(width: 44, height: 44).background(Color.wash, in: Circle())
                         .accessibilityLabel("Fechar")
                 }
@@ -73,7 +72,7 @@ struct ChoiceSheet: View {
         let matches = options.filter {
             search.isEmpty || $0.title.localizedCaseInsensitiveContains(search) || $0.detail.localizedCaseInsensitiveContains(search)
         }
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: NotaSpace.group) {
             SheetHeading(title: title, caption: caption) { dismiss() }
             if options.count > 6 {
                 HStack {
@@ -84,7 +83,7 @@ struct ChoiceSheet: View {
             ScrollView {
                 LazyVStack(spacing: 4) {
                     if matches.isEmpty {
-                        ContentUnavailableView("Nenhum resultado", systemImage: "magnifyingglass")
+                        NotaEmpty(title: "Nenhum resultado", symbol: "magnifyingglass", reset: { search = "" })
                     }
                     ForEach(matches) { option in
                         let active = option.id == selection
@@ -92,12 +91,12 @@ struct ChoiceSheet: View {
                             select(option.id)
                             dismiss()
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: NotaSpace.row) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(option.title).font(.body.weight(.semibold))
+                                    Text(option.title).font(NotaType.emphasis)
                                         .foregroundStyle(active ? Color.action : Color.navy)
                                     if !option.detail.isEmpty {
-                                        Text(option.detail).font(.subheadline).foregroundStyle(Color.supporting)
+                                        Text(option.detail).font(NotaType.detail).foregroundStyle(Color.supporting)
                                     }
                                 }
                                 Spacer()
@@ -115,7 +114,7 @@ struct ChoiceSheet: View {
                 }
             }.scrollDismissesKeyboard(.interactively)
         }
-        .padding(.horizontal, 20).padding(.top, 28)
+        .padding(.horizontal, NotaSpace.page).padding(.top, 28)
         .presentationDetents(size.isAccessibilitySize || options.count > 6 ? [.large] :
             [.height(CGFloat(112 + options.count * (options.contains { !$0.detail.isEmpty } ? 76 : 60))), .large])
         .notaSheet()
@@ -130,10 +129,10 @@ struct AmountBanner: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             Text(caption).font(.subheadline.weight(.medium))
-            Text(amount).font(.largeTitle.bold()).monospacedDigit()
+            Text(amount).font(NotaType.amount)
                 .lineLimit(size.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.58)
         }
-        .padding(20).padding(.trailing, size.isAccessibilitySize ? 0 : 77)
+        .padding(NotaSpace.page).padding(.trailing, size.isAccessibilitySize ? 0 : 77)
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
         .background(alignment: .trailing) {
@@ -151,10 +150,48 @@ struct AmountBanner: View {
 struct DetailGroup<Content: View>: View {
     @ViewBuilder let content: () -> Content
     var body: some View {
-        VStack(alignment: .leading, spacing: 16, content: content)
-            .font(.subheadline)
+        VStack(alignment: .leading, spacing: NotaSpace.group, content: content)
+            .font(NotaType.detail)
             .foregroundStyle(Color.navy)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18).entryBorder()
+            .padding(NotaSpace.card).entryBorder()
+    }
+}
+
+struct NotaEmpty: View {
+    let title: String
+    let symbol: String
+    var reset: (() -> Void)? = nil
+
+    var body: some View {
+        VStack(spacing: NotaSpace.row) {
+            Image(systemName: symbol).font(.title2).foregroundStyle(Color.action)
+                .frame(width: 56, height: 56).background(Color.wash, in: Circle()).accessibilityHidden(true)
+            Text(title).font(NotaType.emphasis).foregroundStyle(Color.navy)
+            if let reset {
+                Button("Limpar filtros", action: reset)
+                    .font(NotaType.label).buttonStyle(.bordered).buttonBorderShape(.capsule)
+                    .controlSize(.large).tint(.action)
+            }
+        }
+        .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, 18)
+    }
+}
+
+struct EntryField<Content: View>: View {
+    let label: String
+    let icon: String
+    @ViewBuilder let content: () -> Content
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: NotaSpace.field) {
+            Text(label).font(NotaType.label).foregroundStyle(Color.navy).accessibilityHidden(true)
+            HStack(spacing: NotaSpace.row) {
+                Image(systemName: icon).foregroundStyle(Color.action).accessibilityHidden(true)
+                content().focused($focused).accessibilityLabel(label).foregroundStyle(Color.navy)
+            }
+            .padding(16).entryBorder(active: focused)
+        }
     }
 }

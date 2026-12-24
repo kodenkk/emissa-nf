@@ -9,15 +9,18 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.isRenderEffectSupported
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -28,13 +31,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent { NotaPFTheme { NotaPF() } }
     }
-}
-
-private enum class Tab(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Home("Início", NotaIcons.Home),
-    Notes("Notas", NotaIcons.Description),
-    Customers("Clientes", NotaIcons.PeopleAlt),
-    Profile("Perfil", NotaIcons.AccountCircle)
 }
 
 private class AttemptFiles(context: Context) : AttemptStore {
@@ -113,28 +109,50 @@ private fun AppContent(state: ScreenState, book: Notebook) {
         )
     }
     BackHandler(composeFor != null || selected != null || tab != Tab.Home) { back() }
+    val pages = rememberSaveableStateHolder()
+    val backdrop = rememberLayerBackdrop()
+    val density = LocalDensity.current
+    val note = state.ledger.invoices.find { it.id == selected }
+    val showTabs = !state.signedOut && composeFor == null && WindowInsets.ime.getBottom(density) == 0
+    var barHeight by remember { mutableStateOf(86.dp) }
+    val bottom = if (showTabs) barHeight + 14.dp else 12.dp
     Column(Modifier.fillMaxSize().background(paper).safeDrawingPadding().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = action)
         Box(Modifier.weight(1f).widthIn(max = 620.dp).fillMaxWidth()) {
-            val note = state.ledger.invoices.find { it.id == selected }
-            when {
-                state.signedOut -> Access(state, book)
-                composeFor != null -> IssueScreen(state, book, composeFor.orEmpty(), ::back) { dirty = it }
-                note != null -> Details(note, state, book, ::back)
-                tab == Tab.Home -> Home(
-                    state, month, { month = it }, book::checkPending, emit = { start("") }, open = { selected = it },
-                    notes = ::showNotes, customers = { tab = Tab.Customers }, profile = { tab = Tab.Profile }
-                )
-                tab == Tab.Notes -> Notes(
-                    state, query, filter, onQuery = { query = it }, onFilter = { filter = it },
-                    open = { selected = it }, emit = { start("") }, refresh = book::refresh
-                )
-                tab == Tab.Customers -> Customers(state, customerQuery, { customerQuery = it }, ::start)
-                tab == Tab.Profile -> Profile(state, book)
+            val layer = if (showTabs && isRenderEffectSupported()) Modifier.layerBackdrop(backdrop) else Modifier
+            Box(Modifier.fillMaxSize().then(layer).background(paper)) {
+                when {
+                    state.signedOut -> Access(state, book)
+                    composeFor != null -> IssueScreen(state, book, composeFor.orEmpty(), ::back) { dirty = it }
+                    note != null -> Details(note, state, book, ::back, bottom)
+                    else -> pages.SaveableStateProvider(tab.name) {
+                        when (tab) {
+                            Tab.Home -> Home(
+                                state, month, { month = it }, book::checkPending, emit = { start("") }, open = { selected = it },
+                                notes = ::showNotes, customers = { tab = Tab.Customers }, profile = { tab = Tab.Profile }, bottom = bottom
+                            )
+                            Tab.Notes -> Notes(
+                                state, query, filter, onQuery = { query = it }, onFilter = { filter = it },
+                                open = { selected = it }, emit = { start("") }, refresh = book::refresh, bottom = bottom
+                            )
+                            Tab.Customers -> Customers(state, customerQuery, { customerQuery = it }, ::start, bottom)
+                            Tab.Profile -> Profile(state, book, bottom)
+                        }
+                    }
+                }
             }
-        }
-        if (!state.signedOut && composeFor == null && selected == null) {
-            Navigation(tab) { tab = it }
+            if (showTabs) {
+                Spacer(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(42.dp)
+                        .background(Brush.verticalGradient(0f to paper.copy(alpha = 0f), .8f to paper))
+                )
+                GlassNavigation(tab, backdrop, Modifier.align(Alignment.BottomCenter).onSizeChanged {
+                    barHeight = with(density) { it.height.toDp() }
+                }) {
+                    selected = null
+                    tab = it
+                }
+            }
         }
     }
     state.error?.let { message ->
@@ -145,27 +163,5 @@ private fun AppContent(state: ScreenState, book: Notebook) {
             text = { Text(message, color = ink) },
             confirmButton = { TextButton(onClick = book::dismissError) { Text("OK", color = action) } }
         )
-    }
-}
-
-@Composable
-private fun Navigation(active: Tab, select: (Tab) -> Unit) {
-    Row(
-        Modifier.widthIn(max = 620.dp).fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(28.dp)).background(tint).padding(5.dp)
-    ) {
-        Tab.entries.forEach { item ->
-            val selected = item == active
-            val color = if (selected) action else secondary
-            Column(
-                Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
-                    .background(if (selected) paper else tint)
-                    .selectable(selected, role = Role.Tab, onClick = { select(item) }).padding(vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(item.icon, null, tint = color)
-                Text(item.title, color = color, style = MaterialTheme.typography.labelMedium)
-            }
-        }
     }
 }

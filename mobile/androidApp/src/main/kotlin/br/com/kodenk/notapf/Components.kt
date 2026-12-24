@@ -2,6 +2,10 @@ package br.com.kodenk.notapf
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,7 +21,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 val brand = Color(0xFF0C50C5)
 val ink @Composable get() = MaterialTheme.colorScheme.onBackground
@@ -33,68 +36,83 @@ fun NotaPFTheme(content: @Composable () -> Unit) {
         surface = Color(0xFF09162B), surfaceVariant = Color(0xFF152845), onSurfaceVariant = Color(0xFFB8C8DF)
     ) else lightColorScheme(
         primary = brand, background = Color.White, onBackground = Color(0xFF071D41),
-        surface = Color.White, surfaceVariant = Color(0xFFEEF4FD), onSurfaceVariant = Color(0xFF526073)
+        surface = Color.White, surfaceVariant = Color(0xFFEEF4FD), onSurfaceVariant = Color(0xFF455468)
     )
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = colors, typography = NotaType.theme, content = content)
 }
 
 @Composable
 fun Primary(label: String, enabled: Boolean, icon: ImageVector = NotaIcons.PostAdd, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-            .background(if (enabled) brand else brand.copy(alpha = .55f))
+            .background(if (enabled) brand else tint)
             .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .heightIn(min = 54.dp).padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally),
+            .heightIn(min = NotaSpace.primary).padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(NotaSpace.field, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = Color.White)
-        Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        val foreground = if (enabled) Color.White else secondary
+        Icon(icon, null, Modifier.size(20.dp), tint = foreground)
+        Text(label, color = foreground, style = NotaType.emphasis, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
-fun Header(title: String, back: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (back != null) {
-            IconButton(onClick = back) { Icon(NotaIcons.ArrowBack, "Voltar", tint = action) }
-        }
-        Text(title, Modifier.weight(1f), fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, color = ink)
-        actions()
+fun LibraryHeader(title: String, actions: @Composable RowScope.() -> Unit = {}) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp),
+            horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically, content = actions)
+        Text(title, Modifier.semantics { heading() }, style = NotaType.title, color = ink)
     }
 }
 
 @Composable
 fun Field(
     label: String, value: String, onChange: (String) -> Unit,
-    keyboard: KeyboardType = KeyboardType.Text, lines: Int = 1, enabled: Boolean = true, error: String? = null, modifier: Modifier = Modifier
+    keyboard: KeyboardType = KeyboardType.Text, lines: Int = 1, enabled: Boolean = true,
+    error: String? = null, modifier: Modifier = Modifier, prompt: String = "",
+    icon: ImageVector? = null, money: Boolean = false
 ) {
-    OutlinedTextField(
-        value, onChange, modifier = modifier.fillMaxWidth(), enabled = enabled,
-        isError = error != null,
-        supportingText = if (error == null) null else { { Text(error) } },
-        label = { Text(label) }, shape = RoundedCornerShape(16.dp),
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-        visualTransformation = if (keyboard == KeyboardType.Password) PasswordVisualTransformation() else VisualTransformation.None,
-        singleLine = lines == 1, minLines = lines,
-        colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = secondary.copy(alpha = .4f), unfocusedTextColor = ink)
-    )
+    val textStyle = if (money) NotaType.heading.copy(fontFeatureSettings = "tnum") else NotaType.body
+    Column(verticalArrangement = Arrangement.spacedBy(NotaSpace.field)) {
+        Text(label, color = ink, style = NotaType.label)
+        OutlinedTextField(
+            value, onChange, modifier = modifier.fillMaxWidth().semantics { contentDescription = label },
+            enabled = enabled, isError = error != null,
+            textStyle = textStyle, placeholder = { Text(prompt, style = textStyle, color = secondary) },
+            leadingIcon = icon?.let { { Icon(it, null, Modifier.size(20.dp), tint = action) } },
+            prefix = if (money) { { Text("R$ ", style = textStyle, color = action) } } else null,
+            shape = RoundedCornerShape(18.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+            visualTransformation = if (keyboard == KeyboardType.Password) PasswordVisualTransformation() else VisualTransformation.None,
+            singleLine = lines == 1, minLines = lines,
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = action.copy(alpha = .20f), focusedBorderColor = action,
+                unfocusedTextColor = ink, focusedTextColor = ink
+            )
+        )
+        if (error != null) Text(error, style = NotaType.hint, color = MaterialTheme.colorScheme.error)
+    }
 }
 
 @Composable
-fun Choice(label: String, selected: String, options: List<SheetChoice>, enabled: Boolean, change: (String) -> Unit) {
+fun Choice(label: String, icon: ImageVector, selected: String, options: List<SheetChoice>, enabled: Boolean,
+           showDetail: Boolean = true, change: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val current = options.find { it.id == selected }
     Box {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(tint)
-                .clickable(enabled && options.isNotEmpty()) { open = true }.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.fillMaxWidth()
+                .clickable(enabled && options.isNotEmpty()) { open = true }.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NotaSpace.row)
         ) {
-            Column(Modifier.weight(1f)) {
+            Box(Modifier.size(38.dp).background(tint, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(20.dp), tint = action)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(label, color = secondary, style = MaterialTheme.typography.labelMedium)
-                Text(current?.title ?: "Sem cadastro", color = ink, fontWeight = FontWeight.SemiBold)
-                if (current != null && current.detail.isNotBlank()) Text(current.detail, color = secondary, fontSize = 13.sp)
+                Text(current?.title ?: "Sem cadastro", color = ink, style = NotaType.emphasis)
+                if (showDetail && current != null && current.detail.isNotBlank()) Text(current.detail, color = secondary, style = NotaType.caption)
             }
             Icon(NotaIcons.ExpandMore, null, tint = action)
         }
@@ -110,36 +128,37 @@ fun Status(note: Invoice) {
         else -> secondary
     }
     Text(
-        note.label, color = color, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.background(color.copy(alpha = .1f), RoundedCornerShape(20.dp)).padding(horizontal = 9.dp, vertical = 3.dp)
+        note.label, color = color, style = NotaType.caption, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.background(color.copy(alpha = .1f), RoundedCornerShape(20.dp)).padding(horizontal = 8.dp, vertical = 3.dp)
     )
 }
 
 @Composable
-fun InvoiceRow(note: Invoice, open: (String) -> Unit) {
+fun InvoiceRow(note: Invoice, open: (String) -> Unit, chevron: Boolean = false) {
     val large = LocalDensity.current.fontScale > 1.25f
     Row(
-        Modifier.fillMaxWidth().clickable { open(note.id) }.padding(vertical = 13.dp),
-        horizontalArrangement = Arrangement.spacedBy(11.dp), verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().clickable { open(note.id) }.padding(vertical = NotaSpace.row),
+        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
     ) {
-        if (!large) Box(Modifier.size(43.dp).background(tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-            Icon(NotaIcons.Description, null, tint = action)
+        if (!large) Box(Modifier.size(42.dp).background(tint, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+            Icon(NotaIcons.Description, null, Modifier.size(21.dp), tint = action)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(note.customer, color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 19.sp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(note.customer, color = ink, style = NotaType.label)
             Text(if (note.number.isEmpty()) note.date else "Nº ${note.number} · ${note.date}",
                 color = secondary, style = MaterialTheme.typography.bodySmall)
             if (large) InvoiceAmount(note, Alignment.Start)
         }
         if (!large) InvoiceAmount(note, Alignment.End)
+        if (chevron) Icon(NotaIcons.ChevronRight, null, Modifier.size(15.dp), tint = secondary.copy(alpha = .6f))
     }
-    HorizontalDivider(Modifier.padding(start = if (large) 0.dp else 54.dp), color = secondary.copy(alpha = .14f))
+    HorizontalDivider(Modifier.padding(start = if (large) 0.dp else 52.dp), color = secondary.copy(alpha = .14f))
 }
 
 @Composable
 private fun InvoiceAmount(note: Invoice, alignment: Alignment.Horizontal) {
-    Column(horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(note.amount, color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    Column(horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(note.amount, color = ink, style = NotaType.rowAmount)
         Status(note)
     }
 }

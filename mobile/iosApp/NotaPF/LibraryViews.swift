@@ -9,18 +9,18 @@ struct NoteRow: View {
         let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(spacing: 10))
         layout {
             Image(systemName: "doc.text").font(.title3).foregroundStyle(Color.action)
-                .frame(width: 42, height: 42).background(Color.action.opacity(0.075), in: RoundedRectangle(cornerRadius: 13))
+                .frame(width: 42, height: 42).background(Color.wash, in: RoundedRectangle(cornerRadius: 13))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
-                Text(note.customer).font(.subheadline.bold()).foregroundStyle(Color.navy).lineLimit(2)
-                Text(note.number.isEmpty ? note.date : "Nº \(note.number) · \(note.date)").font(.caption).foregroundStyle(Color.supporting)
+                Text(note.customer).font(NotaType.label).foregroundStyle(Color.navy).lineLimit(size.isAccessibilitySize ? nil : 2)
+                Text(note.number.isEmpty ? note.date : "Nº \(note.number) · \(note.date)").font(NotaType.caption).foregroundStyle(Color.supporting)
             }
             if !size.isAccessibilitySize { Spacer(minLength: 0) }
             VStack(alignment: size.isAccessibilitySize ? .leading : .trailing, spacing: 5) {
-                Text(note.amount).font(.subheadline.bold()).foregroundStyle(Color.navy).monospacedDigit()
+                Text(note.amount).font(NotaType.rowAmount).foregroundStyle(Color.navy)
                 StatusPill(note: note)
             }.layoutPriority(1)
-        }.padding(.vertical, 12).contentShape(Rectangle())
+        }.padding(.vertical, NotaSpace.row).contentShape(Rectangle())
     }
 }
 
@@ -36,28 +36,57 @@ private struct StatusPill: View {
     }
 }
 
+private struct LibraryAction: View {
+    let title: String
+    let symbol: String
+    let action: () -> Void
+
+    var body: some View {
+        let button = Button(title, systemImage: symbol, action: action).tint(.brand)
+        if #available(iOS 26, *) {
+            button.buttonStyle(.glassProminent)
+        } else {
+            button.buttonStyle(.borderedProminent).buttonBorderShape(.circle)
+        }
+    }
+}
+
 struct NotesView: View {
+    @Environment(\.dynamicTypeSize) private var size
     @EnvironmentObject var model: AppModel
     var body: some View {
         let notes = model.state.ledger.search(query: model.search, filter: model.filter)
         List {
-            Picker("Situação", selection: $model.filter) {
-                ForEach(["Todas", "Autorizadas", "Pendentes"], id: \.self) { Text($0) }
-            }.pickerStyle(.segmented).listRowSeparator(.hidden)
-            if notes.isEmpty {
-                ContentUnavailableView("Nenhuma nota encontrada", systemImage: "doc.text.magnifyingglass")
+            Group {
+                let picker = Picker("Situação", selection: $model.filter) {
+                    ForEach(["Todas", "Autorizadas", "Pendentes"], id: \.self) { Text($0) }
+                }
+                if size >= .xxLarge {
+                    picker.pickerStyle(.menu).buttonStyle(.bordered).controlSize(.large)
+                        .foregroundStyle(Color.action).tint(.action)
+                } else {
+                    picker.pickerStyle(.segmented)
+                }
+                if notes.isEmpty {
+                    NotaEmpty(title: "Nenhuma nota encontrada", symbol: "doc.text.magnifyingglass",
+                              reset: model.search.isEmpty && model.filter == "Todas" ? nil : { model.showNotes("Todas") })
+                }
             }
+            .listRowSeparator(.hidden).listRowBackground(Color.paper)
             ForEach(notes, id: \.id) { note in
                 NavigationLink { InvoiceView(id: note.id) } label: { NoteRow(note: note) }
             }
+            .listRowInsets(EdgeInsets(top: 0, leading: NotaSpace.page, bottom: 0, trailing: NotaSpace.page))
+            .listRowBackground(Color.paper).listRowSeparatorTint(.edge)
         }
+        .scrollContentBackground(.hidden).background(Color.paper)
         .listStyle(.plain)
         .navigationTitle("Notas")
         .searchable(text: $model.search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Cliente, número ou serviço")
         .refreshable { model.notebook.refresh() }
         .toolbar {
             if model.state.busy { ProgressView() }
-            Button("Emitir NFS-e", systemImage: "plus") { model.start() }.disabled(!model.state.canStart)
+            LibraryAction(title: "Emitir NFS-e", symbol: "plus") { model.start() }.disabled(!model.state.canStart)
         }
     }
 }
@@ -68,11 +97,11 @@ struct InvoiceView: View {
     var body: some View {
         if let note = model.state.ledger.invoices.first(where: { $0.id == id }) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: NotaSpace.section) {
                     InvoiceContent(note: note)
-                }.padding(20)
-            }.navigationTitle(note.title)
-        } else { ContentUnavailableView("Nota indisponível", systemImage: "doc") }
+                }.padding(NotaSpace.page)
+            }.background(Color.paper).navigationTitle(note.title).navigationBarTitleDisplayMode(.inline)
+        } else { NotaEmpty(title: "Nota indisponível", symbol: "doc") }
     }
 }
 
@@ -119,28 +148,35 @@ struct ClientsView: View {
             query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) || $0.taxId.contains(query)
         }
         List {
+            if clients.isEmpty {
+                NotaEmpty(title: query.isEmpty ? "Nenhum cliente salvo" : "Nenhum cliente encontrado",
+                          symbol: "person.2", reset: query.isEmpty ? nil : { query = "" })
+                    .listRowSeparator(.hidden).listRowBackground(Color.paper)
+            }
             ForEach(clients, id: \.taxId) { client in
                 Button { model.start(customer: client.taxId) } label: {
-                    HStack(spacing: 12) {
-                        Text(client.initials).font(.callout.bold()).frame(width: 46, height: 46)
-                            .background(Color.action.opacity(0.08), in: Circle())
+                    HStack(spacing: NotaSpace.row) {
+                        Text(client.initials).font(.callout.bold()).minimumScaleFactor(0.6).lineLimit(1).frame(width: 46, height: 46)
+                            .background(Color.wash, in: Circle())
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(client.name).foregroundStyle(Color.navy).font(.headline)
-                            if model.state.connected { Text(client.taxId).foregroundStyle(Color.supporting).font(.subheadline) }
+                            Text(client.name).foregroundStyle(Color.navy).font(NotaType.emphasis)
+                            if model.state.connected { Text(client.taxId).foregroundStyle(Color.supporting).font(NotaType.detail) }
                         }
                         Spacer()
                         Image(systemName: "doc.badge.plus")
-                    }.padding(.vertical, 5)
+                    }.padding(.vertical, NotaSpace.row)
                 }.accessibilityHint("Emitir NFS-e para este cliente").disabled(!model.state.canStart)
             }
+            .listRowInsets(EdgeInsets(top: 0, leading: NotaSpace.page, bottom: 0, trailing: NotaSpace.page))
+            .listRowBackground(Color.paper).listRowSeparatorTint(.edge)
         }
+        .scrollContentBackground(.hidden).background(Color.paper)
         .listStyle(.plain).navigationTitle("Clientes")
         .toolbar {
-            Button("Novo tomador", systemImage: "person.badge.plus") { model.start(customer: "new") }
+            LibraryAction(title: "Novo tomador", symbol: "person.badge.plus") { model.start(customer: "new") }
                 .disabled(!model.state.canStart)
         }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar cliente")
-        .overlay { if clients.isEmpty { ContentUnavailableView(query.isEmpty ? "Nenhum cliente salvo" : "Nenhum cliente encontrado", systemImage: "person.2") } }
         .refreshable { model.notebook.refresh() }
     }
 }
@@ -150,13 +186,12 @@ struct ProfileView: View {
     @State private var choosing = false
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: NotaSpace.section) {
                 DetailGroup {
-                    ViewThatFits(in: .horizontal) {
-                        Label(model.state.environment, systemImage: "person.crop.circle").fixedSize()
-                        Text(model.state.environment)
-                    }
-                    .font(.headline).foregroundStyle(Color.action)
+                    Label(model.state.environment, systemImage: "person.crop.circle.fill")
+                        .font(NotaType.emphasis).foregroundStyle(Color.action)
+                        .padding(.horizontal, 12).padding(.vertical, 9)
+                        .background(Color.wash, in: RoundedRectangle(cornerRadius: 16))
                     if model.state.busy { ProgressView("Atualizando…") }
                     if model.state.connected {
                         if !model.state.account.isEmpty {
@@ -170,20 +205,20 @@ struct ProfileView: View {
                                 model.notebook.switchEnvironment(production: !model.state.live)
                             }.frame(minHeight: 44)
                         }
-                        Button("Atualizar dados") { model.notebook.refresh() }
+                        Button("Atualizar dados", systemImage: "arrow.clockwise") { model.notebook.refresh() }.frame(minHeight: 44)
                         Button("Desconectar", role: .destructive) { model.notebook.disconnect() }.frame(minHeight: 44)
                     } else {
                         Text("Os dados de demonstração ficam disponíveis durante esta sessão.")
                             .foregroundStyle(Color.supporting)
                     }
                 }
-                Text("Emissores").font(.headline).foregroundStyle(Color.navy)
+                Text("Emissores").font(NotaType.emphasis).foregroundStyle(Color.navy)
                 DetailGroup {
                     ForEach(model.state.ledger.issuers, id: \.id) { issuer in
                         VStack(alignment: .leading, spacing: 5) {
-                            Text(issuer.name).font(.body.weight(.semibold))
+                            Text(issuer.name).font(NotaType.emphasis)
                             if !issuer.setupHint.isEmpty { Text("Verifique no painel · \(issuer.setupHint)") }
-                            Text(issuer.taxId).font(.subheadline).foregroundStyle(Color.supporting)
+                            Text(issuer.taxId).font(NotaType.detail).foregroundStyle(Color.supporting)
                                 .minimumScaleFactor(0.85).lineLimit(2)
                         }
                     }
@@ -196,7 +231,7 @@ struct ProfileView: View {
                         .frame(minHeight: 44)
                 }
             }
-            .padding(20)
+            .padding(NotaSpace.page)
         }
         .sheet(isPresented: $choosing) {
             ChoiceSheet(title: "Trocar de conta", caption: "Perfil",

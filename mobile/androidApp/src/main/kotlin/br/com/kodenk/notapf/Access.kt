@@ -30,16 +30,16 @@ fun Access(state: ScreenState, book: Notebook) {
     var useKey by remember { mutableStateOf(false) }
     val challenge = state.challenge
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(15.dp)
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(NotaSpace.page),
+        verticalArrangement = Arrangement.spacedBy(NotaSpace.section)
     ) {
         Image(painterResource(R.drawable.wordmark), "NotaPF",
-            Modifier.width(136.dp).background(Color.White, RoundedCornerShape(10.dp)).padding(8.dp))
+            Modifier.width(141.dp).background(Color.White, RoundedCornerShape(10.dp)).padding(8.dp))
         AmountBanner("Sua NFS-e", "Emissão e consulta")
         if (challenge != null) {
-            Header("Confira seu e-mail")
+            Text("Confira seu e-mail", style = NotaType.heading, color = ink)
             Text("Digite os seis números enviados para ${challenge.email}.", color = secondary)
-            Field("Código de acesso", code, { code = it.filter(Char::isDigit).take(6) }, KeyboardType.NumberPassword, enabled = !state.busy)
+            Field("Código de acesso", code, { code = it.filter(Char::isDigit).take(6) }, KeyboardType.NumberPassword, prompt = "6 dígitos", icon = NotaIcons.Lock, enabled = !state.busy)
             Primary("Entrar", !state.busy && code.length == 6, NotaIcons.ArrowCircleRight) { book.verify(code) }
             var remaining by remember(challenge) { mutableIntStateOf(challenge.secondsToResend()) }
             LaunchedEffect(challenge) {
@@ -53,22 +53,24 @@ fun Access(state: ScreenState, book: Notebook) {
             }
             TextButton(enabled = !state.busy, onClick = { code = ""; book.resetCode() }) { Text("Alterar e-mail") }
         } else {
-            Header("Acesse sua conta")
+            Text("Acesse sua conta", style = NotaType.heading, color = ink)
             if (useKey) {
-                Field("Chave da API", token, { token = it }, KeyboardType.Password, enabled = !state.busy)
-                Text("A chave define o ambiente. Ela precisa de acesso a empresas e notas e fica apenas na memória desta sessão.", color = secondary)
+                Field("Chave da API", token, { token = it }, KeyboardType.Password, prompt = "Cole sua chave", icon = NotaIcons.Lock, enabled = !state.busy)
+                Text("A chave define o ambiente. Ela precisa de acesso a empresas e notas e fica apenas na memória desta sessão.", color = secondary, style = NotaType.detail)
                 PanelLink("Painel → Chaves de API", "api-keys")
                 Primary("Conectar", !state.busy && token.isNotBlank(), NotaIcons.Link) { book.connect(token) }
             } else {
                 Text("Receba um código por e-mail. O acesso começa no ambiente de teste.", color = secondary)
-                Field("Seu e-mail", email, { email = it }, KeyboardType.Email, enabled = !state.busy)
-                Primary("Receber código", !state.busy && email.isNotBlank(), NotaIcons.ArrowCircleRight) { book.requestCode(email) }
+                Field("Seu e-mail", email, { email = it }, KeyboardType.Email, prompt = "voce@exemplo.com", icon = NotaIcons.Mail, enabled = !state.busy)
+                Primary("Receber código", !state.busy && email.isNotBlank(), NotaIcons.Mail) { book.requestCode(email) }
             }
-            TextButton(enabled = !state.busy, onClick = { token = ""; useKey = !useKey }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (useKey) "Entrar com e-mail" else "Usar chave da API")
-            }
-            TextButton(enabled = !state.busy, onClick = book::demo, modifier = Modifier.fillMaxWidth()) {
-                Text("Explorar demonstração")
+            Column {
+                TextButton(enabled = !state.busy, onClick = { token = ""; useKey = !useKey }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (useKey) "Entrar com e-mail" else "Usar chave da API")
+                }
+                TextButton(enabled = !state.busy, onClick = book::demo, modifier = Modifier.fillMaxWidth()) {
+                    Text("Explorar demonstração")
+                }
             }
         }
     }

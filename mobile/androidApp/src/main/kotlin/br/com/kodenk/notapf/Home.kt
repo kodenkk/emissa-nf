@@ -19,23 +19,23 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 @Composable
 fun Home(
     state: ScreenState, month: String, selectMonth: (String) -> Unit,
     recover: () -> Unit, emit: () -> Unit, open: (String) -> Unit,
-    notes: (String) -> Unit, customers: () -> Unit, profile: () -> Unit
+    notes: (String) -> Unit, customers: () -> Unit, profile: () -> Unit, bottom: Dp
 ) {
     val ledger = state.ledger
     val enlarged = LocalDensity.current.fontScale > 1.25f
-    LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) {
+    LazyColumn(contentPadding = PaddingValues(NotaSpace.page, 12.dp, NotaSpace.page, bottom)) {
         item {
             FlowRow(Modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, maxItemsInEachRow = if (enlarged) 1 else 2) {
                 Image(
                     painterResource(R.drawable.wordmark), "NotaPF",
-                    Modifier.width(128.dp).background(Color.White, RoundedCornerShape(9.dp)).padding(6.dp)
+                    Modifier.width(130.dp).background(Color.White, RoundedCornerShape(9.dp)).padding(6.dp)
                 )
                 Row(
                     Modifier.clip(RoundedCornerShape(28.dp)).background(tint).clickable(onClick = profile)
@@ -43,12 +43,12 @@ fun Home(
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(NotaIcons.AccountCircle, null, Modifier.size(19.dp), tint = action)
-                    Text(state.environment, color = action, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text(state.environment, color = action, style = NotaType.detail, fontWeight = FontWeight.Medium)
                 }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(NotaSpace.group))
             SummaryCard(ledger.summaries(), month, selectMonth)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(NotaSpace.group))
             state.pendingIssuer?.let {
                 TextButton(onClick = recover, enabled = !state.busy) { Text("Conferir envio pendente de ${it.name}") }
             }
@@ -57,20 +57,22 @@ fun Home(
                 state.canIssue -> Primary("Emitir NFS-e", state.canStart, onClick = emit)
                 else -> Text("Acesso de consulta", color = secondary)
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(NotaSpace.group))
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(NotaSpace.row),
                 verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = if (enlarged) 1 else 2
             ) {
                 Shortcut(Modifier.weight(1f), "Clientes", NotaIcons.PeopleAlt, ledger.customers.size, customers)
                 Shortcut(Modifier.weight(1f), "Pendentes", NotaIcons.Schedule, ledger.invoices.count { it.processing }) { notes("Pendentes") }
             }
-            Spacer(Modifier.height(17.dp))
+            Spacer(Modifier.height(NotaSpace.group))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (month.isEmpty() || month == ledger.summaries().first().month) "Notas recentes" else "Recentes · todos os meses", Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = ink)
-                TextButton(onClick = { notes("Todas") }) { Text("Ver todas", fontWeight = FontWeight.SemiBold) }
+                Text(if (month.isEmpty() || month == ledger.summaries().first().month) "Notas recentes" else "Recentes · todos os meses", Modifier.weight(1f), style = NotaType.section, color = ink)
+                TextButton(onClick = { notes("Todas") }, contentPadding = PaddingValues(start = 4.dp)) {
+                    Text("Ver todas", style = NotaType.action)
+                }
             }
-            if (ledger.invoices.isEmpty()) Text("Nenhuma nota emitida.", color = secondary)
+            if (ledger.invoices.isEmpty()) EmptyResults("Nenhuma nota emitida", NotaIcons.Description)
         }
         items(ledger.invoices.take(5), key = { it.id }) { InvoiceRow(it, open) }
     }
@@ -84,20 +86,20 @@ private fun SummaryCard(choices: List<Summary>, selected: String, select: (Strin
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(brand, Color(0xFF083DA6), brand)))
     ) {
-        val showArt = LocalDensity.current.fontScale <= 1.25f && maxWidth >= 315.dp
+        val showArt = LocalDensity.current.fontScale <= 1.25f && maxWidth >= 315.dp && summary.amount.length <= 13
         if (showArt) {
             Image(
                 painterResource(R.drawable.receipt), null,
-                Modifier.align(Alignment.CenterEnd).offset(x = 18.dp).size(136.dp).rotate(-11f)
+                Modifier.align(Alignment.CenterEnd).offset(x = 31.dp).size(153.dp).rotate(-11f)
             )
         }
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp).padding(end = if (showArt) 92.dp else 0.dp)) {
+        Column(Modifier.padding(horizontal = NotaSpace.page).padding(top = 10.dp, bottom = NotaSpace.page, end = if (showArt) 83.dp else 0.dp)) {
             Box {
                 Row(
                     Modifier.clickable { expanded = true }.heightIn(min = 48.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(summary.month, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(summary.month, color = Color.White, style = NotaType.action)
                     Icon(NotaIcons.ExpandMore, "Selecionar mês", Modifier.size(20.dp), tint = Color.White)
                 }
                 if (expanded) {
@@ -106,20 +108,18 @@ private fun SummaryCard(choices: List<Summary>, selected: String, select: (Strin
                     }, summary.month, { expanded = false }, select)
                 }
             }
-            Spacer(Modifier.height(7.dp))
-            Text("Total emitido", color = Color.White.copy(alpha = .9f), fontSize = 14.sp)
-            Text(
-                summary.amount, color = Color.White, fontWeight = FontWeight.Bold, lineHeight = 37.sp,
-                fontSize = if (showArt && this@BoxWithConstraints.maxWidth < 360.dp) 26.sp else 31.sp
-            )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(NotaSpace.field))
+            Text("Total emitido", color = Color.White.copy(alpha = .9f), style = NotaType.detail)
+            Spacer(Modifier.height(3.dp))
+            BannerAmount(summary.amount)
+            Spacer(Modifier.height(NotaSpace.row))
             Row(
                 Modifier.background(Color.White.copy(alpha = .16f), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Icon(NotaIcons.CheckCircle, null, Modifier.size(16.dp), tint = Color.White)
-                Text(summary.countLabel, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(summary.countLabel, color = Color.White, style = NotaType.hint, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -128,16 +128,16 @@ private fun SummaryCard(choices: List<Summary>, selected: String, select: (Strin
 @Composable
 private fun Shortcut(modifier: Modifier, label: String, icon: ImageVector, count: Int, onClick: () -> Unit) {
     Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(tint).clickable(onClick = onClick).padding(15.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+        modifier.clip(RoundedCornerShape(18.dp)).background(tint).clickable(onClick = onClick).padding(NotaSpace.group),
+        verticalArrangement = Arrangement.spacedBy(NotaSpace.field)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Icon(icon, null, tint = action)
             Icon(NotaIcons.ChevronRight, null, tint = secondary, modifier = Modifier.size(19.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(label, Modifier.weight(1f), color = ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            Text(count.toString(), color = ink, fontWeight = FontWeight.Bold)
+            Text(label, Modifier.weight(1f), color = ink, style = NotaType.action)
+            Text(count.toString(), color = ink, style = NotaType.emphasis)
         }
     }
 }

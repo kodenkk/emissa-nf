@@ -12,7 +12,7 @@ struct HomeView: View {
         let summaries = ledger.summaries()
         let summary = summaries.first { $0.month == month } ?? summaries[0]
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: NotaSpace.group) {
                 let header = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
                 header {
                     Image(uiImage: UIImage(named: "wordmark.png") ?? UIImage()).resizable().scaledToFit().frame(width: 118, height: 26)
@@ -26,7 +26,7 @@ struct HomeView: View {
                             Text(state.environment)
                         }
                         .font(.subheadline.weight(.medium)).padding(.vertical, 9).padding(.horizontal, 12)
-                        .background(Color.action.opacity(0.08), in: Capsule())
+                        .background(Color.wash, in: Capsule())
                         .frame(minHeight: 44).contentShape(Rectangle())
                     }
                 }
@@ -41,34 +41,34 @@ struct HomeView: View {
                 } else if state.canIssue {
                     IssueButton(text: "Emitir NFS-e") { model.start() }.disabled(!state.canStart)
                 } else { Text("Acesso de consulta").foregroundStyle(Color.supporting) }
-                let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout(spacing: 12))
+                let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout(spacing: NotaSpace.row))
                 layout {
                     shortcut("Clientes", "person.2", ledger.customers.count) { model.tab = 2 }
                     shortcut("Pendentes", "clock", ledger.invoices.filter(\.processing).count) { model.showNotes("Pendentes") }
                 }
                 let section = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
                 section {
-                    Text(month.isEmpty || month == summaries.first?.month ? "Notas recentes" : "Recentes · todos os meses").font(.title2.bold()).foregroundStyle(Color.navy)
+                    Text(month.isEmpty || month == summaries.first?.month ? "Notas recentes" : "Recentes · todos os meses").font(NotaType.section).foregroundStyle(Color.navy)
                     if !size.isAccessibilitySize { Spacer() }
                     Button { model.showNotes("Todas") } label: {
-                        Text("Ver todas").font(.subheadline.weight(.semibold))
+                        Text("Ver todas").font(NotaType.action)
                             .frame(minHeight: 44).contentShape(Rectangle())
                     }
                 }
                 .padding(.bottom, -12)
                 if ledger.invoices.isEmpty {
-                    ContentUnavailableView("Nenhuma nota", systemImage: "doc.text")
+                    NotaEmpty(title: "Nenhuma nota emitida", symbol: "doc.text")
                 } else {
                     VStack(spacing: 0) {
                         ForEach(ledger.invoices.prefix(5), id: \.id) { note in
                             NavigationLink { InvoiceView(id: note.id) } label: { NoteRow(note: note) }
                                 .buttonStyle(.plain)
-                            Divider().padding(.leading, 56)
+                            Divider().padding(.leading, size.isAccessibilitySize ? 0 : 52)
                         }
                     }
                 }
             }
-            .padding(.horizontal, 20).padding(.vertical, 10)
+            .padding(.horizontal, NotaSpace.page).padding(.vertical, 10)
         }
         .refreshable { model.notebook.refresh() }
         .navigationBarTitleDisplayMode(.inline)
@@ -76,19 +76,19 @@ struct HomeView: View {
 
     private func shortcut(_ label: String, _ symbol: String, _ count: Int, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 9) {
+            VStack(alignment: .leading, spacing: NotaSpace.field) {
                 HStack {
                     Image(systemName: symbol).foregroundStyle(Color.action).font(.title3)
                     Spacer()
                     Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.secondary)
                 }
                 HStack(alignment: .firstTextBaseline) {
-                    Text(label).font(.subheadline.weight(.semibold))
+                    Text(label).font(NotaType.action)
                     Spacer()
-                    Text("\(count)").font(.headline)
+                    Text("\(count)").font(NotaType.emphasis)
                 }.foregroundStyle(Color.navy)
             }
-            .padding(15).background(Color.action.opacity(0.065), in: RoundedRectangle(cornerRadius: 18))
+            .padding(16).background(Color.wash, in: RoundedRectangle(cornerRadius: 18))
         }.buttonStyle(.plain)
     }
 }
@@ -101,15 +101,15 @@ private struct SummaryCard: View {
     @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             Button { choosing = true } label: {
                 HStack(spacing: 6) {
                     Text(selected.month)
                     Image(systemName: "chevron.down").font(.caption.bold())
-                }.font(.subheadline.weight(.semibold))
+                }.font(NotaType.action)
                     .frame(minHeight: 44).contentShape(Rectangle())
             }
-            .padding(.vertical, -10)
+            .padding(.vertical, -8)
             .sheet(isPresented: $choosing) {
                 ChoiceSheet(title: "Mês de referência", caption: "Total emitido",
                             options: choices.map {
@@ -117,15 +117,15 @@ private struct SummaryCard: View {
                             }, selection: selected.month) { month = $0 }
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text("Total emitido").font(.subheadline).foregroundStyle(.white.opacity(0.9))
-                Text(selected.amount).font(.largeTitle.bold()).minimumScaleFactor(0.6)
-                    .lineLimit(size.isAccessibilitySize ? nil : 1).monospacedDigit()
+                Text("Total emitido").font(NotaType.detail).foregroundStyle(.white.opacity(0.9))
+                Text(selected.amount).font(NotaType.amount).minimumScaleFactor(0.6)
+                    .lineLimit(size.isAccessibilitySize ? nil : 1)
             }
             Label(selected.countLabel, systemImage: "checkmark.circle.fill")
                 .font(.footnote.bold()).padding(.vertical, 7).padding(.horizontal, 10)
                 .background(.white.opacity(0.18), in: Capsule())
         }
-        .padding(21).padding(.trailing, size.isAccessibilitySize ? 0 : 83)
+        .padding(NotaSpace.page).padding(.trailing, size.isAccessibilitySize ? 0 : 83)
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
         .background(alignment: .trailing) {

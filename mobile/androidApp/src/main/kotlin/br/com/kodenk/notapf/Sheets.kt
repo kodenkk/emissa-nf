@@ -21,10 +21,26 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 data class SheetChoice(val id: String, val title: String, val detail: String = "")
+
+@Composable
+fun SheetHeading(title: String, caption: String, close: () -> Unit, editing: Boolean = false) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NotaSpace.row)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(caption.uppercase(), color = action, style = NotaType.eyebrow)
+            Text(title, color = ink, style = NotaType.heading)
+        }
+        if (editing) {
+            TextButton(onClick = close, colors = ButtonDefaults.textButtonColors(containerColor = tint)) { Text("Editar") }
+        } else {
+            IconButton(onClick = close, colors = IconButtonDefaults.iconButtonColors(containerColor = tint)) {
+                Icon(NotaIcons.Add, "Fechar", Modifier.rotate(45f), tint = action)
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,21 +58,14 @@ fun ChoiceSheet(
         dragHandle = { BottomSheetDefaults.DragHandle(color = secondary.copy(alpha = .4f)) }
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            Modifier.fillMaxWidth().then(if (options.size > 6) Modifier.fillMaxHeight(.94f) else Modifier)
+                .padding(horizontal = NotaSpace.page).padding(bottom = NotaSpace.section),
+            verticalArrangement = Arrangement.spacedBy(NotaSpace.row)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(caption.uppercase(), color = action, letterSpacing = 1.3.sp, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text(title, color = ink, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 32.sp)
-                }
-                IconButton(onClick = dismiss, colors = IconButtonDefaults.iconButtonColors(containerColor = tint)) {
-                    Icon(NotaIcons.Add, "Fechar", Modifier.rotate(45f), tint = action)
-                }
-            }
-            if (options.size > 6) Field("Buscar", search, { search = it })
+            SheetHeading(title, caption, dismiss)
+            if (options.size > 6) SearchField("Buscar", search, { search = it })
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (matches.isEmpty()) item { Text("Nenhum resultado", color = secondary) }
+                if (matches.isEmpty()) item { EmptyResults("Nenhum resultado", NotaIcons.Search) { search = "" } }
                 items(matches, key = { it.id }) { item ->
                     val active = selected == item.id
                     Row(
@@ -68,14 +77,15 @@ fun ChoiceSheet(
                                     if (!sheet.isVisible) dismiss()
                                 }
                             }.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 13.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(NotaSpace.row),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(item.title, color = if (active) action else ink, fontWeight = FontWeight.SemiBold)
-                            if (item.detail.isNotEmpty()) Text(item.detail, color = secondary, fontSize = 14.sp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(item.title, color = if (active) action else ink, style = NotaType.emphasis)
+                            if (item.detail.isNotEmpty()) Text(item.detail, color = secondary, style = NotaType.detail)
                         }
-                        if (active) Icon(NotaIcons.CheckCircle, null, tint = action)
+                        if (active) Icon(NotaIcons.CheckCircle, null, Modifier.size(21.dp), tint = action)
+                        else Box(Modifier.size(19.dp).border(1.5.dp, secondary.copy(alpha = .55f), RoundedCornerShape(50)))
                     }
                 }
             }
@@ -94,9 +104,9 @@ fun AmountBanner(amount: String, label: String) {
             painterResource(R.drawable.receipt), null,
             Modifier.align(Alignment.CenterEnd).offset(x = 8.dp).size(106.dp).rotate(-13f)
         )
-        Column(Modifier.padding(20.dp).padding(end = if (art) 77.dp else 0.dp)) {
-            Text(label, color = Color.White, fontSize = 14.sp)
-            Text(amount, color = Color.White, fontSize = 30.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
+        Column(Modifier.padding(NotaSpace.page).padding(end = if (art) 77.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text(label, color = Color.White, style = NotaType.detail)
+            BannerAmount(amount)
         }
     }
 }
@@ -104,8 +114,8 @@ fun AmountBanner(amount: String, label: String) {
 @Composable
 fun DetailGroup(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().border(1.dp, action.copy(alpha = .16f), RoundedCornerShape(18.dp)).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(15.dp), content = content
+        Modifier.fillMaxWidth().border(1.dp, action.copy(alpha = .16f), RoundedCornerShape(18.dp)).padding(NotaSpace.card),
+        verticalArrangement = Arrangement.spacedBy(NotaSpace.group), content = content
     )
 }
 
@@ -113,13 +123,13 @@ fun DetailGroup(content: @Composable ColumnScope.() -> Unit) {
 fun DetailField(label: String, value: String) {
     if (LocalDensity.current.fontScale > 1.25f) {
         Column {
-            Text(label, color = secondary, fontSize = 14.sp)
-            Text(value, color = ink, fontWeight = FontWeight.SemiBold)
+            Text(label, color = secondary, style = NotaType.detail)
+            Text(value, color = ink, style = NotaType.action)
         }
     } else {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(label, color = secondary, fontSize = 14.sp)
-            Text(value, Modifier.weight(1f), color = ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NotaSpace.row)) {
+            Text(label, color = secondary, style = NotaType.detail)
+            Text(value, Modifier.weight(1f), color = ink, style = NotaType.detail, fontWeight = FontWeight.SemiBold,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
     }

@@ -34,7 +34,7 @@ struct IssueView: View {
         let reviewing = state.review != nil
         ScrollViewReader { scroll in
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: NotaSpace.section) {
                     SheetHeading(title: receipt?.title ?? (reviewing ? "Revisar NFS-e" : "Nova NFS-e"),
                                  caption: state.environment, editing: reviewing) {
                         if reviewing { model.notebook.edit() } else if dirty { discard = true } else { model.finish() }
@@ -47,15 +47,24 @@ struct IssueView: View {
                     } else {
                         participants
                         if customer == "new" {
-                            TextField("Nome do tomador", text: $newName).focused($focus, equals: .name).padding(14).entryBorder()
-                            TextField("CPF ou CNPJ", text: $newDocument).keyboardType(.numberPad)
-                                .focused($focus, equals: .document).padding(14).entryBorder()
-                            Text("O cliente será salvo quando a nota for aceita.").font(.footnote).foregroundStyle(Color.supporting)
+                            VStack(alignment: .leading, spacing: NotaSpace.field) {
+                                Text("Nome do tomador").font(NotaType.label).foregroundStyle(Color.navy)
+                                TextField("Nome completo ou razão social", text: $newName)
+                                    .accessibilityLabel("Nome do tomador").focused($focus, equals: .name)
+                                    .padding(14).entryBorder(active: focus == .name)
+                            }
+                            VStack(alignment: .leading, spacing: NotaSpace.field) {
+                                Text("CPF ou CNPJ").font(NotaType.label).foregroundStyle(Color.navy)
+                                TextField("Somente números", text: $newDocument).keyboardType(.numberPad)
+                                    .accessibilityLabel("CPF ou CNPJ").focused($focus, equals: .document)
+                                    .padding(14).entryBorder(active: focus == .document)
+                            }
+                            Text("O cliente será salvo quando a nota for aceita.").font(NotaType.hint).foregroundStyle(Color.supporting)
                         }
                         fields
                     }
                 }
-                .padding(.horizontal, 20).padding(.top, 30).padding(.bottom, 18)
+                .padding(.horizontal, NotaSpace.page).padding(.top, 28).padding(.bottom, 18)
             }
             .id(receipt != nil ? 2 : reviewing ? 1 : 0)
             .scrollDismissesKeyboard(.interactively)
@@ -67,9 +76,9 @@ struct IssueView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 8) {
+            VStack(spacing: NotaSpace.field) {
                 if state.busy {
-                    ProgressView("Aguarde…").frame(maxWidth: .infinity, minHeight: 54)
+                    ProgressView("Aguarde…").frame(maxWidth: .infinity, minHeight: NotaSpace.primary)
                 } else if receipt != nil {
                     IssueButton(text: "Concluir", symbol: "checkmark") { model.finish() }
                 } else if reviewing {
@@ -88,7 +97,7 @@ struct IssueView: View {
                     IssueButton(text: "Revisar nota", symbol: "arrow.right") { submit() }
                 }
             }
-            .padding(.horizontal, 20).padding(.vertical, focus == nil ? 10 : 0)
+            .padding(.horizontal, NotaSpace.page).padding(.vertical, focus == nil ? 10 : 0)
             .background(Color.paper)
         }
         .disabled(state.busy)
@@ -139,14 +148,14 @@ struct IssueView: View {
             focus = nil
             picking = party
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: NotaSpace.row) {
                 Image(systemName: icon).frame(width: 38, height: 38)
                     .background(Color.wash, in: RoundedRectangle(cornerRadius: 12))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(party.rawValue).font(.caption.weight(.medium)).foregroundStyle(Color.supporting)
-                    Text(option?.title ?? "Sem cadastro").font(.body.weight(.semibold)).foregroundStyle(Color.navy)
+                    Text(option?.title ?? "Sem cadastro").font(NotaType.emphasis).foregroundStyle(Color.navy)
                     if state.connected, let value = option?.detail, !value.isEmpty {
-                        Text(value).font(.caption).foregroundStyle(Color.supporting)
+                        Text(value).font(NotaType.caption).foregroundStyle(Color.supporting)
                     }
                 }
                 Spacer()
@@ -159,8 +168,8 @@ struct IssueView: View {
 
     @ViewBuilder private var fields: some View {
         let errors = attempted ? ServiceInput(service: service, amount: amount) : nil
-        VStack(alignment: .leading, spacing: 9) {
-            Text("Descrição do serviço").font(.subheadline.bold()).foregroundStyle(Color.navy)
+        VStack(alignment: .leading, spacing: NotaSpace.field) {
+            Text("Descrição do serviço").font(NotaType.label).foregroundStyle(Color.navy)
             TextField("Ex. Consultoria de design", text: $service, axis: .vertical)
                 .accessibilityLabel("Descrição do serviço")
                 .lineLimit(3...8).focused($focus, equals: .service)
@@ -168,34 +177,40 @@ struct IssueView: View {
                 .entryBorder(active: focus == .service, invalid: errors?.serviceError != nil)
             if let message = errors?.serviceError { errorText(message) }
         }
-        VStack(alignment: .leading, spacing: 9) {
-            Text("Valor do serviço").font(.subheadline.bold()).foregroundStyle(Color.navy)
+        VStack(alignment: .leading, spacing: NotaSpace.field) {
+            Text("Valor do serviço").font(NotaType.label).foregroundStyle(Color.navy)
             HStack {
                 Text("R$").foregroundStyle(Color.action)
                 TextField("0,00", text: $amount).keyboardType(.decimalPad)
                     .focused($focus, equals: .amount).accessibilityLabel("Valor do serviço em reais")
                     .foregroundStyle(Color.navy).monospacedDigit()
             }
-            .font(.title.bold()).padding(.horizontal, 15).padding(.vertical, 13)
+            .font(NotaType.heading).monospacedDigit().padding(.horizontal, 15).padding(.vertical, 13)
             .entryBorder(active: focus == .amount, invalid: errors?.amountError != nil)
             if let message = errors?.amountError { errorText(message) }
         }
         .id(Field.amount)
-        DisclosureGroup("Competência e código do serviço") {
+        DisclosureGroup {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Competência · AAAA-MM-DD").font(.subheadline.bold())
+                Text("Competência · AAAA-MM-DD").font(NotaType.label)
                 TextField(state.competenceToday, text: $competence).focused($focus, equals: .date)
-                    .padding(14).entryBorder()
-                Text("Código de serviço · opcional").font(.subheadline.bold())
+                    .accessibilityLabel("Competência").padding(14).entryBorder(active: focus == .date)
+                Text("Código de serviço · opcional").font(NotaType.label)
                 TextField("Padrão do emissor", text: $serviceCode).keyboardType(.numberPad)
-                    .focused($focus, equals: .code).padding(14).entryBorder()
+                    .focused($focus, equals: .code).accessibilityLabel("Código de serviço")
+                    .padding(14).entryBorder(active: focus == .code)
             }.padding(.top, 12)
-        }.font(.subheadline)
-        Text("Por padrão, a competência é hoje e o código segue o cadastro do emissor.").font(.footnote).foregroundStyle(Color.supporting)
+        } label: {
+            Label("Competência e código do serviço", systemImage: "calendar")
+                .font(NotaType.action).foregroundStyle(Color.action)
+                .frame(minHeight: 44)
+        }
+        .font(NotaType.detail).foregroundStyle(Color.navy)
+        Text("Por padrão, a competência é hoje e o código segue o cadastro do emissor.").font(NotaType.hint).foregroundStyle(Color.supporting)
     }
 
     private func errorText(_ message: String) -> some View {
-        Label(message, systemImage: "exclamationmark.circle").font(.footnote).foregroundStyle(Color.issue)
+        Label(message, systemImage: "exclamationmark.circle").font(NotaType.hint).foregroundStyle(Color.issue)
     }
 
     private func submit() {
@@ -232,6 +247,6 @@ struct IssueView: View {
             Label(state.warnings, systemImage: "exclamationmark.triangle").foregroundStyle(Color.navy)
         }
         Label(state.issueHint, systemImage: "info.circle")
-            .font(.subheadline).foregroundStyle(Color.supporting)
+            .font(NotaType.detail).foregroundStyle(Color.supporting)
     }
 }
