@@ -1,6 +1,5 @@
 package br.com.kodenk.notapf
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -17,7 +16,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -65,7 +63,7 @@ fun ChoiceSheet(
             SheetHeading(title, caption, dismiss)
             if (options.size > 6) SearchField("Buscar", search, { search = it })
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (matches.isEmpty()) item { EmptyResults("Nenhum resultado", NotaIcons.Search) { search = "" } }
+                if (matches.isEmpty()) item { EmptyResults("Nenhum resultado", NotaIcons.Description) { search = "" } }
                 items(matches, key = { it.id }) { item ->
                     val active = selected == item.id
                     Row(
@@ -94,17 +92,17 @@ fun ChoiceSheet(
 }
 
 @Composable
-fun AmountBanner(amount: String, label: String) {
+fun AmountBanner(amount: String, label: String, authorized: Boolean = false, wind: Boolean = false) {
     BoxWithConstraints(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+        Modifier.fillMaxWidth().heightIn(min = 106.dp).cardEntrance(0).clip(RoundedCornerShape(22.dp))
             .background(Brush.linearGradient(listOf(brand, Color(0xFF083DA6), brand)))
     ) {
         val art = LocalDensity.current.fontScale <= 1.25f && maxWidth > 308.dp && amount.length <= 12
-        if (art) Image(
-            painterResource(R.drawable.receipt), null,
-            Modifier.align(Alignment.CenterEnd).offset(x = 8.dp).size(106.dp).rotate(-13f)
-        )
-        Column(Modifier.padding(NotaSpace.page).padding(end = if (art) 77.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        if (art) {
+            val illustration = Modifier.align(Alignment.CenterEnd).size(94.dp)
+            if (wind) WindReceipt(illustration) else PrintingReceipt(illustration, authorized)
+        }
+        Column(Modifier.padding(NotaSpace.page).padding(end = if (art) 80.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Text(label, color = Color.White, style = NotaType.detail)
             BannerAmount(amount)
         }
@@ -112,9 +110,9 @@ fun AmountBanner(amount: String, label: String) {
 }
 
 @Composable
-fun DetailGroup(content: @Composable ColumnScope.() -> Unit) {
+fun DetailGroup(index: Int = 1, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().border(1.dp, action.copy(alpha = .16f), RoundedCornerShape(18.dp)).padding(NotaSpace.card),
+        Modifier.fillMaxWidth().cardEntrance(index).border(1.dp, action.copy(alpha = .16f), RoundedCornerShape(18.dp)).padding(NotaSpace.card),
         verticalArrangement = Arrangement.spacedBy(NotaSpace.group), content = content
     )
 }

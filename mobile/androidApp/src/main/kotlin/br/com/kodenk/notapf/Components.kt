@@ -1,5 +1,6 @@
 package br.com.kodenk.notapf
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.contentDescription
@@ -43,10 +44,12 @@ fun NotaPFTheme(content: @Composable () -> Unit) {
 
 @Composable
 fun Primary(label: String, enabled: Boolean, icon: ImageVector = NotaIcons.PostAdd, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
+        Modifier.fillMaxWidth().pressFeedback(interaction).clip(RoundedCornerShape(17.dp))
             .background(if (enabled) brand else tint)
-            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .clickable(interactionSource = interaction, indication = null, enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .heightIn(min = NotaSpace.primary).padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(NotaSpace.field, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically

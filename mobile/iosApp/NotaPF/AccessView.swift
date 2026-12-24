@@ -42,7 +42,7 @@ struct AccessView: View {
                 Image(uiImage: UIImage(named: "wordmark.png") ?? UIImage())
                     .resizable().scaledToFit().frame(width: 125).padding(8)
                     .background(.white, in: RoundedRectangle(cornerRadius: 12)).accessibilityLabel("NotaPF")
-                AmountBanner(amount: "Sua NFS-e", caption: "Emissão e consulta")
+                AmountBanner(wind: true, amount: "Sua NFS-e", caption: "Emissão e consulta")
                 if let challenge = model.state.challenge {
                     Text("Confira seu e-mail").font(NotaType.heading)
                     Text("Digite os seis números enviados para \(challenge.email).").foregroundStyle(Color.supporting)

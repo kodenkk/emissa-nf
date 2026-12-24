@@ -68,7 +68,7 @@ struct NotesView: View {
                     picker.pickerStyle(.segmented)
                 }
                 if notes.isEmpty {
-                    NotaEmpty(title: "Nenhuma nota encontrada", symbol: "doc.text.magnifyingglass",
+                    NotaEmpty(title: "Nenhuma nota encontrada", symbol: "doc.text",
                               reset: model.search.isEmpty && model.filter == "Todas" ? nil : { model.showNotes("Todas") })
                 }
             }
@@ -108,10 +108,12 @@ struct InvoiceView: View {
 struct InvoiceContent: View {
     @EnvironmentObject var model: AppModel
     let note: Invoice
+    var result = false
 
     var body: some View {
         let issuer = model.state.ledger.issuers.first { $0.id == note.issuerId }
-        AmountBanner(amount: note.amount, caption: "Valor da nota")
+        AmountBanner(authorized: result && note.authorized && !model.state.recovered,
+                     amount: note.amount, caption: "Valor da nota")
         DetailGroup {
             HStack {
                 Text("Situação")
@@ -213,7 +215,7 @@ struct ProfileView: View {
                     }
                 }
                 Text("Emissores").font(NotaType.emphasis).foregroundStyle(Color.navy)
-                DetailGroup {
+                DetailGroup(index: 2) {
                     ForEach(model.state.ledger.issuers, id: \.id) { issuer in
                         VStack(alignment: .leading, spacing: 5) {
                             Text(issuer.name).font(NotaType.emphasis)

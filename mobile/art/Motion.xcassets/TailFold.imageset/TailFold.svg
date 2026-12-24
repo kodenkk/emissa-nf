@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" viewBox="0 0 520 520">
+  <defs>
+    <linearGradient id="inside" gradientUnits="userSpaceOnUse" x1="250" y1="423" x2="306" y2="494">
+      <stop stop-color="#0B2F9A"/><stop offset=".47" stop-color="#1550DD"/><stop offset="1" stop-color="#5DA2FF"/>
+    </linearGradient>
+    <linearGradient id="bend" gradientUnits="userSpaceOnUse" x1="234" y1="439" x2="317" y2="352">
+      <stop stop-color="#C1D8FF"/><stop offset=".32" stop-color="#2966F6"/><stop offset=".7" stop-color="#578EFF"/>
+      <stop offset=".87" stop-color="#A8D3FF"/><stop offset="1" stop-color="#72ACFF"/>
+    </linearGradient>
+    <linearGradient id="light" gradientUnits="userSpaceOnUse" x1="281" y1="383" x2="293" y2="454">
+      <stop stop-color="#CDE7FF" stop-opacity="0"/><stop offset="1" stop-color="#D7E6FF"/>
+    </linearGradient>
+  </defs>
+  <path d="M166 412 Q232 428 305 386 C337 382 365 387 347 418 C325 454 264 486 243 498Z" fill="url(#inside)"/>
+  <path d="M169 346L321 381Q349 387 352 395 C320 374 278 466 248 486 L191 462Z" fill="url(#bend)"/>
+  <path d="M169 346L321 381Q349 387 352 395 C320 374 278 466 248 486 L191 462Z" fill="url(#light)"/>
+  <path d="M234 360L318 380Q346 386 350 393C324 378 288 442 254 477" fill="none" stroke="#B8DCFF" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

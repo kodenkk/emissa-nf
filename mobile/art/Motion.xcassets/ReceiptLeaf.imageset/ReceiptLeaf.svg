@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" viewBox="0 0 520 520">
+  <defs>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="300" y1="21" x2="188" y2="488">
+      <stop stop-color="#DFE6F9"/><stop offset=".17" stop-color="#EEF3FF"/><stop offset=".30" stop-color="#FAFCFF"/>
+      <stop offset=".46" stop-color="#E3EBFF"/><stop offset=".64" stop-color="#F6F9FF"/>
+      <stop offset=".86" stop-color="#CFDBF7"/><stop offset=".93" stop-color="#C3D1EF"/><stop offset="1" stop-color="#F2F6FF"/>
+    </linearGradient>
+    <linearGradient id="gloss" gradientUnits="userSpaceOnUse" x1="120" y1="138" x2="340" y2="285">
+      <stop stop-color="#FFFFFF" stop-opacity=".93"/><stop offset=".43" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset=".68" stop-color="#709BEE" stop-opacity=".075"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".64"/>
+    </linearGradient>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="298" y1="78" x2="177" y2="390">
+      <stop stop-color="#BDCEF6"/><stop offset=".51" stop-color="#C6D8FD"/><stop offset="1" stop-color="#B3C9F9"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#paper)" stroke="#CFDFFF" stroke-width="2" stroke-linejoin="round" d="M51 445C16 412 42 300 123 248C158 225 185 215 211 161C235 107 252 35 270 17
+    Q273 13 277 18L282 24Q285 27 289 24L295 21Q298 19 301 24L306 30Q309 33 313 30L319 27Q322 25 325 30L330 36Q333 39 337 36L343 33Q346 31 349 36L354 42Q357 45 361 42L367 39Q370 37 373 42L378 48Q381 51 385 48L391 45Q394 43 397 48L402 54Q405 57 409 54L415 51Q418 49 421 54L426 60Q429 63 433 60L439 57Q442 55 445 60L450 66Q453 69 457 66L463 63Q466 61 469 66L474 72Q477 75 481 72Q486 67 483 78
+    C467 149 409 233 326 278C227 331 217 473 257 471Q253 491 245 498
+    L237 491Q234 488 231 491L225 494Q221 496 218 491L213 485Q210 482 207 485L201 488Q197 490 194 485L189 479Q186 476 183 479L177 482Q173 484 170 479L165 473Q162 470 159 473L153 476Q149 478 146 473L141 467Q138 464 135 467L129 470Q125 472 122 467L117 461Q114 458 111 461L105 464Q101 466 98 461L93 455Q90 452 87 455L81 458Q77 460 74 455L69 449Q66 446 63 449L57 450Z"/>
+  <path d="M51 445C16 412 42 300 123 248C158 225 185 215 211 161C235 107 252 35 270 17L483 78C467 149 409 233 326 278C227 331 217 473 257 471L245 498Z" fill="url(#gloss)"/>
+  <path d="M51 444C17 411 43 301 124 249C158 226 186 215 212 161C236 107 253 35 271 17" fill="none" stroke="white" stroke-width="2.5" stroke-opacity=".9"/>
+  <path d="M482 78C466 149 408 232 325 277C226 330 216 474 257 471" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-opacity=".7"/>
+  <path d="M276 91L419 116 M261 130L323 141 M240 171L375 187 M219 209L284 216 M169 243L307 257 M138 278L198 285 M101 321L225 333 M84 363L139 369" stroke="url(#ink)" stroke-width="11.5" stroke-linecap="round" fill="none" opacity=".9"/>
+</svg>

@@ -75,7 +75,7 @@ fun EmptyResults(title: String, icon: ImageVector, reset: (() -> Unit)? = null) 
         Modifier.fillMaxWidth().padding(vertical = NotaSpace.card),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(NotaSpace.row)
     ) {
-        Icon(icon, null, Modifier.size(56.dp).background(tint, CircleShape).padding(15.dp), tint = action)
+        EmptyArtwork(icon)
         Text(title, style = NotaType.emphasis, color = ink, textAlign = TextAlign.Center)
         if (reset != null) TextButton(onClick = reset, colors = ButtonDefaults.textButtonColors(containerColor = tint)) {
             Text("Limpar filtros")
@@ -136,7 +136,7 @@ fun Notes(
             SituationFilter(filter, onFilter)
         }
         if (results.isEmpty()) item {
-            EmptyResults("Nenhuma nota encontrada", NotaIcons.Search,
+            EmptyResults("Nenhuma nota encontrada", NotaIcons.Description,
                 if (query.isEmpty() && filter == "Todas") null else { { onQuery(""); onFilter("Todas") } })
         }
         items(results, key = { it.id }) { InvoiceRow(it, open, chevron = true) }
@@ -215,7 +215,7 @@ fun Profile(state: ScreenState, book: Notebook, bottom: Dp) {
             }
         }
         Text("Emissores", color = ink, style = NotaType.emphasis)
-        DetailGroup {
+        DetailGroup(index = 2) {
             if (state.ledger.issuers.isEmpty()) Text("Cadastre um emissor no painel NotaPF.", color = secondary)
             state.ledger.issuers.forEach {
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -248,7 +248,7 @@ fun Details(note: Invoice, state: ScreenState, book: Notebook, back: () -> Unit,
                 Spacer(Modifier.width(48.dp))
             }
             if (state.recovered) Text("Envio anterior localizado. Nenhuma nova nota foi enviada.", color = action)
-            AmountBanner(note.amount, "Valor da nota")
+            AmountBanner(note.amount, "Valor da nota", authorized = receipt && note.authorized && !state.recovered)
             DetailGroup {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("Situação", Modifier.weight(1f), color = ink, style = NotaType.detail)

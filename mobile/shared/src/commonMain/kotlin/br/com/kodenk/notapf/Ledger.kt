@@ -3,6 +3,7 @@ package br.com.kodenk.notapf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.roundToLong
 import kotlin.time.Clock
 
 internal fun today(): String = Clock.System.now()
@@ -35,7 +36,9 @@ internal fun readCents(input: String): Long? {
 
 internal fun reais(cents: Long): String {
     val whole = (cents / 100).toString().reversed().chunked(3).joinToString(".").reversed()
-    return "R$ $whole,${(cents % 100).toString().padStart(2, '0')}"
+    val fraction = cents % 100
+    if (fraction == 0L) return "R$ $whole"
+    return "R$ $whole,${fraction.toString().padStart(2, '0')}"
 }
 
 data class Issuer(val id: String, val name: String, val taxId: String, val gaps: List<String> = emptyList()) {
@@ -95,7 +98,9 @@ data class Invoice(
     }
 }
 
-data class Summary(val month: String, val amount: String, val count: Int) {
+data class Summary(val month: String, val cents: Long, val count: Int) {
+    val amount get() = reais(cents)
+    fun displayAmount(animatedCents: Double) = if (animatedCents == cents.toDouble()) amount else reais(animatedCents.roundToLong())
     val countLabel get() = if (count == 1) "1 autorizada" else "$count autorizadas"
 }
 
@@ -109,7 +114,7 @@ data class Ledger(
         return (byMonth.keys + today().take(7)).sortedDescending().map { key ->
             val authorized = byMonth[key].orEmpty().filter { it.authorized }
             val month = months[key.takeLast(2).toInt() - 1]
-            Summary("$month ${key.take(4)}", reais(authorized.sumOf { it.cents }), authorized.size)
+            Summary("$month ${key.take(4)}", authorized.sumOf { it.cents }, authorized.size)
         }
     }
 

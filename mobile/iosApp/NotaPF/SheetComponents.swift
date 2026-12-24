@@ -83,7 +83,7 @@ struct ChoiceSheet: View {
             ScrollView {
                 LazyVStack(spacing: 4) {
                     if matches.isEmpty {
-                        NotaEmpty(title: "Nenhum resultado", symbol: "magnifyingglass", reset: { search = "" })
+                        NotaEmpty(title: "Nenhum resultado", symbol: "doc.text", reset: { search = "" })
                     }
                     ForEach(matches) { option in
                         let active = option.id == selection
@@ -122,6 +122,8 @@ struct ChoiceSheet: View {
 }
 
 struct AmountBanner: View {
+    var wind = false
+    var authorized = false
     let amount: String
     let caption: String
     @Environment(\.dynamicTypeSize) private var size
@@ -132,29 +134,33 @@ struct AmountBanner: View {
             Text(amount).font(NotaType.amount)
                 .lineLimit(size.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.58)
         }
-        .padding(NotaSpace.page).padding(.trailing, size.isAccessibilitySize ? 0 : 77)
+        .padding(NotaSpace.page).padding(.trailing, size.isAccessibilitySize ? 0 : 80)
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
         .background(alignment: .trailing) {
             if !size.isAccessibilitySize {
-                Image(uiImage: UIImage(named: "receipt.png") ?? UIImage()).resizable().scaledToFit().frame(width: 106)
-                    .rotationEffect(.degrees(-13)).offset(x: 8, y: 3).accessibilityHidden(true)
+                Group {
+                    if wind { WindReceipt() }
+                    else { PrintingReceipt(authorized: authorized) }
+                }.frame(width: 94, height: 94)
             }
         }
         .background(LinearGradient(colors: [.brand, Color(red: 0.035, green: 0.225, blue: 0.61), .brand],
                                    startPoint: .topTrailing, endPoint: .bottomLeading))
         .clipShape(RoundedRectangle(cornerRadius: 22))
+        .cardEntrance(0)
     }
 }
 
 struct DetailGroup<Content: View>: View {
+    var index = 1
     @ViewBuilder let content: () -> Content
     var body: some View {
         VStack(alignment: .leading, spacing: NotaSpace.group, content: content)
             .font(NotaType.detail)
             .foregroundStyle(Color.navy)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(NotaSpace.card).entryBorder()
+            .padding(NotaSpace.card).entryBorder().cardEntrance(index)
     }
 }
 
@@ -165,8 +171,7 @@ struct NotaEmpty: View {
 
     var body: some View {
         VStack(spacing: NotaSpace.row) {
-            Image(systemName: symbol).font(.title2).foregroundStyle(Color.action)
-                .frame(width: 56, height: 56).background(Color.wash, in: Circle()).accessibilityHidden(true)
+            EmptyArtwork(symbol: symbol)
             Text(title).font(NotaType.emphasis).foregroundStyle(Color.navy)
             if let reset {
                 Button("Limpar filtros", action: reset)

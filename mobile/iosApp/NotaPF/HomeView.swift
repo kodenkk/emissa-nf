@@ -30,7 +30,7 @@ struct HomeView: View {
                         .frame(minHeight: 44).contentShape(Rectangle())
                     }
                 }
-                SummaryCard(selected: summary, choices: summaries, month: $month)
+                SummaryCard(selected: summary, choices: summaries, month: $month).cardEntrance(0)
                 if let issuer = state.pendingIssuer {
                     Button("Conferir envio pendente de \(issuer.name)") { model.notebook.checkPending() }
                         .frame(minHeight: 44).disabled(state.busy)
@@ -43,8 +43,8 @@ struct HomeView: View {
                 } else { Text("Acesso de consulta").foregroundStyle(Color.supporting) }
                 let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout(spacing: NotaSpace.row))
                 layout {
-                    shortcut("Clientes", "person.2", ledger.customers.count) { model.tab = 2 }
-                    shortcut("Pendentes", "clock", ledger.invoices.filter(\.processing).count) { model.showNotes("Pendentes") }
+                    shortcut("Clientes", "person.2", ledger.customers.count) { model.tab = 2 }.cardEntrance(1)
+                    shortcut("Pendentes", "clock", ledger.invoices.filter(\.processing).count) { model.showNotes("Pendentes") }.cardEntrance(2)
                 }
                 let section = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
                 section {
@@ -89,7 +89,7 @@ struct HomeView: View {
                 }.foregroundStyle(Color.navy)
             }
             .padding(16).background(Color.wash, in: RoundedRectangle(cornerRadius: 18))
-        }.buttonStyle(.plain)
+        }.buttonStyle(PressFeedback())
     }
 }
 
@@ -118,20 +118,19 @@ private struct SummaryCard: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text("Total emitido").font(NotaType.detail).foregroundStyle(.white.opacity(0.9))
-                Text(selected.amount).font(NotaType.amount).minimumScaleFactor(0.6)
+                MonthlyAmount(summary: selected).font(NotaType.amount).minimumScaleFactor(0.6)
                     .lineLimit(size.isAccessibilitySize ? nil : 1)
             }
             Label(selected.countLabel, systemImage: "checkmark.circle.fill")
                 .font(.footnote.bold()).padding(.vertical, 7).padding(.horizontal, 10)
                 .background(.white.opacity(0.18), in: Capsule())
         }
-        .padding(NotaSpace.page).padding(.trailing, size.isAccessibilitySize ? 0 : 83)
+        .padding(NotaSpace.page).padding(.trailing, size.isAccessibilitySize ? 0 : 105)
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
         .background(alignment: .trailing) {
             if !size.isAccessibilitySize {
-                Image(uiImage: UIImage(named: "receipt.png") ?? UIImage()).resizable().scaledToFit().frame(width: 153)
-                    .rotationEffect(.degrees(-11)).offset(x: 31, y: 3).accessibilityHidden(true)
+                WindReceipt(month: selected.month).frame(width: 136, height: 136)
             }
         }
         .background(LinearGradient(colors: [Color.brand, Color(red: 0.04, green: 0.24, blue: 0.63), Color.brand],

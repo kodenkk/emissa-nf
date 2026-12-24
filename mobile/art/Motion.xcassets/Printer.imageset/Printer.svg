@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="casing" x1="18" y1="171" x2="198" y2="221" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8CBFFF"/><stop offset=".12" stop-color="#6099FF"/>
+      <stop offset=".6" stop-color="#4785F8"/><stop offset=".86" stop-color="#2F69EE"/><stop offset="1" stop-color="#184BC5"/>
+    </linearGradient>
+    <linearGradient id="top" x1="74" y1="133" x2="85" y2="201" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6099FC"/><stop offset=".67" stop-color="#BAD9FF"/><stop offset="1" stop-color="#EFF9FF"/>
+    </linearGradient>
+    <linearGradient id="side" x1="179" y1="176" x2="217" y2="193" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#07348F"/><stop offset="1" stop-color="#3979EE"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="42" y1="162" x2="42" y2="176" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#316AC7"/><stop offset=".52" stop-color="#0E3E99"/><stop offset="1" stop-color="#89B5FF"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="85" y1="186" x2="85" y2="224" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E2F6FF" stop-opacity=".65"/><stop offset="1" stop-color="#7BAFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 210H193L170 225Q162 231 148 231H50Q33 231 32 210Z" fill="#032975" opacity=".27"/>
+  <path d="M19 175L26 209Q28 222 41 222H162Q175 222 182 214L209 184Q214 178 214 169V152Z" fill="url(#casing)"/>
+  <path d="M175 182L214 152V169Q214 178 209 184L182 214Q177 219 171 220Q177 215 176 204Z" fill="url(#side)"/>
+  <path d="M19 175H177L176 212Q175 219 166 221H39Q28 221 26 209Z" fill="url(#shine)"/>
+  <path d="M23 166L53 142Q59 137 68 137H203Q220 137 212 154L184 183Q177 190 166 190H33Q11 190 23 166Z" fill="url(#top)"/>
+  <path d="M20 181Q23 188 34 188H166Q178 188 184 181L212 153L184 184Q177 191 166 191H34Q21 191 20 181Z" fill="#E8F6FF"/>
+  <path d="M41 170L49 163Q51 161 57 161H183Q190 161 186 166L178 174Q176 176 171 176H43Q36 176 41 170Z" fill="#FAFDFF"/>
+  <path d="M41 168L48 162Q51 159 56 159H183Q190 159 186 164L178 172Q176 174 171 174H43Q36 174 41 168Z" fill="url(#lip)"/>
+  <path d="M45 170L51 165H179L172 172H45Z" fill="#082963"/>
+  <path d="M41 202H61" stroke="#E6F9FF" stroke-width="5" stroke-linecap="round"/>
+  <path d="M140 203H157" stroke="#164CBD" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+  <circle cx="155" cy="203" r="3" fill="#90FFE8"/>
+</svg>

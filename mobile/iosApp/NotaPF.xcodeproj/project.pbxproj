@@ -7,8 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01B78D96ED1E9718CF0D660A /* NotaMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CD6D25AC6CEB56C834D6B11 /* NotaMotion.swift */; };
 		36298B62AF4D320D2BB696BD /* IssueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56A631C71FAB10676473A688 /* IssueView.swift */; };
 		3FC57E719CE5C91C3AF9B304 /* LibraryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B2DE1DFC0345071376239E /* LibraryViews.swift */; };
+		4D007E29E6523DCBEBDD3D09 /* Motion.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DB590F0243C46AC4D41A4ED2 /* Motion.xcassets */; };
 		7DC03CB40B60B9D3227CA336 /* receipt.png in Resources */ = {isa = PBXBuildFile; fileRef = 992D92A8E8DCC2B004BE92A1 /* receipt.png */; };
 		87F78AFB9D92B4673655AF0F /* wordmark.png in Resources */ = {isa = PBXBuildFile; fileRef = 8FD63D301C832B558F58C1C3 /* wordmark.png */; };
 		995ED0F6B29A753F1433CA8A /* SheetComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0735175FD3214B13C88FCA /* SheetComponents.swift */; };
@@ -28,7 +30,9 @@
 		868876DBA83E4D6A3E6609B5 /* AccessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessView.swift; sourceTree = "<group>"; };
 		8FD63D301C832B558F58C1C3 /* wordmark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = wordmark.png; sourceTree = "<group>"; };
 		992D92A8E8DCC2B004BE92A1 /* receipt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = receipt.png; sourceTree = "<group>"; };
+		9CD6D25AC6CEB56C834D6B11 /* NotaMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotaMotion.swift; sourceTree = "<group>"; };
 		CF0735175FD3214B13C88FCA /* SheetComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetComponents.swift; sourceTree = "<group>"; };
+		DB590F0243C46AC4D41A4ED2 /* Motion.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Motion.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -40,6 +44,7 @@
 				7FA3526D20F4F94C51E7A2B7 /* HomeView.swift */,
 				56A631C71FAB10676473A688 /* IssueView.swift */,
 				60B2DE1DFC0345071376239E /* LibraryViews.swift */,
+				9CD6D25AC6CEB56C834D6B11 /* NotaMotion.swift */,
 				193453608E000A3B5ECD3194 /* NotaPFApp.swift */,
 				CF0735175FD3214B13C88FCA /* SheetComponents.swift */,
 			);
@@ -49,10 +54,20 @@
 		857C62F66A75CC38205DA48D = {
 			isa = PBXGroup;
 			children = (
+				A423A0685EA8ED7C22894A8E /* art */,
 				B521F1AF57595097B62C6C19 /* drawable-nodpi */,
 				39E975643246F2822AD6520A /* NotaPF */,
 				C5B63FC1DE92EF78C7F6E4FF /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		A423A0685EA8ED7C22894A8E /* art */ = {
+			isa = PBXGroup;
+			children = (
+				DB590F0243C46AC4D41A4ED2 /* Motion.xcassets */,
+			);
+			name = art;
+			path = ../art;
 			sourceTree = "<group>";
 		};
 		B521F1AF57595097B62C6C19 /* drawable-nodpi */ = {
@@ -131,6 +146,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BECFA82E770C2566D676D02E /* Assets.xcassets in Resources */,
+				4D007E29E6523DCBEBDD3D09 /* Motion.xcassets in Resources */,
 				7DC03CB40B60B9D3227CA336 /* receipt.png in Resources */,
 				87F78AFB9D92B4673655AF0F /* wordmark.png in Resources */,
 			);
@@ -169,6 +185,7 @@
 				9AAA3799F294DB22C981DF06 /* HomeView.swift in Sources */,
 				36298B62AF4D320D2BB696BD /* IssueView.swift in Sources */,
 				3FC57E719CE5C91C3AF9B304 /* LibraryViews.swift in Sources */,
+				01B78D96ED1E9718CF0D660A /* NotaMotion.swift in Sources */,
 				9F9743831B2E71100BA8B833 /* NotaPFApp.swift in Sources */,
 				995ED0F6B29A753F1433CA8A /* SheetComponents.swift in Sources */,
 			);

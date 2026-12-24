@@ -9,6 +9,8 @@ targets:
     platform: iOS
     sources:
       - path: NotaPF
+      - path: ../art/Motion.xcassets
+        buildPhase: resources
       - path: ../assets/drawable-nodpi
         buildPhase: resources
     settings:

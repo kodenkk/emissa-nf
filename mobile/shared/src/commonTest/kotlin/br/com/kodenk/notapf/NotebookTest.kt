@@ -18,6 +18,14 @@ class NotebookTest {
         assertNull(readCents("12,345"))
         assertNull(readCents("-1"))
         assertNull(readCents("1.2.3"))
+    }
+
+    @Test
+    fun amountsHideOnlyZeroCentavos() {
+        assertEquals("R$ 0", reais(0))
+        assertEquals("R$ 12.480", reais(1_248_000))
+        assertEquals("R$ 0,05", reais(5))
+        assertEquals("R$ 12.480,50", reais(1_248_050))
         assertEquals("R$ 1.234,56", reais(123456))
     }
 

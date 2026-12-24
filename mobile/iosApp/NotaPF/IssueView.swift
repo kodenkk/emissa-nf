@@ -41,7 +41,7 @@ struct IssueView: View {
                     }
                     if let receipt {
                         if state.recovered { Text("Envio anterior localizado. Nenhuma nova nota foi enviada.").foregroundStyle(Color.action) }
-                        InvoiceContent(note: receipt)
+                        InvoiceContent(note: receipt, result: true)
                     } else if let draft = state.review {
                         review(draft)
                     } else {
@@ -181,7 +181,7 @@ struct IssueView: View {
             Text("Valor do serviço").font(NotaType.label).foregroundStyle(Color.navy)
             HStack {
                 Text("R$").foregroundStyle(Color.action)
-                TextField("0,00", text: $amount).keyboardType(.decimalPad)
+                TextField("0", text: $amount).keyboardType(.decimalPad)
                     .focused($focus, equals: .amount).accessibilityLabel("Valor do serviço em reais")
                     .foregroundStyle(Color.navy).monospacedDigit()
             }

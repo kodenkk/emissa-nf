@@ -79,18 +79,17 @@ extension Color {
     }
 }
 
-private struct NotaPrimaryStyle: ButtonStyle {
+struct NotaPrimaryStyle: ViewModifier {
     @Environment(\.isEnabled) private var enabled
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+    func body(content: Content) -> some View {
+        content
             .font(NotaType.emphasis).multilineTextAlignment(.center)
             .foregroundStyle(enabled ? Color.white : Color.supporting)
             .padding(.horizontal, 16).padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: NotaSpace.primary)
             .background(enabled ? Color.brand : Color.wash, in: RoundedRectangle(cornerRadius: 17))
             .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 
@@ -119,9 +118,9 @@ struct IssueButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label(text, systemImage: symbol)
+            Label(text, systemImage: symbol).modifier(NotaPrimaryStyle())
         }
-        .buttonStyle(NotaPrimaryStyle())
+        .buttonStyle(PressFeedback())
     }
 }
 

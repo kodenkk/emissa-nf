@@ -15,6 +15,15 @@ No terminal, a partir de `mobile`, com o JDK e o Android SDK configurados, rode:
 
 O APK de desenvolvimento fica em `androidApp/build/outputs/apk/debug/androidApp-debug.apk`.
 
+## Animações
+
+Os dois apps usam os SVGs de [Motion.xcassets](art/Motion.xcassets) e as mesmas curvas de animação em Kotlin.
+
+- [WindFrame.kt](shared/src/commonMain/kotlin/br/com/kodenk/notapf/WindFrame.kt) movimenta as três camadas da nota original numa área de 520 × 520 unidades. No acesso, a nota sobe pelo canto inferior. No início, entra pela direita em arco. Ao mudar o mês, só há uma breve ondulação.
+- [PrintFrame.kt](shared/src/commonMain/kotlin/br/com/kodenk/notapf/PrintFrame.kt) controla a impressão na revisão, no detalhe e no resultado da emissão. O desenho usa uma área de 240 × 240 unidades. Se alterar a curva de `Paper.svg`, ajuste também a posição das linhas em `rowX`.
+
+Para conferir os movimentos, entre na demonstração, troque o mês e faça uma busca sem resultados. Depois simule uma emissão. O selo verde aparece no resultado autorizado e fica oculto em envios pendentes ou recuperados. Com a redução de movimento ativada, as ilustrações aparecem na posição final.
+
 ## Acesso e ambientes
 
 Abra o app e informe seu e-mail para receber o código de seis dígitos. O login usa a sessão do NotaPF em `https://emissa-api.kodenk.com.br/v1`, com cookie e CSRF em memória. O app pede novo acesso ao reiniciar o processo. Em **Perfil**, selecione a conta e o ambiente. Uma troca de conta volta ao Teste.

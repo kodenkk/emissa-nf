@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" viewBox="0 0 520 520">
+  <defs>
+    <linearGradient id="back" x1="177" y1="101" x2="207" y2="273" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#295FE6"/><stop offset=".23" stop-color="#6499FF"/>
+      <stop offset=".64" stop-color="#9DBFFF"/><stop offset="1" stop-color="#4D80F3"/>
+    </linearGradient>
+    <linearGradient id="flap" x1="153" y1="71" x2="194" y2="137" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C5E3FF"/><stop offset=".68" stop-color="#86B5FF"/><stop offset="1" stop-color="#5989F3"/>
+    </linearGradient>
+    <linearGradient id="corner" x1="106" y1="113" x2="128" y2="142" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#CEE9FF"/><stop offset=".72" stop-color="#8EBBFF"/><stop offset="1" stop-color="#CFE5FF"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="81" y1="173" x2="130" y2="156" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DBE9FF"/><stop offset="1" stop-color="#C0DEFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M72 146L137 92 286 50 358 205 113 289Z" fill="url(#back)"/>
+  <path d="M72 146L137 92 286 50 358 205 113 289Z" fill="url(#rim)"/>
+  <path d="M72 146L137 92 280 50 268 116 128 142Z" fill="url(#flap)" stroke="#ACD1FF" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M72 146L137 92 128 142Z" fill="url(#corner)" stroke="#C5E3FF" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M73 146L128 142 137 93" stroke="#F3FBFF" stroke-width="2.2" stroke-opacity=".9" fill="none"/>
+</svg>

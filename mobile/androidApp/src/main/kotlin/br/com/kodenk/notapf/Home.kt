@@ -12,7 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,8 +62,8 @@ fun Home(
                 horizontalArrangement = Arrangement.spacedBy(NotaSpace.row),
                 verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = if (enlarged) 1 else 2
             ) {
-                Shortcut(Modifier.weight(1f), "Clientes", NotaIcons.PeopleAlt, ledger.customers.size, customers)
-                Shortcut(Modifier.weight(1f), "Pendentes", NotaIcons.Schedule, ledger.invoices.count { it.processing }) { notes("Pendentes") }
+                Shortcut(Modifier.weight(1f).cardEntrance(1), "Clientes", NotaIcons.PeopleAlt, ledger.customers.size, customers)
+                Shortcut(Modifier.weight(1f).cardEntrance(2), "Pendentes", NotaIcons.Schedule, ledger.invoices.count { it.processing }) { notes("Pendentes") }
             }
             Spacer(Modifier.height(NotaSpace.group))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -83,17 +83,14 @@ private fun SummaryCard(choices: List<Summary>, selected: String, select: (Strin
     var expanded by remember { mutableStateOf(false) }
     val summary = choices.firstOrNull { it.month == selected } ?: choices.first()
     BoxWithConstraints(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+        Modifier.fillMaxWidth().cardEntrance(0).clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(brand, Color(0xFF083DA6), brand)))
     ) {
         val showArt = LocalDensity.current.fontScale <= 1.25f && maxWidth >= 315.dp && summary.amount.length <= 13
         if (showArt) {
-            Image(
-                painterResource(R.drawable.receipt), null,
-                Modifier.align(Alignment.CenterEnd).offset(x = 31.dp).size(153.dp).rotate(-11f)
-            )
+            WindReceipt(Modifier.align(Alignment.CenterEnd).size(136.dp), month = summary.month)
         }
-        Column(Modifier.padding(horizontal = NotaSpace.page).padding(top = 10.dp, bottom = NotaSpace.page, end = if (showArt) 83.dp else 0.dp)) {
+        Column(Modifier.padding(horizontal = NotaSpace.page).padding(top = 10.dp, bottom = NotaSpace.page, end = if (showArt) 105.dp else 0.dp)) {
             Box {
                 Row(
                     Modifier.clickable { expanded = true }.heightIn(min = 48.dp),
@@ -111,7 +108,7 @@ private fun SummaryCard(choices: List<Summary>, selected: String, select: (Strin
             Spacer(Modifier.height(NotaSpace.field))
             Text("Total emitido", color = Color.White.copy(alpha = .9f), style = NotaType.detail)
             Spacer(Modifier.height(3.dp))
-            BannerAmount(summary.amount)
+            MonthlyAmount(summary)
             Spacer(Modifier.height(NotaSpace.row))
             Row(
                 Modifier.background(Color.White.copy(alpha = .16f), RoundedCornerShape(20.dp))
@@ -127,8 +124,10 @@ private fun SummaryCard(choices: List<Summary>, selected: String, select: (Strin
 
 @Composable
 private fun Shortcut(modifier: Modifier, label: String, icon: ImageVector, count: Int, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
     Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(tint).clickable(onClick = onClick).padding(NotaSpace.group),
+        modifier.pressFeedback(interaction).clip(RoundedCornerShape(18.dp)).background(tint)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick).padding(NotaSpace.group),
         verticalArrangement = Arrangement.spacedBy(NotaSpace.field)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

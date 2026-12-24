@@ -82,7 +82,7 @@ fun IssueScreen(state: ScreenState, book: Notebook, initialCustomer: String, bac
                     Field("Descrição do serviço", service, { service = it }, lines = 3, prompt = "Ex. Consultoria de design", enabled = !state.busy,
                         error = if (attempted) input.serviceError else null, modifier = Modifier.focusRequester(descriptionFocus)
                                 .onFocusChanged { editingDescription = it.isFocused })
-                    Field("Valor do serviço", amount, { amount = it }, KeyboardType.Decimal, money = true, prompt = "0,00", enabled = !state.busy,
+                    Field("Valor do serviço", amount, { amount = it }, KeyboardType.Decimal, money = true, prompt = "0", enabled = !state.busy,
                         error = if (attempted) input.amountError else null, modifier = Modifier.focusRequester(amountFocus))
                     TextButton(onClick = { advanced = !advanced }, modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(0.dp)) {

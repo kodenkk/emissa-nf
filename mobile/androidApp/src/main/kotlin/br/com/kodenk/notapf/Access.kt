@@ -35,7 +35,7 @@ fun Access(state: ScreenState, book: Notebook) {
     ) {
         Image(painterResource(R.drawable.wordmark), "NotaPF",
             Modifier.width(141.dp).background(Color.White, RoundedCornerShape(10.dp)).padding(8.dp))
-        AmountBanner("Sua NFS-e", "Emissão e consulta")
+        AmountBanner("Sua NFS-e", "Emissão e consulta", wind = true)
         if (challenge != null) {
             Text("Confira seu e-mail", style = NotaType.heading, color = ink)
             Text("Digite os seis números enviados para ${challenge.email}.", color = secondary)
