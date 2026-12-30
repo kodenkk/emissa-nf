@@ -6,3 +6,9 @@ DerivedData/
 *.xcuserstate
 *.jks
 *.keystore
+*.p8
+*.mobileprovision
+*.ipa
+*.aab
+*.xcarchive/
+play-service-account*.json

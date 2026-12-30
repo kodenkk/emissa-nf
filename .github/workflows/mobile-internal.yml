@@ -1,0 +1,149 @@
+name: NotaPF · Teste interno
+run-name: NotaPF · ${{ inputs.release || github.ref_name }} · ${{ inputs.target || 'both' }} · ${{ inputs.mode || 'distribute' }}
+
+on:
+  push:
+    tags: ['mobile/v*']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Versão e número de build (ex. 0.1.1+2)
+        required: true
+        type: string
+      target:
+        description: Plataforma
+        type: choice
+        options: [both, android, ios]
+        default: both
+      mode:
+        description: Validar ou distribuir aos testadores internos
+        type: choice
+        options: [validate, distribute]
+        default: validate
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ inputs.mode == 'validate' && github.run_id || 'internal' }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  prepare:
+    if: github.repository == 'kodenkk/emissa-nf' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      build: ${{ steps.plan.outputs.build }}
+      send: ${{ steps.plan.outputs.send }}
+      android: ${{ steps.plan.outputs.android }}
+      ios: ${{ steps.plan.outputs.ios }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./mobile/release/setup
+      - name: Conferir origem e versão
+        id: plan
+        env:
+          TARGET: ${{ inputs.target }}
+          MODE: ${{ inputs.mode }}
+          RELEASE: ${{ inputs.release }}
+        run: node release/plan.mjs
+      - name: Testar automação e código compartilhado
+        run: |
+          node --test release/*.test.mjs
+          ./gradlew --no-daemon :shared:jvmTest
+
+  validate:
+    needs: prepare
+    if: needs.prepare.outputs.send == 'false'
+    runs-on: ${{ needs.prepare.outputs.ios == 'true' && 'macos-26' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD: ${{ needs.prepare.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./mobile/release/setup
+      - if: needs.prepare.outputs.android == 'true'
+        run: bash release/android.sh build
+      - if: needs.prepare.outputs.ios == 'true'
+        run: bash release/ios.sh validate
+
+  play:
+    needs: prepare
+    if: needs.prepare.outputs.send == 'true' && needs.prepare.outputs.android == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: google-play-internal
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD: ${{ needs.prepare.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./mobile/release/setup
+      - name: Gerar e conferir o bundle
+        run: bash release/android.sh build
+      - name: Assinar com a chave de envio
+        env:
+          ANDROID_UPLOAD_P12_BASE64: ${{ secrets.ANDROID_UPLOAD_P12_BASE64 }}
+          ANDROID_UPLOAD_PASSWORD: ${{ secrets.ANDROID_UPLOAD_PASSWORD }}
+          ANDROID_UPLOAD_ALIAS: ${{ vars.ANDROID_UPLOAD_ALIAS }}
+          ANDROID_UPLOAD_SHA256: ${{ vars.ANDROID_UPLOAD_SHA256 }}
+        run: bash release/android.sh sign
+      - name: Autenticar no Google Play
+        id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+          create_credentials_file: false
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Distribuir e confirmar a faixa interna
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: node release/play.mjs
+
+  testflight:
+    needs: prepare
+    if: needs.prepare.outputs.send == 'true' && needs.prepare.outputs.ios == 'true'
+    runs-on: macos-26
+    timeout-minutes: 90
+    environment: testflight-internal
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD: ${{ needs.prepare.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./mobile/release/setup
+      - name: Arquivar, assinar e conferir o IPA
+        env:
+          IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
+          IOS_DISTRIBUTION_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_PASSWORD }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          IOS_USES_NON_EXEMPT_ENCRYPTION: ${{ vars.IOS_USES_NON_EXEMPT_ENCRYPTION }}
+        run: bash release/ios.sh sign
+      - name: Enviar, aguardar processamento e confirmar o grupo interno
+        env:
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_GROUP }}
+        run: node release/testflight.mjs

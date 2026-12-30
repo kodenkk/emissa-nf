@@ -23,7 +23,7 @@ A NotaPF é uma API REST e um servidor MCP para emitir notas fiscais eletrônica
 
 [Início rápido](#início-rápido) · [Usar a API](#usar-a-api) · [Agentes de IA](#agentes-de-ia-mcp) · [Deploy](#deploy-em-produção) · [Desenvolver](#desenvolver) · [Documentação](#documentação) · [Contribuir](CONTRIBUTING.md)
 
-**Aplicativos para iPhone e Android** · [Configuração, acesso e emissão no mobile](mobile/README.md)
+**Aplicativos para iPhone e Android** · [Configuração, acesso e emissão no mobile](mobile/README.md) · [Distribuição interna na Google Play e no TestFlight](mobile/release/README.md)
 
 ## Pessoa física com CNPJ técnico
 
