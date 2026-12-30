@@ -24,6 +24,12 @@ struct IssueView: View {
     @FocusState private var focus: Field?
     private var state: ScreenState { model.state }
 
+    private var confirmationMessage: String {
+        let total = state.review?.amount ?? ""
+        let issuerName = state.review?.issuer.name ?? ""
+        return "\(total) · \(issuerName)\n\(state.issueHint)"
+    }
+
     private var dirty: Bool {
         state.receipt == nil && (!service.isEmpty || !amount.isEmpty || !newName.isEmpty || !newDocument.isEmpty ||
             !serviceCode.isEmpty || !competence.isEmpty || customer != initialCustomer)
@@ -110,7 +116,7 @@ struct IssueView: View {
             Button("Cancelar", role: .cancel) {}
             Button("Confirmar emissão") { model.notebook.issue(confirmProduction: true) }
         } message: {
-            Text((state.review?.amount ?? "") + " · " + (state.review?.issuer.name ?? "") + "\n" + state.issueHint)
+            Text(confirmationMessage)
         }
         .onAppear {
             issuer = state.ledger.issuers.first?.id ?? ""
