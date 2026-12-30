@@ -10,9 +10,11 @@ Use [NotaPF · Teste interno](https://github.com/kodenkk/emissa-nf/actions/workf
 
 | Gatilho | Execução em runners do GitHub | Resultado |
 | --- | --- | --- |
-| Manual · `validate` | Testes em Ubuntu, build em macOS 26 ARM64 quando inclui iPhone ou Ubuntu 24.04 para Android isolado | Compilação Release sem envio. Não valida as credenciais. |
+| Manual · `validate` | Testes em Ubuntu, builds independentes no Ubuntu 24.04 para Android e macOS 26 para iPhone | Compilação Release sem envio. Não valida as credenciais. |
 | Manual · `distribute` | Testes em Ubuntu, depois um job por plataforma selecionada | AAB assinado para `google-play-internal` e/ou IPA para `testflight-internal`. |
 | Push de tag `mobile/v0.1.1+2` | Mesmo fluxo de distribuição, sempre para as duas lojas | Confere que o commit da tag pertence ao histórico de `origin/main`. |
+
+Se o GitHub cancelar a espera por um Mac ARM64, escolha `ios` e `macos-26-intel` na execução manual da mesma revisão. O destino continua sendo o iPhone ARM64. Essa alternativa usa o compilador Kotlin 2.4.21 do projeto e deve ser removida antes de [migrar para Kotlin 2.5](https://kotlinlang.org/docs/native-target-support.html). Tags usam o Mac ARM64.
 
 Para automatizar pela tag, use o SHA completo da revisão validada. O último comando inicia a distribuição. Nunca mova uma tag já enviada.
 

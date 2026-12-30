@@ -20,6 +20,11 @@ on:
         type: choice
         options: [validate, distribute]
         default: validate
+      mac:
+        description: Mac para o iPhone (use Intel se faltar capacidade ARM64)
+        type: choice
+        options: [macos-26, macos-26-intel]
+        default: macos-26
 
 permissions:
   contents: read
@@ -43,6 +48,7 @@ jobs:
       send: ${{ steps.plan.outputs.send }}
       android: ${{ steps.plan.outputs.android }}
       ios: ${{ steps.plan.outputs.ios }}
+      mac: ${{ inputs.mac == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,7 +70,11 @@ jobs:
   validate:
     needs: prepare
     if: needs.prepare.outputs.send == 'false'
-    runs-on: ${{ needs.prepare.outputs.ios == 'true' && 'macos-26' || 'ubuntu-24.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.target == 'both' && '["android","ios"]' || inputs.target == 'ios' && '["ios"]' || '["android"]') }}
+    runs-on: ${{ matrix.platform == 'ios' && needs.prepare.outputs.mac || 'ubuntu-24.04' }}
     timeout-minutes: 60
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
@@ -74,9 +84,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./mobile/release/setup
-      - if: needs.prepare.outputs.android == 'true'
+      - if: matrix.platform == 'android'
         run: bash release/android.sh build
-      - if: needs.prepare.outputs.ios == 'true'
+      - if: matrix.platform == 'ios'
         run: bash release/ios.sh validate
 
   play:
@@ -122,7 +132,7 @@ jobs:
   testflight:
     needs: prepare
     if: needs.prepare.outputs.send == 'true' && needs.prepare.outputs.ios == 'true'
-    runs-on: macos-26
+    runs-on: ${{ needs.prepare.outputs.mac }}
     timeout-minutes: 90
     environment: testflight-internal
     env:
